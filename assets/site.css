@@ -71,6 +71,19 @@ img{max-width:100%;height:auto;display:block;}
 .foot{margin-top:44px;padding-top:18px;border-top:2px dashed #8C8368;font-size:22px;color:var(--muted);}
 .foot a{text-decoration:none;border-bottom:2px solid #8C8368;}
 
+/* ── 우리 광고(모든 공유 페이지 아래) ── */
+.promo{margin:0 0 10px;padding:18px 20px 22px;background:var(--paper-lit);
+  border:3px solid var(--line);border-radius:16px;box-shadow:5px 6px 0 rgba(30,28,20,.16);}
+.promo .kicker{font-family:'Jua',sans-serif;font-size:24px;color:var(--accent);margin:0 0 6px;}
+.promo h2{font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(30px,4vw,42px);
+  line-height:1.25;margin:0 0 10px;word-break:keep-all;}
+.promo p{font-size:clamp(22px,2.6vw,28px);line-height:1.5;color:var(--ink-soft);margin:0 0 16px;word-break:keep-all;}
+.promo .go{display:inline-block;font-family:'Jua',sans-serif;font-size:clamp(26px,3vw,34px);line-height:1.2;
+  color:var(--cream);background:var(--em);text-decoration:none;border:3px solid var(--line);
+  border-radius:14px;padding:14px 28px;min-height:64px;box-shadow:4px 5px 0 rgba(30,28,20,.22);}
+.promo .go:active{transform:translate(2px,2px);box-shadow:1px 2px 0 rgba(30,28,20,.22);}
+.promo .go.yt{background:var(--accent);}
+
 /* ── 랜딩(전체 목록) ── */
 .landing-head{margin:6px 0 30px;}
 .landing-head h1{font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(44px,7vw,76px);
