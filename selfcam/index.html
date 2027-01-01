@@ -25,6 +25,7 @@
   --soft: #E3ECD3;
   --cam: #0D120A;
   --on-grass: #16220A;
+  --warn: #A64B18;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -43,6 +44,7 @@
     --soft: #263420;
     --cam: #070B05;
     --on-grass: #14200A;
+    --warn: #E8A46A;
   }
 }
 * { box-sizing: border-box; }
@@ -144,26 +146,37 @@ header .lead {
   font-weight: 700;
   line-height: 1.3;
 }
-.camSwitch { display: none; }
-.cam.live:not(.dual) .camSwitch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  min-height: 44px;
-  padding: 0 14px;
+/* 카메라 아래 — 앞↔뒤 바꾸기 큰 버튼 */
+.camCol { min-width: 0; }
+.camBar { margin-top: 10px; }
+.rearHint {
+  margin: 0 0 8px;
+  padding: 9px 12px;
   border: 1.5px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
+  border-left: 5px solid var(--grass-dark);
+  border-radius: 12px;
+  background: var(--soft);
   color: var(--ink);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
-  cursor: pointer;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
 }
-.camSwitch:active { filter: brightness(.93); }
-.camSwitch:disabled { opacity: .6; }
+.btn-switch {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 68px;
+  padding: 8px 14px;
+  border: 2px solid var(--leaf-edge);
+  background: var(--card);
+  color: var(--leaf-text);
+  box-shadow: 0 4px 0 var(--line);
+}
+.btn-switch:active { box-shadow: 0 1px 0 var(--line); }
+.btn-switch .swMain { font-size: 23px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.btn-switch .swNow { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--quiet); }
+.btn-switch:disabled { opacity: .65; cursor: default; }
 
 .camMsg {
   position: absolute;
@@ -202,6 +215,15 @@ header .lead {
 }
 .camMsg.has-error .retry { display: inline-flex; align-items: center; }
 .camMsg.has-error { color: var(--quiet); }
+.camMsg .diag {
+  display: block;
+  max-width: 100%;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--quiet);
+  word-break: break-word;
+}
 
 .flash {
   position: absolute;
@@ -285,6 +307,10 @@ header .lead {
   line-height: 1.45;
   word-break: keep-all;
 }
+.dualNote.warn {
+  border-left-color: var(--warn);
+  font-weight: 600;
+}
 
 /* 버튼 */
 .acts { margin-top: 12px; display: grid; gap: 10px; }
@@ -330,7 +356,7 @@ header .lead {
   box-shadow: 0 3px 0 var(--line);
 }
 .btn-send:active { box-shadow: 0 0 0 var(--line); }
-.btn:focus-visible, .faceBtn:focus-visible, .camSwitch:focus-visible, .retry:focus-visible, .pane:focus-visible {
+.btn:focus-visible, .faceBtn:focus-visible, .btn-switch:focus-visible, .retry:focus-visible, .pane:focus-visible {
   outline: 3px solid var(--grass-dark);
   outline-offset: 2px;
 }
@@ -376,6 +402,7 @@ header .lead {
 }
 .foot { margin-top: 12px; text-align: center; font-size: 14px; color: var(--quiet); }
 .foot a { color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
+.foot .ver { display: block; margin-top: 2px; font-size: 13px; color: var(--quiet); opacity: .85; }
 
 /* 재롱이 얼굴 움직임 */
 .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.4s infinite; }
@@ -423,6 +450,7 @@ header .lead {
   </header>
 
   <div class="stage">
+    <div class="camCol">
     <section class="cam" id="cam" aria-label="실시간 카메라 화면">
       <div class="pane" id="paneA" role="button" tabindex="-1" aria-label="앞카메라">
         <video id="videoA" playsinline autoplay muted aria-label="앞카메라 미리보기"></video>
@@ -434,14 +462,23 @@ header .lead {
         <span class="paneTag" id="tagB">뒷카메라</span>
         <span class="paneHint" id="hintB">눌러서 크게</span>
       </div>
-      <button type="button" class="camSwitch" id="switchBtn">카메라 바꾸기</button>
       <div class="camMsg" id="camMsg" role="status">
         <b id="msgTitle">카메라를 켜는 중이에요…</b>
         <span id="msgText">처음 한 번은 「허용」을 눌러 주세요.</span>
+        <span class="diag" id="msgDiag" hidden></span>
         <button type="button" class="retry" id="retryBtn">다시 시도</button>
       </div>
       <div class="flash" id="flash" aria-hidden="true"></div>
     </section>
+
+    <div class="camBar">
+      <p class="rearHint" id="rearHint" role="status">뒤카메라는 아래 버튼을 누르세요.</p>
+      <button type="button" class="btn btn-switch" id="switchBtn" aria-label="앞카메라와 뒤카메라 바꾸기">
+        <span class="swMain" id="swMain">앞 ↕ 뒤 바꾸기</span>
+        <span class="swNow" id="swNow">지금: 앞카메라</span>
+      </button>
+    </div>
+    </div>
 
     <div class="side">
       <section class="pal" aria-label="재롱이">
@@ -488,7 +525,7 @@ header .lead {
   </div>
 
   <p class="note">사진은 이 폰 안에만 있어요. 「재롱이한테 보내기」를 눌렀을 때만 폰 밖으로 나갑니다.</p>
-  <p class="foot"><a href="../">세종 똑순이 자판기</a></p>
+  <p class="foot"><a href="../">세종 똑순이 자판기</a><span class="ver" id="ver">v3 · 2027-01-02 06:57</span></p>
 </div>
 
 <script>
@@ -501,9 +538,13 @@ header .lead {
   var videoA = document.getElementById('videoA');
   var videoB = document.getElementById('videoB');
   var switchBtn = document.getElementById('switchBtn');
+  var swMain = document.getElementById('swMain');
+  var swNow = document.getElementById('swNow');
+  var rearHint = document.getElementById('rearHint');
   var camMsg = document.getElementById('camMsg');
   var msgTitle = document.getElementById('msgTitle');
   var msgText = document.getElementById('msgText');
+  var msgDiag = document.getElementById('msgDiag');
   var retryBtn = document.getElementById('retryBtn');
   var flash = document.getElementById('flash');
   var faceSvg = document.getElementById('face');
@@ -530,13 +571,23 @@ header .lead {
   var li = 1;
 
   var V = {
-    user: { side: 'user', stream: null, video: videoA, pane: paneA, live: false },
-    environment: { side: 'environment', stream: null, video: videoB, pane: paneB, live: false }
+    user: { side: 'user', stream: null, video: videoA, pane: paneA, live: false, deviceId: '', label: '' },
+    environment: { side: 'environment', stream: null, video: videoB, pane: paneB, live: false, deviceId: '', label: '' }
   };
   var dual = false;          // 두 카메라 함께 보기 중인가
   var mainSide = 'user';     // 두 화면일 때 큰 쪽(주 화면)
   var singleSide = 'user';   // 한 카메라 모드일 때 보이는 쪽
   var gen = 0;               // 카메라 열기 세대 번호 (늦게 온 응답 무시)
+  var switching = false;     // 앞↔뒤 바꾸는 중
+  var dualAttempt = false;   // 뒤카메라 동시 열기 시도 중
+  var dualSeq = 0;           // 뒤카메라 동시 열기 시도 번호 (늦게 온 응답 무시)
+  var hintTimer = null;
+  var hintDone = false;
+
+  var RETRY_MS = 400;        // 재시도 간격
+  var RETRY_N = 3;           // 3번 더 (최대 4번) 시도
+  var SETTLE_MS = 320;       // 카메라를 끄고 하드웨어가 풀릴 때까지 쉬는 시간
+  var OPEN_DEADLINE = 9000;  // 한 카메라를 여는 전체 제한 시간
   var lastFile = null;
   var lastUrl = null;
   var talkTimer = null;
@@ -550,9 +601,10 @@ header .lead {
   function anyLive() { return V.user.live || V.environment.live; }
 
   function setStatus(t) { statusEl.textContent = t || ''; }
-  function setNotice(t) {
+  function setNotice(t, warn) {
     dualNote.textContent = t || '';
     dualNote.hidden = !t;
+    dualNote.classList.toggle('warn', !!warn && !!t);
   }
 
   /* ---------- 재롱이 말하기 ---------- */
@@ -625,9 +677,23 @@ header .lead {
   faceBtn.addEventListener('click', nextLine);
 
   /* ---------- 카메라 ---------- */
+  function errName(err) { return (err && err.name) ? err.name : 'Error'; }
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  function isRetryable(err) {
+    var n = errName(err);
+    return n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError';
+  }
+  function trackAlive(side) {
+    var c = V[side];
+    if (!c || !c.stream) return false;
+    return c.stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; });
+  }
+
   function showCamMsg(title, text, canRetry) {
     msgTitle.textContent = title;
     msgText.textContent = text;
+    msgDiag.textContent = '';
+    msgDiag.hidden = true;
     camMsg.classList.toggle('has-error', !!canRetry);
     camMsg.style.display = '';
   }
@@ -635,11 +701,13 @@ header .lead {
     camMsg.classList.remove('has-error');
     camMsg.style.display = 'none';
   }
-  function showCamLoading() {
+  function showCamLoading(title, text) {
     camMsg.style.display = '';
     camMsg.classList.remove('has-error');
-    msgTitle.textContent = '카메라를 켜는 중이에요…';
-    msgText.textContent = '처음 한 번은 「허용」을 눌러 주세요.';
+    msgTitle.textContent = title || '카메라를 켜는 중이에요…';
+    msgText.textContent = text || '처음 한 번은 「허용」을 눌러 주세요.';
+    msgDiag.textContent = '';
+    msgDiag.hidden = true;
   }
 
   function stopStreamObj(s) {
@@ -661,6 +729,7 @@ header .lead {
 
   function releaseAll() {
     dual = false;
+    dualAttempt = false;
     stopSide('user');
     stopSide('environment');
     cam.classList.remove('live', 'dual');
@@ -668,14 +737,39 @@ header .lead {
 
   function stopAll() {
     gen++;
+    dualSeq++;
+    switching = false;
     releaseAll();
     setNotice('');
   }
 
-  function getStream(mode, exact) {
-    var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
-    v.facingMode = exact ? { exact: mode } : { ideal: mode };
-    return navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+  /* ---------- 앞↔뒤 바꾸기 버튼 글씨 ---------- */
+  function updateSwitchUI() {
+    if (dual) {
+      swMain.textContent = '자리 바꾸기';
+      swNow.textContent = '지금: ' + nameOf(mainSide) + '가 크게';
+      return;
+    }
+    swMain.textContent = '앞 ↕ 뒤 바꾸기';
+    if (switching) swNow.textContent = '바꾸는 중이에요…';
+    else swNow.textContent = '지금: ' + nameOf(anyLive() ? singleSide : (singleSide || 'user'));
+  }
+
+  /* ---------- 뒤카메라 안내 한 줄 ---------- */
+  function startHintTimer() {
+    if (hintDone) return;
+    rearHint.hidden = false;
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      hintTimer = null;
+      rearHint.hidden = true;
+      hintDone = true;
+    }, 6000);
+  }
+  function hideRearHint() {
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+    rearHint.hidden = true;
+    hintDone = true;
   }
 
   function attachStream(side, stream) {
@@ -691,11 +785,18 @@ header .lead {
     if (p && p.catch) p.catch(function () {});
     var tracks = stream.getVideoTracks();
     if (tracks && tracks[0]) {
-      tracks[0].addEventListener('ended', function () {
+      var t = tracks[0];
+      try {
+        var st = t.getSettings ? t.getSettings() : {};
+        if (st.deviceId) c.deviceId = st.deviceId;
+      } catch (e) {}
+      if (t.label) c.label = t.label;
+      t.addEventListener('ended', function () {
         if (c.stream !== stream) return;
         onTrackEnded(side);
       });
     }
+    updateSwitchUI();
   }
 
   function updateLayout() {
@@ -723,10 +824,28 @@ header .lead {
     }
     bothBtn.hidden = !dual;
     shotBtn.textContent = dual ? ('사진 찍기 · ' + shortOf(mainSide)) : '사진 찍기';
+    updateSwitchUI();
+  }
+
+  /* ---------- 카메라 여는 사슬 ---------- */
+  function listCams() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return Promise.resolve([]);
+    return navigator.mediaDevices.enumerateDevices().then(function (list) {
+      return (list || []).filter(function (d) { return d.kind === 'videoinput'; });
+    }).catch(function () { return []; });
+  }
+
+  function camDiag(err) {
+    return listCams().then(function (cams) {
+      var labels = cams.map(function (d, i) { return (i + 1) + '. ' + (d.label || '이름 없음'); });
+      var s = errName(err) + ' · 카메라 ' + cams.length + '개';
+      if (labels.length) s += ' (' + labels.join(', ') + ')';
+      return s;
+    });
   }
 
   function camErrorTitle(err) {
-    var n = err && err.name ? err.name : '';
+    var n = errName(err);
     if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') {
       return ['카메라 권한이 꺼져 있어요', '주소창 왼쪽의 자물쇠(또는 설정)를 누르고 「카메라」를 허용한 다음, 아래 「다시 시도」를 눌러 주세요.'];
     }
@@ -734,7 +853,10 @@ header .lead {
       return ['카메라를 찾지 못했어요', '이 기기에 쓸 수 있는 카메라가 없어요.'];
     }
     if (n === 'NotReadableError' || n === 'TrackStartError') {
-      return ['카메라가 다른 앱에서 쓰이고 있어요', '카메라 앱을 닫고 아래 「다시 시도」를 눌러 주세요.'];
+      return ['카메라를 켜지 못했어요', '다른 앱이 카메라를 쓰고 있거나 폰이 카메라를 놓아주지 않았어요. 잠깐 뒤 아래 「다시 시도」를 눌러 주세요.'];
+    }
+    if (n === 'OverconstrainedError' || n === 'ConstraintNotSatisfiedError') {
+      return ['요청한 카메라가 없어요', '이 폰에 그 카메라가 없어요. 아래 「다시 시도」를 눌러 주세요.'];
     }
     return ['카메라를 켜지 못했어요', '잠시 뒤 아래 「다시 시도」를 눌러 주세요.'];
   }
@@ -743,14 +865,111 @@ header .lead {
     releaseAll();
     var t = camErrorTitle(err);
     showCamMsg(t[0], t[1], true);
+    camDiag(err).then(function (d) {
+      if (camMsg.style.display === 'none' || !camMsg.classList.contains('has-error')) return;
+      msgDiag.textContent = d;
+      msgDiag.hidden = false;
+    });
   }
 
-  var DUAL_FAIL_TEXT = '이 폰은 두 카메라를 같이 못 켜요. 「카메라 바꾸기」로 앞·뒤를 바꿔요.';
+  function gum(spec) {
+    var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    for (var k in spec) v[k] = spec[k];
+    return navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+  }
+
+  /* 한 가지 조건으로 열어 보고, 하드웨어가 바쁘면(NotReadableError) 400ms 간격으로 다시 시도 */
+  function tryOnce(spec, retries) {
+    var tries = 0;
+    function go() {
+      tries++;
+      return gum(spec).then(function (s) {
+        return { ok: true, stream: s, tries: tries };
+      }, function (err) {
+        if (isRetryable(err) && tries <= retries) return sleep(RETRY_MS).then(go);
+        return { ok: false, err: err, tries: tries };
+      });
+    }
+    return go();
+  }
+
+  function deviceSteps(side, exclude) {
+    return listCams().then(function (cams) {
+      var prefer = side === 'environment' ? /back|rear|environment|후면|뒷|뒤/i : /front|user|전면|앞/i;
+      var avoid = exclude || [];
+      var ranked = [];
+      for (var i = 0; i < cams.length; i++) {
+        var d = cams[i];
+        if (!d.deviceId || d.deviceId === 'default' || d.deviceId === 'communications') continue;
+        if (avoid.indexOf(d.deviceId) >= 0) continue;
+        ranked.push({ dev: d, score: prefer.test(d.label || '') ? 2 : 0, idx: i });
+      }
+      ranked.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+      return ranked.map(function (r) {
+        return {
+          tag: 'deviceId ' + (r.dev.label || ('#' + (r.idx + 1))),
+          spec: { deviceId: { exact: r.dev.deviceId } },
+          retries: 2
+        };
+      });
+    });
+  }
+
+  /* 앞/뒤 한쪽 카메라를 여는 사슬:
+     ① facingMode exact → ② facingMode ideal → ③ 기기 카메라를 하나씩 deviceId로.
+     실패하면 마지막 오류(err)와 시도 기록(log)을 돌려준다. */
+  function openSide(side, opts) {
+    opts = opts || {};
+    var retries = opts.retries == null ? RETRY_N : opts.retries;
+    var tries0 = opts.tries0 == null ? 2 : opts.tries0;
+    var deadline = Date.now() + (opts.deadline || OPEN_DEADLINE);
+    var log = [];
+    var lastErr = null;
+    var totalTries = 0;
+
+    function run(chain) {
+      var i = 0;
+      function next() {
+        if (i >= chain.length || Date.now() > deadline) {
+          return Promise.resolve({ ok: false, err: lastErr, log: log });
+        }
+        var item = chain[i++];
+        return tryOnce(item.spec, item.retries == null ? retries : item.retries).then(function (res) {
+          totalTries += res.tries;
+          if (res.ok) {
+            log.push(item.tag + ' ✓');
+            return { ok: true, stream: res.stream, log: log, retried: totalTries > i };
+          }
+          log.push(item.tag + ' ×' + res.tries + ' ' + errName(res.err));
+          lastErr = res.err;
+          return next();
+        });
+      }
+      return next();
+    }
+
+    if (opts.dual) {
+      /* 두 카메라 동시: 안 되는 폰이 많으니 재시도 없이 재빨리 포기한다 */
+      return run([
+        { tag: 'dual ideal=' + side, spec: { facingMode: { ideal: side } }, retries: 0 },
+        { tag: 'dual exact=' + side, spec: { facingMode: { exact: side } }, retries: 0 }
+      ]);
+    }
+    var head = [
+      { tag: 'exact=' + side, spec: { facingMode: { exact: side } }, retries: retries },
+      { tag: 'ideal=' + side, spec: { facingMode: { ideal: side } }, retries: tries0 }
+    ];
+    if (opts.noDevices) return run(head);
+    return deviceSteps(side, opts.exclude).then(function (devs) {
+      return run(head.concat(devs));
+    });
+  }
 
   /* 첫 카메라를 켜고, 이어서 반대쪽 카메라도 함께 켜 본다.
-     두 번째가 실패하면 «한 카메라만» 모드로 부드럽게 넘어간다. */
+     두 번째가 실패하면 조용히 «한 카메라만» 모드로 남는다. */
   function startCamera(firstSide) {
     var myGen = ++gen;
+    switching = false;
     releaseAll();
     setNotice('');
     setStatus('');
@@ -758,74 +977,103 @@ header .lead {
     showCamLoading();
     var first = firstSide === 'environment' ? 'environment' : 'user';
     var second = otherSide(first);
+    singleSide = first;
+    mainSide = first;
+    updateLayout();
 
-    getStream(first, false).then(function (s) {
-      if (myGen !== gen) { stopStreamObj(s); return; }
+    openSide(first, { retries: RETRY_N, tries0: 2, deadline: OPEN_DEADLINE }).then(function (res) {
+      if (myGen !== gen) { if (res && res.stream) stopStreamObj(res.stream); return; }
+      if (!res || !res.ok) { handleCamError(res && res.err); return; }
       singleSide = first;
       mainSide = first;
-      attachStream(first, s);
+      attachStream(first, res.stream);
       cam.classList.add('live');
       hideCamMsg();
       updateLayout();
-
-      var settled = false;
-      var timer = setTimeout(function () {
-        if (settled || myGen !== gen) return;
-        settled = true;
-        goSingle(first);
-      }, 6000);
-
-      getStream(second, false).then(function (s2) {
-        if (settled) { stopStreamObj(s2); return; }
-        settled = true;
-        clearTimeout(timer);
-        if (myGen !== gen) { stopStreamObj(s2); return; }
-        attachStream(second, s2);
-        dual = true;
-        mainSide = first;
-        cam.classList.add('dual');
-        updateLayout();
-        setNotice('');
-        bubble.textContent = DUAL_LINE;
-        speak(DUAL_LINE);
-      }).catch(function () {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (myGen !== gen) return;
-        goSingle(first);
-      });
+      setStatus('');
+      startHintTimer();
+      tryDual(first, second, myGen);
     }).catch(function (err) {
-      if (myGen !== gen) return;
-      handleCamError(err);
+      if (myGen === gen) handleCamError(err);
     });
   }
 
-  function goSingle(side) {
-    dual = false;
-    singleSide = side;
-    cam.classList.remove('dual');
-    if (!V[side].live) {
-      // 아직 살아 있는 다른 쪽이 있으면 그걸 보여 준다
-      var o = otherSide(side);
-      if (V[o].live) singleSide = o;
-    }
-    updateLayout();
-    setNotice(DUAL_FAIL_TEXT);
-    setStatus('');
+  function cancelDualAttempt() {
+    dualSeq++;
+    dualAttempt = false;
+  }
+
+  function tryDual(first, second, myGen) {
+    var seq = ++dualSeq;
+    dualAttempt = true;
+    /* 3초가 지나도 응답이 없으면 포기하고, 늦게 온 응답은 버린다 */
+    var giveUp = setTimeout(function () {
+      if (seq !== dualSeq) return;
+      dualSeq++;
+      dualAttempt = false;
+    }, 3000);
+    openSide(second, { dual: true, deadline: 2600 }).then(function (res) {
+      clearTimeout(giveUp);
+      if (myGen !== gen || seq !== dualSeq) { if (res && res.stream) stopStreamObj(res.stream); return; }
+      dualAttempt = false;
+      if (!res || !res.ok) return;   // 조용히 한 카메라로
+      if (!trackAlive(first)) {
+        /* 뒤카메라를 켜자 첫 카메라가 멈춘 폰 → 방금 켠 카메라 하나만 보여 준다 */
+        stopSide(first);
+        attachStream(second, res.stream);
+        dual = false;
+        singleSide = second;
+        mainSide = second;
+        cam.classList.remove('dual');
+        updateLayout();
+        hideRearHint();
+        setStatus(nameOf(second) + '만 보여요. 「앞 ↕ 뒤 바꾸기」로 앞카메라를 켜 볼 수 있어요.');
+        return;
+      }
+      attachStream(second, res.stream);
+      dual = true;
+      mainSide = first;
+      cam.classList.add('dual');
+      updateLayout();
+      setNotice('');
+      hideRearHint();
+      bubble.textContent = DUAL_LINE;
+      speak(DUAL_LINE);
+      /* 폰에 따라 잠깐 뒤에 한쪽이 죽기도 해서 확인한다 */
+      setTimeout(function () {
+        if (myGen !== gen || !dual) return;
+        var a = trackAlive('user'), b = trackAlive('environment');
+        if (a && b) return;
+        if (a || b) {
+          var keep = a ? 'user' : 'environment';
+          var drop = otherSide(keep);
+          stopSide(drop);
+          dual = false;
+          singleSide = keep;
+          mainSide = keep;
+          cam.classList.remove('dual');
+          updateLayout();
+          setStatus(nameOf(keep) + '만 보여요.');
+        } else {
+          stopAll();
+          showCamMsg('카메라가 멈췄어요', '아래 「다시 시도」를 눌러 다시 켜 주세요.', true);
+        }
+      }, 800);
+    }).catch(function () { clearTimeout(giveUp); if (seq === dualSeq) dualAttempt = false; });
   }
 
   function onTrackEnded(side) {
+    if (dualAttempt || switching) return;
     if (dual) {
       var other = otherSide(side);
-      if (V[other].live) {
+      if (trackAlive(other)) {
         stopSide(side);
         dual = false;
         singleSide = other;
         mainSide = other;
         cam.classList.remove('dual');
         updateLayout();
-        setNotice('한쪽 카메라가 멈춰서 ' + nameOf(other) + '만 보여요. 「카메라 바꾸기」로 앞·뒤를 바꿔요.');
+        setStatus(nameOf(side) + '가 멈춰서 ' + nameOf(other) + '만 보여요. 「앞 ↕ 뒤 바꾸기」로 다시 켜 볼 수 있어요.');
         return;
       }
     }
@@ -833,45 +1081,89 @@ header .lead {
     showCamMsg('카메라가 멈췄어요', '아래 「다시 시도」를 눌러 다시 켜 주세요.', true);
   }
 
-  switchBtn.addEventListener('click', function () {
-    if (dual) return;
-    if (!anyLive()) { setStatus('카메라가 켜져 있을 때만 바꿀 수 있어요.'); return; }
+  function setSwitchBusy(b) {
+    switching = b;
+    switchBtn.disabled = b;
+    switchBtn.setAttribute('aria-busy', b ? 'true' : 'false');
+    updateSwitchUI();
+  }
+
+  /* 끄고 → 하드웨어가 풀릴 때까지 SETTLE_MS 쉬고 → 사슬대로 연다 */
+  function switchNow() {
+    if (switching) return;
+    if (dual) {
+      mainSide = otherSide(mainSide);
+      updateLayout();
+      setStatus(nameOf(mainSide) + '를 크게 봐요. 「사진 찍기」를 누르면 이 화면으로 찍혀요.');
+      return;
+    }
+    if (!anyLive()) {
+      setStatus('카메라를 다시 켜요.');
+      startCamera(singleSide || 'user');
+      return;
+    }
     var prev = singleSide;
     var next = otherSide(prev);
     var myGen = gen;
-    switchBtn.disabled = true;
+    var exclude = [];
+    if (V[prev].deviceId) exclude.push(V[prev].deviceId);
+
+    cancelDualAttempt();
+    setSwitchBusy(true);
+    setNotice('');
     setStatus('');
+    cam.classList.remove('live');
+    showCamMsg(nameOf(next) + '를 켜는 중이에요…', '잠깐이면 돼요.');
     stopSide(prev);
     updateLayout();
-    Promise.resolve().then(function () {
-      return getStream(next, true);
-    }).then(function (s) {
-      if (myGen !== gen) { stopStreamObj(s); return; }
-      attachStream(next, s);
-      singleSide = next;
-      mainSide = next;
-      updateLayout();
-      setStatus(next === 'environment' ? '뒷카메라로 바꿨어요.' : '앞카메라로 바꿨어요.');
+
+    sleep(SETTLE_MS).then(function () {
+      if (myGen !== gen) return null;
+      return openSide(next, { exclude: exclude, retries: RETRY_N, tries0: 2, deadline: OPEN_DEADLINE });
+    }).then(function (res) {
+      if (myGen !== gen) { if (res && res.stream) stopStreamObj(res.stream); return; }
+      if (res && res.ok) {
+        singleSide = next;
+        mainSide = next;
+        attachStream(next, res.stream);
+        cam.classList.add('live');
+        hideCamMsg();
+        updateLayout();
+        hideRearHint();
+        setStatus(nameOf(next) + '로 바꿨어요.' + (res.retried ? ' (다시 시도해 켰어요)' : ''));
+        return;
+      }
+      var err = res ? res.err : null;
+      return camDiag(err).then(function (diag) {
+        if (myGen !== gen) return;
+        setNotice(nameOf(next) + '를 켜지 못했어요. [' + diag + '] ' + nameOf(prev) + '로 돌아왔어요. 아래 「앞 ↕ 뒤 바꾸기」를 다시 눌러 보세요.', true);
+        return restoreSide(prev, myGen);
+      });
     }).catch(function (err) {
       if (myGen !== gen) return;
-      var n = err && err.name ? err.name : '';
-      if (n === 'OverconstrainedError' || n === 'NotFoundError') {
-        setStatus('다른 카메라를 찾지 못했어요.');
-        return getStream(prev, false).then(function (s) {
-          if (myGen !== gen) { stopStreamObj(s); return; }
-          attachStream(prev, s);
-          singleSide = prev;
-          mainSide = prev;
-          updateLayout();
-        }).catch(function (e2) {
-          if (myGen === gen) handleCamError(e2);
-        });
-      }
       handleCamError(err);
     }).then(function () {
-      if (myGen === gen) switchBtn.disabled = false;
+      if (myGen === gen) setSwitchBusy(false);
     });
-  });
+  }
+
+  function restoreSide(side, myGen) {
+    return openSide(side, { retries: 1, tries0: 1, deadline: 5000 }).then(function (r) {
+      if (myGen !== gen) { if (r && r.stream) stopStreamObj(r.stream); return; }
+      if (r && r.ok) {
+        singleSide = side;
+        mainSide = side;
+        attachStream(side, r.stream);
+        cam.classList.add('live');
+        hideCamMsg();
+        updateLayout();
+        return;
+      }
+      handleCamError(r && r.err);
+    });
+  }
+
+  switchBtn.addEventListener('click', switchNow);
 
   retryBtn.addEventListener('click', function () {
     setStatus('');
@@ -1341,7 +1633,7 @@ header .lead {
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && !anyLive() && !camMsg.classList.contains('has-error') && camMsg.style.display === 'none') {
+    if (document.visibilityState === 'visible' && !switching && !anyLive() && !camMsg.classList.contains('has-error') && camMsg.style.display === 'none') {
       startCamera(singleSide || 'user');
     }
   });
