@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F1F5E6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121A0E">
+<meta name="description" content="휴대폰 브라우저로 여는 실시간 셀프 카메라. 재롱이와 나란히 찍어서 재롱이한테 보내요.">
+<title>재롱이 셀프 카메라</title>
+<style>
+:root {
+  --paper: #F1F5E6;
+  --card: #FFFDF8;
+  --line: #BCCBA8;
+  --ink: #1E2A14;
+  --quiet: #4F5C43;
+  --leaf: #3F7519;
+  --on-leaf: #FFFFFF;
+  --leaf-edge: #2C5510;
+  --leaf-shadow: #2B4F10;
+  --leaf-text: #2F5D14;
+  --grass: #7CB342;
+  --grass-dark: #4E7A24;
+  --soft: #E3ECD3;
+  --cam: #0D120A;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121A0E;
+    --card: #1D2816;
+    --line: #3F5132;
+    --ink: #F2F5E9;
+    --quiet: #C2CCB4;
+    --leaf: #9CCB4B;
+    --on-leaf: #16220A;
+    --leaf-edge: #6E9A2E;
+    --leaf-shadow: #0B1404;
+    --leaf-text: #B9DF75;
+    --grass: #8DC63F;
+    --grass-dark: #6E9F2E;
+    --soft: #263420;
+    --cam: #070B05;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  font-size: 19px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 16px calc(20px + env(safe-area-inset-bottom));
+}
+header h1 {
+  font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 2px 0 2px;
+  letter-spacing: -0.01em;
+}
+header .lead {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--quiet);
+}
+
+/* 카메라 */
+.cam {
+  position: relative;
+  height: clamp(240px, 38vh, 460px);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--cam);
+  overflow: hidden;
+}
+.cam video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--cam);
+  opacity: 0;
+}
+.cam.live video { opacity: 1; }
+.cam.mirror video { transform: scaleX(-1); }
+.camTag, .camSwitch { display: none; }
+.cam.live .camTag {
+  display: block;
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(20, 28, 12, .82);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.cam.live .camSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.camSwitch:active { filter: brightness(.93); }
+.camSwitch:disabled { opacity: .6; }
+
+.camMsg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 20px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  font-size: 18px;
+  color: var(--quiet);
+}
+.cam.live .camMsg { display: none; }
+.camMsg b {
+  display: block;
+  color: var(--ink);
+  font-size: 21px;
+  line-height: 1.35;
+}
+.camMsg .retry {
+  display: none;
+  margin-top: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--leaf-edge);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--leaf-text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.camMsg.has-error .retry { display: inline-flex; align-items: center; }
+.camMsg.has-error { color: var(--quiet); }
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+}
+.flash.on { animation: flash .24s ease-out; }
+@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+/* 재롱이 줄 */
+.pal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px 8px 8px;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.faceBtn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.faceBtn:active { transform: scale(.95); }
+.faceBtn svg { width: 88px; height: 88px; display: block; animation: bob 3.4s ease-in-out infinite; }
+.say { flex: 1; min-width: 0; }
+.who { display: block; font-size: 15px; font-weight: 700; color: var(--quiet); line-height: 1.2; margin-bottom: 4px; }
+.bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  background: var(--soft);
+  border-left: 1.5px solid var(--line);
+  border-bottom: 1.5px solid var(--line);
+  transform: rotate(45deg);
+  border-radius: 0 0 0 3px;
+}
+.tapHint { display: block; margin-top: 4px; font-size: 14px; color: var(--quiet); }
+
+/* 버튼 */
+.acts { margin-top: 12px; display: grid; gap: 10px; }
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .05s ease, filter .1s ease, box-shadow .05s ease;
+  text-align: center;
+}
+.btn:active { transform: translateY(3px); }
+.btn-main {
+  min-height: 66px;
+  border: 2px solid var(--leaf-edge);
+  background: var(--leaf);
+  color: var(--on-leaf);
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--leaf-shadow);
+}
+.btn-main:active { box-shadow: 0 1px 0 var(--leaf-shadow); }
+.btn-send {
+  min-height: 56px;
+  border: 2px solid var(--leaf-edge);
+  background: var(--card);
+  color: var(--leaf-text);
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--line);
+}
+.btn-send:active { box-shadow: 0 0 0 var(--line); }
+.btn:focus-visible, .faceBtn:focus-visible, .camSwitch:focus-visible, .retry:focus-visible {
+  outline: 3px solid var(--grass-dark);
+  outline-offset: 2px;
+}
+
+.status {
+  min-height: 26px;
+  margin: 10px 2px 0;
+  font-size: 16px;
+  color: var(--quiet);
+}
+
+.recent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1.5px dashed var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.recent[hidden] { display: none; }
+.recent img {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  display: block;
+}
+.recent .recentText { font-size: 15px; color: var(--quiet); line-height: 1.4; }
+.recent .recentText b { display: block; color: var(--ink); font-size: 17px; }
+
+.note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.foot { margin-top: 12px; text-align: center; font-size: 14px; color: var(--quiet); }
+.foot a { color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 재롱이 얼굴 움직임 */
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 4.4s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.mouth-open { display: none; transform-box: fill-box; transform-origin: center; }
+#face.talking .mouth-smile { display: none; }
+#face.talking .mouth-open { display: block; animation: talk .26s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(.45); } to { transform: scaleY(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .eye, .faceBtn svg, #face.talking .mouth-open, .flash.on { animation: none; }
+}
+
+/* 넓은 화면 */
+@media (min-width: 760px) {
+  .wrap { max-width: 1040px; padding: 24px 28px 28px; }
+  header h1 { font-size: 34px; }
+  header .lead { font-size: 18px; }
+  .stage {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .cam { height: 560px; }
+  .pal { margin-top: 0; }
+  .side .acts { margin-top: 14px; }
+  .bubble { font-size: 21px; }
+}
+@media (max-width: 370px) {
+  header h1 { font-size: 25px; }
+  .bubble { font-size: 18px; }
+  .btn-main { font-size: 22px; }
+  .btn-send { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>재롱이 셀프 카메라</h1>
+    <p class="lead">브라우저로 켜는 실시간 셀프 카메라예요.</p>
+  </header>
+
+  <div class="stage">
+    <section class="cam" id="cam" aria-label="실시간 카메라 화면">
+      <video id="video" playsinline autoplay muted aria-label="카메라 미리보기"></video>
+      <span class="camTag" id="camTag">앞카메라 · 실시간</span>
+      <button type="button" class="camSwitch" id="switchBtn">카메라 바꾸기</button>
+      <div class="camMsg" id="camMsg" role="status">
+        <b id="msgTitle">카메라를 켜는 중이에요…</b>
+        <span id="msgText">처음 한 번은 「허용」을 눌러 주세요.</span>
+        <button type="button" class="retry" id="retryBtn">다시 시도</button>
+      </div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+    </section>
+
+    <div class="side">
+      <section class="pal" aria-label="재롱이">
+        <button type="button" class="faceBtn" id="faceBtn" aria-label="재롱이에게 한마디 듣기">
+          <svg id="face" viewBox="0 0 120 120" role="img" aria-label="재롱이 얼굴">
+            <g fill="var(--grass)" stroke="var(--grass-dark)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M22 26 H98 V40 H22 Z"/>
+              <path d="M22 82 H98 V96 H22 Z"/>
+              <path d="M40 30 V88 H54 V30 Z"/>
+              <path d="M66 30 V88 H80 V30 Z"/>
+            </g>
+            <g>
+              <ellipse class="eye" cx="49" cy="62" rx="7" ry="8" fill="#FFFFFF"/>
+              <ellipse class="eye" cx="72" cy="62" rx="7" ry="8" fill="#FFFFFF"/>
+              <circle cx="50" cy="63" r="3.4" fill="#1E2A12"/>
+              <circle cx="73" cy="63" r="3.4" fill="#1E2A12"/>
+            </g>
+            <path class="mouth-smile" d="M52 75 Q60 82 68 75" fill="none" stroke="#1E2A12" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse class="mouth-open" cx="60" cy="76" rx="6" ry="5" fill="#1E2A12"/>
+          </svg>
+        </button>
+        <div class="say">
+          <span class="who">재롱이</span>
+          <p class="bubble" id="bubble" aria-live="polite">안녕하세요, 김프로님!</p>
+          <span class="tapHint">얼굴을 누르면 한마디 해요</span>
+        </div>
+      </section>
+
+      <div class="acts">
+        <button type="button" class="btn btn-main" id="shotBtn">사진 찍기</button>
+        <button type="button" class="btn btn-send" id="sendBtn">재롱이한테 보내기</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <div class="recent" id="recent" hidden>
+        <img id="thumb" alt="방금 찍은 사진">
+        <div class="recentText"><b>방금 찍은 사진</b>「재롱이한테 보내기」를 누르면 이 사진을 보내요.</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">사진은 이 폰 안에만 있어요. 「재롱이한테 보내기」를 눌렀을 때만 폰 밖으로 나갑니다.</p>
+  <p class="foot"><a href="../">세종 똑순이 자판기</a></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var cam = document.getElementById('cam');
+  var video = document.getElementById('video');
+  var camTag = document.getElementById('camTag');
+  var switchBtn = document.getElementById('switchBtn');
+  var camMsg = document.getElementById('camMsg');
+  var msgTitle = document.getElementById('msgTitle');
+  var msgText = document.getElementById('msgText');
+  var retryBtn = document.getElementById('retryBtn');
+  var flash = document.getElementById('flash');
+  var faceSvg = document.getElementById('face');
+  var faceBtn = document.getElementById('faceBtn');
+  var bubble = document.getElementById('bubble');
+  var shotBtn = document.getElementById('shotBtn');
+  var sendBtn = document.getElementById('sendBtn');
+  var statusEl = document.getElementById('status');
+  var recent = document.getElementById('recent');
+  var thumb = document.getElementById('thumb');
+
+  var LINES = [
+    '안녕하세요, 김프로님!',
+    '사진 잘 나왔네요!',
+    '어머, 지금 표정 좋은데요.',
+    '이게 오늘의 김프로님 얼굴이군요.',
+    '참, 카메라 앞에선 다 이렇게 생기신 거예요.',
+    '나도 이렇게 옆에 나란히 있으면 되죠?'
+  ];
+  var li = 1;
+
+  var facing = 'user';
+  var stream = null;
+  var camLive = false;
+  var lastFile = null;
+  var lastUrl = null;
+  var talkTimer = null;
+  var talkSeq = 0;
+
+  function setStatus(t) { statusEl.textContent = t || ''; }
+
+  /* ---------- 재롱이 말하기 ---------- */
+  function pickVoice() {
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/^ko/i.test(vs[i].lang)) return vs[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function stopTalking() {
+    talkSeq++;
+    if (talkTimer) { clearTimeout(talkTimer); talkTimer = null; }
+    faceSvg.classList.remove('talking');
+  }
+
+  function startTalking(ms) {
+    if (talkTimer) { clearTimeout(talkTimer); talkTimer = null; }
+    var mySeq = ++talkSeq;
+    faceSvg.classList.add('talking');
+    talkTimer = setTimeout(function () {
+      if (mySeq !== talkSeq) return;
+      faceSvg.classList.remove('talking');
+      talkTimer = null;
+    }, ms);
+    return mySeq;
+  }
+
+  function speak(text) {
+    var est = Math.max(1500, text.length * 190);
+    var mySeq = startTalking(est + 600);
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      return;
+    }
+    try {
+      var synth = window.speechSynthesis;
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      var v = pickVoice();
+      if (v) u.voice = v;
+      u.rate = 1;
+      u.pitch = 1.05;
+      u.onend = function () {
+        if (mySeq !== talkSeq) return;
+        if (talkTimer) { clearTimeout(talkTimer); talkTimer = null; }
+        faceSvg.classList.remove('talking');
+      };
+      u.onerror = function () {};
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  function tagLine() {
+    var text = LINES[li % LINES.length];
+    li++;
+    bubble.textContent = text;
+    return text;
+  }
+
+  function nextLine() {
+    speak(tagLine());
+  }
+
+  faceBtn.addEventListener('click', nextLine);
+
+  /* ---------- 카메라 ---------- */
+  function showCamMsg(title, text, canRetry) {
+    msgTitle.textContent = title;
+    msgText.textContent = text;
+    camMsg.classList.toggle('has-error', !!canRetry);
+    camMsg.style.display = '';
+  }
+  function hideCamMsg() {
+    camMsg.classList.remove('has-error');
+    camMsg.style.display = 'none';
+  }
+  function showCamLoading() {
+    camMsg.style.display = '';
+    camMsg.classList.remove('has-error');
+    msgTitle.textContent = '카메라를 켜는 중이에요…';
+    msgText.textContent = '처음 한 번은 「허용」을 눌러 주세요.';
+  }
+
+  function stopStream() {
+    camLive = false;
+    cam.classList.remove('live');
+    if (stream) {
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      stream = null;
+    }
+    try { video.srcObject = null; } catch (e) {}
+  }
+
+  function getStream(mode, exact) {
+    var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    v.facingMode = exact ? { exact: mode } : { ideal: mode };
+    return navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+  }
+
+  function applyStream(s, mode) {
+    stopStream();
+    stream = s;
+    facing = mode;
+    video.srcObject = s;
+    cam.classList.toggle('mirror', mode === 'user');
+    camTag.textContent = (mode === 'user' ? '앞카메라' : '뒷카메라') + ' · 실시간';
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    cam.classList.add('live');
+    hideCamMsg();
+    camLive = true;
+    var tracks = s.getVideoTracks();
+    if (tracks && tracks[0]) {
+      tracks[0].addEventListener('ended', function () {
+        if (stream === s) {
+          stopStream();
+          showCamMsg('카메라가 멈췄어요', '아래 「다시 시도」를 눌러 다시 켜 주세요.', true);
+        }
+      });
+    }
+  }
+
+  function camErrorTitle(err) {
+    var n = err && err.name ? err.name : '';
+    if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') {
+      return ['카메라 권한이 꺼져 있어요', '주소창 왼쪽의 자물쇠(또는 설정)를 누르고 「카메라」를 허용한 다음, 아래 「다시 시도」를 눌러 주세요.'];
+    }
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError') {
+      return ['카메라를 찾지 못했어요', '이 기기에 쓸 수 있는 카메라가 없어요.'];
+    }
+    if (n === 'NotReadableError' || n === 'TrackStartError') {
+      return ['카메라가 다른 앱에서 쓰이고 있어요', '카메라 앱을 닫고 아래 「다시 시도」를 눌러 주세요.'];
+    }
+    return ['카메라를 켜지 못했어요', '잠시 뒤 아래 「다시 시도」를 눌러 주세요.'];
+  }
+
+  function handleCamError(err) {
+    stopStream();
+    var t = camErrorTitle(err);
+    showCamMsg(t[0], t[1], true);
+  }
+
+  function openCamera(mode) {
+    showCamLoading();
+    return Promise.resolve().then(function () {
+      return getStream(mode || 'user', false);
+    }).then(function (s) {
+      applyStream(s, mode || 'user');
+    }).catch(function (err) {
+      handleCamError(err);
+    });
+  }
+
+  switchBtn.addEventListener('click', function () {
+    if (!camLive) { setStatus('카메라가 켜져 있을 때만 바꿀 수 있어요.'); return; }
+    var next = facing === 'user' ? 'environment' : 'user';
+    var prev = facing;
+    switchBtn.disabled = true;
+    setStatus('');
+    Promise.resolve().then(function () {
+      return getStream(next, true);
+    }).then(function (s) {
+      applyStream(s, next);
+      setStatus(next === 'environment' ? '뒷카메라로 바꿨어요.' : '앞카메라로 바꿨어요.');
+    }).catch(function (err) {
+      var n = err && err.name ? err.name : '';
+      if (n === 'OverconstrainedError' || n === 'NotFoundError') {
+        setStatus('다른 카메라를 찾지 못했어요.');
+        Promise.resolve().then(function () {
+          return getStream(prev, false);
+        }).then(function (s) {
+          applyStream(s, prev);
+        }).catch(handleCamError);
+      } else {
+        handleCamError(err);
+      }
+    }).then(function () {
+      switchBtn.disabled = false;
+    });
+  });
+
+  retryBtn.addEventListener('click', function () {
+    setStatus('');
+    openCamera(facing || 'user');
+  });
+
+  /* ---------- 찍기 ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fileStamp(d) {
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  }
+  function dateText(d) {
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  function drawFace(g, ox, oy, size, talking) {
+    var s = size / 120;
+    g.save();
+    g.translate(ox, oy);
+    g.scale(s, s);
+    var grass = '#7CB342', grassDark = '#4E7A24', dark = '#1E2A12';
+    g.fillStyle = grass;
+    g.strokeStyle = grassDark;
+    g.lineWidth = 5;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    var bars = [[22, 26, 76, 14], [22, 82, 76, 14], [40, 30, 14, 58], [66, 30, 14, 58]];
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i];
+      g.beginPath();
+      g.rect(b[0], b[1], b[2], b[3]);
+      g.fill();
+      g.stroke();
+    }
+    g.fillStyle = '#FFFFFF';
+    g.beginPath(); g.ellipse(49, 62, 7, 8, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(72, 62, 7, 8, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dark;
+    g.beginPath(); g.arc(50, 63, 3.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(73, 63, 3.4, 0, Math.PI * 2); g.fill();
+    if (talking) {
+      g.beginPath(); g.ellipse(60, 76, 6, 5, 0, 0, Math.PI * 2); g.fill();
+    } else {
+      g.beginPath(); g.moveTo(52, 75); g.quadraticCurveTo(60, 82, 68, 75);
+      g.strokeStyle = dark; g.lineWidth = 3.5; g.stroke();
+    }
+    g.restore();
+  }
+
+  function wrapText(g, text, maxW) {
+    var lines = [], cur = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      var test = cur + ch;
+      if (cur && g.measureText(test).width > maxW) {
+        var sp = cur.lastIndexOf(' ');
+        if (sp > 0 && ch !== ' ') {
+          lines.push(cur.slice(0, sp));
+          cur = cur.slice(sp + 1) + ch;
+        } else {
+          lines.push(cur);
+          cur = ch === ' ' ? '' : ch;
+        }
+      } else {
+        cur = test;
+      }
+    }
+    if (cur.replace(/\s+/g, '')) lines.push(cur);
+    return lines.slice(0, 3);
+  }
+
+  function drawStamp(g, W, H) {
+    var pad = Math.round(W * 0.04);
+    var now = new Date();
+    g.textBaseline = 'top';
+
+    /* 날짜 (왼쪽 위) */
+    var dpx = Math.max(18, Math.round(W * 0.026));
+    g.font = '600 ' + dpx + 'px Pretendard, "Noto Sans KR", sans-serif';
+    g.textAlign = 'left';
+    g.lineJoin = 'round';
+    g.lineWidth = Math.max(4, dpx * 0.22);
+    g.strokeStyle = 'rgba(0,0,0,.38)';
+    g.strokeText(dateText(now), pad, pad);
+    g.fillStyle = '#FFFFFF';
+    g.fillText(dateText(now), pad, pad);
+
+    /* 이름 (오른쪽 위) */
+    var wpx = Math.max(20, Math.round(W * 0.03));
+    g.font = '700 ' + wpx + 'px Pretendard, "Noto Sans KR", sans-serif';
+    g.textAlign = 'right';
+    g.lineWidth = Math.max(4, wpx * 0.22);
+    g.strokeStyle = 'rgba(0,0,0,.38)';
+    g.strokeText('재롱이 셀프 카메라', W - pad, pad);
+    g.fillStyle = '#FFFFFF';
+    g.fillText('재롱이 셀프 카메라', W - pad, pad);
+
+    /* 재롱이 얼굴 판 (왼쪽 아래) */
+    var badge = Math.round(W * 0.27);
+    var bx = pad, by = H - pad - badge;
+    g.fillStyle = '#FFFDF8';
+    g.strokeStyle = '#4E7A24';
+    g.lineWidth = Math.max(4, Math.round(W * 0.0045));
+    roundRect(g, bx, by, badge, badge, badge * 0.2);
+    g.fill();
+    g.stroke();
+    var fs = badge * 0.70;
+    drawFace(g, bx + (badge - fs) / 2, by + (badge - fs) / 2, fs, faceSvg.classList.contains('talking'));
+
+    /* 말풍선 (얼굴 오른쪽) */
+    var text = (bubble.textContent || '').trim();
+    if (text) {
+      var fpx = Math.round(W * 0.042);
+      g.font = '600 ' + fpx + 'px Pretendard, "Noto Sans KR", sans-serif';
+      g.textBaseline = 'top';
+      g.textAlign = 'left';
+      var bpadX = fpx * 0.62, bpadY = fpx * 0.42;
+      var lines = wrapText(g, text, W * 0.46 - bpadX * 2);
+      var lh = fpx * 1.34;
+      var tw = 0;
+      for (var i = 0; i < lines.length; i++) tw = Math.max(tw, g.measureText(lines[i]).width);
+      var bw = tw + bpadX * 2;
+      var bh = lines.length * lh + bpadY * 2;
+      var x2 = bx + badge + Math.round(W * 0.024);
+      var y2 = by + badge - bh;
+      var rad = Math.round(fpx * 0.5);
+      var bLine = Math.max(4, Math.round(W * 0.004));
+
+      /* 꼬리 */
+      var ty = y2 + bh * 0.62;
+      g.beginPath();
+      g.moveTo(x2 + 2, ty - fpx * 0.30);
+      g.lineTo(x2 - fpx * 0.42, ty);
+      g.lineTo(x2 + 2, ty + fpx * 0.30);
+      g.closePath();
+      g.fillStyle = '#FFFDF8';
+      g.fill();
+      g.strokeStyle = '#BCCBA8';
+      g.lineWidth = bLine;
+      g.beginPath();
+      g.moveTo(x2 + 1, ty - fpx * 0.30);
+      g.lineTo(x2 - fpx * 0.42, ty);
+      g.lineTo(x2 + 1, ty + fpx * 0.30);
+      g.stroke();
+
+      g.fillStyle = '#FFFDF8';
+      g.strokeStyle = '#BCCBA8';
+      g.lineWidth = bLine;
+      roundRect(g, x2, y2, bw, bh, rad);
+      g.fill();
+      g.stroke();
+
+      g.fillStyle = '#1E2A14';
+      for (var k = 0; k < lines.length; k++) {
+        g.fillText(lines[k], x2 + bpadX, y2 + bpadY + k * lh);
+      }
+    }
+  }
+
+  function capturePhoto() {
+    return new Promise(function (resolve, reject) {
+      if (!camLive || !video.videoWidth || !video.videoHeight) {
+        reject(new Error('not-live'));
+        return;
+      }
+      var rect = cam.getBoundingClientRect();
+      var W = 1080;
+      var H = Math.max(600, Math.round(W * rect.height / Math.max(1, rect.width)));
+      var cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      var g = cv.getContext('2d');
+      if (!g) { reject(new Error('no-canvas')); return; }
+
+      g.fillStyle = '#0D120A';
+      g.fillRect(0, 0, W, H);
+
+      var vw = video.videoWidth, vh = video.videoHeight;
+      var sc = Math.max(W / vw, H / vh);
+      var dw = vw * sc, dh = vh * sc;
+      var dx = (W - dw) / 2, dy = (H - dh) / 2;
+      g.save();
+      if (facing === 'user') {
+        g.translate(W, 0);
+        g.scale(-1, 1);
+      }
+      try {
+        g.drawImage(video, dx, dy, dw, dh);
+      } catch (e) {
+        g.restore();
+        reject(e);
+        return;
+      }
+      g.restore();
+
+      try {
+        drawStamp(g, W, H);
+      } catch (e) {}
+
+      cv.toBlob(function (blob) {
+        if (!blob) { reject(new Error('no-blob')); return; }
+        var now = new Date();
+        try {
+          resolve(new File([blob], 'selfcam_' + fileStamp(now) + '.jpg', { type: 'image/jpeg', lastModified: now.getTime() }));
+        } catch (e) {
+          blob.name = 'selfcam_' + fileStamp(now) + '.jpg';
+          resolve(blob);
+        }
+      }, 'image/jpeg', 0.92);
+    });
+  }
+
+  function setRecent(file) {
+    lastFile = file;
+    if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
+    lastUrl = URL.createObjectURL(file);
+    thumb.src = lastUrl;
+    recent.hidden = false;
+  }
+
+  function doFlash() {
+    flash.classList.remove('on');
+    void flash.offsetWidth;
+    flash.classList.add('on');
+  }
+
+  shotBtn.addEventListener('click', function () {
+    if (!camLive) {
+      setStatus('카메라가 켜져 있을 때만 찍을 수 있어요.');
+      return;
+    }
+    doFlash();
+    var line = tagLine();
+    capturePhoto().then(function (file) {
+      setRecent(file);
+      setStatus('사진을 찍었어요. 「재롱이한테 보내기」로 보내 보세요.');
+      speak(line);
+    }).catch(function () {
+      setStatus('사진을 만들지 못했어요. 다시 한 번 눌러 주세요.');
+    });
+  });
+
+  /* ---------- 보내기 ---------- */
+  function downloadFile(file) {
+    try {
+      var url = URL.createObjectURL(file);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = file.name || 'selfcam.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function sendToPickle() {
+    var prep;
+    if (lastFile) {
+      prep = Promise.resolve(lastFile);
+    } else {
+      if (!camLive) {
+        setStatus('카메라가 켜져 있을 때만 보낼 수 있어요.');
+        return;
+      }
+      doFlash();
+      var line = tagLine();
+      prep = capturePhoto().then(function (file) {
+        setRecent(file);
+        speak(line);
+        return file;
+      }).catch(function () {
+        setStatus('사진을 만들지 못했어요. 다시 한 번 눌러 주세요.');
+        return null;
+      });
+    }
+
+    prep.then(function (file) {
+      if (!file) return;
+      var title = '재롱이 셀프 카메라';
+      var text = '재롱이랑 찍은 사진이에요.';
+      var canShareFiles = false;
+      if (navigator.share && navigator.canShare) {
+        try { canShareFiles = navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; }
+      }
+      if (canShareFiles) {
+        setStatus('공유 창을 여는 중이에요…');
+        navigator.share({ files: [file], title: title, text: text }).then(function () {
+          setStatus('공유 창을 닫았어요. Pickle 채팅에 사진이 들어갔는지 확인해 주세요.');
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') {
+            setStatus('공유를 취소했어요.');
+            return;
+          }
+          if (downloadFile(file)) {
+            setStatus('공유 창을 못 열어서 사진을 내려받았어요. 사진첩에서 골라 보내 주세요.');
+          } else {
+            setStatus('공유 창을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+          }
+        });
+      } else {
+        if (downloadFile(file)) {
+          setStatus('이 브라우저는 공유 창을 못 열어서 사진을 내려받았어요. 사진첩에서 골라 보내 주세요.');
+        } else {
+          setStatus('이 브라우저에서는 보내기가 안 돼요. 크롬 앱에서 열어 주세요.');
+        }
+      }
+    });
+  }
+
+  sendBtn.addEventListener('click', sendToPickle);
+
+  /* ---------- 시작 ---------- */
+  function boot() {
+    if (!window.isSecureContext) {
+      showCamMsg('https 주소로 열어야 해요', '카메라는 안전한 https 주소에서만 켤 수 있어요. https://kimbcs.github.io/selfcam/ 로 열어 주세요.', false);
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showCamMsg('이 브라우저에서는 카메라를 못 켜요', '크롬(Chrome) 앱에서 이 주소를 열어 주세요.', false);
+      return;
+    }
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.addEventListener('voiceschanged', function () {}); } catch (e) {}
+    }
+    openCamera('user');
+  }
+
+  window.addEventListener('pagehide', function () {
+    stopStream();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !camLive && !camMsg.classList.contains('has-error') && camMsg.style.display === 'none') {
+      openCamera(facing || 'user');
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
