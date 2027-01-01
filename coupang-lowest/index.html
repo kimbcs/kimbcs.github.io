@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>쿠팡 최저가 자판기 — 세종 똑순이</title>
 <meta name="description" content="물건 이름만 넣으면 쿠팡의 '낮은 가격순' 검색 화면이 바로 열립니다.">
 <link rel="canonical" href="https://kimbcs.github.io/coupang-lowest/">
@@ -24,32 +24,384 @@
 <meta name="twitter:image" content="https://kimbcs.github.io/coupang-lowest/poster.png">
 <meta name="twitter:image:alt" content="쿠팡 최저가 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
+<style>
+  :root{
+    --bg:#EFE8D6; --paper:#FFFBF0; --ink:#1B2430; --quiet:#4F4A3B; --line:#2A2C2A;
+    --navy:#17365F; --navy-deep:#0F2745; --on-navy:#FFF9E8;
+    --gold:#F2BE32; --gold-soft:#FBE6A8; --gold-ink:#3A2B00; --gold-edge:#0F2745;
+    --mark:#B23A26;
+    --hard:0 3px 0 rgba(42,44,42,.9);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10151C; --paper:#1A222D; --ink:#F2EDE0; --quiet:#C0B9A6; --line:#79808A;
+      --navy:#8FB8F0; --navy-deep:#0D1B2E; --on-navy:#0D1624;
+      --gold:#F2C64B; --gold-soft:#4A3C12; --gold-ink:#2A1F00; --gold-edge:#5E4700;
+      --mark:#F08A6E;
+      --hard:0 3px 0 #79808A;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-variant-numeric:tabular-nums; word-break:keep-all; overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent; font-size:19px; line-height:1.5;
+  }
+  button,input,summary{font:inherit; color:inherit}
+  button{cursor:pointer; text-align:left; touch-action:manipulation}
+  a{color:inherit}
+
+  /* 돌아가기 줄 (다른 공유 페이지와 같은 차림) */
+  .gbar{max-width:700px; margin:0 auto; padding:calc(12px + env(safe-area-inset-top)) 16px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .gbar .home{display:inline-block; font-family:Jua, Pretendard, sans-serif; font-size:22px; line-height:1.25; text-decoration:none; color:var(--ink); background:var(--paper); border:2px solid var(--line); border-radius:12px; padding:8px 14px; min-height:48px; box-shadow:3px 4px 0 rgba(42,44,42,.18)}
+  .gbar .home:active{transform:translate(2px,2px); box-shadow:1px 2px 0 rgba(42,44,42,.18)}
+  .gbar .brand{font-family:Jua, Pretendard, sans-serif; font-size:21px; color:var(--quiet); letter-spacing:.02em}
+
+  .wrap{max-width:700px; margin:0 auto; padding:14px 16px calc(46px + env(safe-area-inset-bottom))}
+
+  /* 머리글 */
+  .top h1{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:32px; line-height:1.2; margin:0; letter-spacing:-.01em}
+  .tagline{margin:7px 0 0; font-size:18px; color:var(--quiet); line-height:1.45}
+  .tagline b{color:var(--ink); font-weight:800}
+
+  /* 찾기 상자 */
+  .finder{background:var(--paper); border:2px solid var(--line); border-radius:14px; box-shadow:var(--hard); padding:16px 16px 16px; margin:18px 0 0}
+  .lab{display:block; font-family:Jua, Pretendard, sans-serif; font-size:22px; margin:0 0 8px}
+  .qRow{display:flex; gap:8px; flex-wrap:wrap}
+  #q{
+    flex:1 1 200px; min-width:0; min-height:58px; padding:8px 14px;
+    font-size:22px; font-weight:600; color:var(--ink); background:var(--bg);
+    border:2px solid var(--line); border-radius:10px; outline:none;
+  }
+  #q::placeholder{color:var(--quiet); font-weight:500}
+  #q:focus{border-color:var(--navy); box-shadow:0 0 0 3px var(--gold-soft)}
+  .saveBtn{
+    flex:0 0 auto; min-height:58px; padding:0 14px; border-radius:10px;
+    border:2px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:17px; font-weight:700; text-align:center;
+  }
+  .saveBtn[aria-pressed="true"]{background:var(--gold); color:var(--gold-ink); border-color:var(--gold-edge)}
+  .saveBtn:active{transform:translateY(1px)}
+
+  .opts{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:12px 0 0}
+  .check{display:inline-flex; align-items:center; gap:9px; min-height:48px; font-size:18px; font-weight:600; cursor:pointer}
+  .check input{width:26px; height:26px; accent-color:var(--navy); margin:0}
+  .range{flex:1 1 100%; min-width:0; width:100%}
+  .range summary{min-height:46px; display:inline-flex; align-items:center; font-size:17px; font-weight:600; color:var(--quiet); cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+  .rangeRow{display:flex; align-items:center; gap:8px; margin:4px 0 2px}
+  .rangeRow input{
+    flex:1 1 0; width:0; min-width:0; min-height:52px; padding:6px 12px; font-size:20px;
+    background:var(--bg); color:var(--ink); border:2px solid var(--line); border-radius:10px; outline:none;
+  }
+  .rangeRow span{font-size:18px; color:var(--quiet)}
+  .rangeUnit{font-size:16px; color:var(--quiet); margin:2px 0 0}
+
+  .go{
+    display:flex; align-items:center; justify-content:center; width:100%;
+    min-height:68px; margin:14px 0 0; padding:10px 16px;
+    background:var(--gold); color:var(--gold-ink); border:2px solid var(--gold-edge); border-radius:12px;
+    font-family:Jua, Pretendard, sans-serif; font-size:25px; line-height:1.2; text-align:center;
+    text-decoration:none; box-shadow:0 4px 0 var(--gold-edge);
+  }
+  .go:active{transform:translateY(2px); box-shadow:0 2px 0 var(--gold-edge)}
+  .go.off{background:var(--bg); color:var(--quiet); border-color:var(--line); box-shadow:0 4px 0 var(--line)}
+  .goNote{margin:9px 0 0; font-size:16px; color:var(--quiet); line-height:1.45; text-align:center}
+  .goNote b{color:var(--ink)}
+
+  /* 자주 찾는 물건 */
+  .section{margin:22px 0 0}
+  .secLabel{font-size:16px; font-weight:700; color:var(--quiet); margin:0 0 9px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    min-height:50px; padding:6px 14px; border-radius:10px;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
+    font-size:18px; font-weight:600; line-height:1.25;
+  }
+  .chip.on{background:var(--navy); color:var(--on-navy); border-color:var(--navy-deep)}
+  .chip .star{color:var(--mark); margin-right:5px; font-size:16px}
+  .chip.on .star{color:var(--gold)}
+  @media (prefers-color-scheme: dark){ .chip.on .star{color:var(--navy-deep)} }
+  .chips .hint{font-size:16px; color:var(--quiet); margin:2px 0 0}
+
+  /* 재롱이에게 맡기기 */
+  .ask{margin:24px 0 0; padding:16px; background:var(--paper); border:2px solid var(--line); border-radius:14px; box-shadow:var(--hard)}
+  .askTitle{margin:0 0 10px; font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:22px; line-height:1.3}
+  .askLine{
+    margin:0; padding:14px 16px; border-radius:10px;
+    background:var(--navy); color:var(--on-navy); border:2px solid var(--navy-deep);
+    font-size:21px; font-weight:800; line-height:1.4; text-align:center;
+  }
+  .askLine b{font-weight:800}
+  .askNote{margin:10px 0 0; font-size:16px; color:var(--quiet); line-height:1.5}
+
+  /* 솔직한 안내 */
+  .truth{margin:26px 0 0; padding:14px 0 0; border-top:2px dashed var(--line)}
+  .truth h2{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:22px; margin:0 0 8px}
+  .truth ul{margin:0; padding:0; list-style:none}
+  .truth li{position:relative; padding:0 0 0 20px; margin:0 0 9px; font-size:18px; line-height:1.55; color:var(--ink)}
+  .truth li:before{content:""; position:absolute; left:2px; top:11px; width:8px; height:8px; border-radius:50%; background:var(--mark)}
+  .truth li:last-child{margin-bottom:0}
+  .truth b{font-weight:800}
+
+  /* 세종 똑순이 */
+  footer.yt-promo{margin:30px 0 0; padding:20px 0 8px; border-top:3px double var(--line); text-align:center}
+  footer.yt-promo img.yt-mark{display:block; width:96px; height:96px; margin:0 auto 8px; border-radius:6px; object-fit:cover}
+  footer.yt-promo h2{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:24px; margin:0}
+  footer.yt-promo p{margin:4px 0 0; font-size:17px; color:var(--quiet)}
+  footer.yt-promo a.yt-promo-go{
+    display:flex; align-items:center; justify-content:center; min-height:56px; max-width:520px;
+    margin:12px auto 0; padding:8px 16px; font-size:19px; font-weight:800;
+    color:var(--paper); text-decoration:none; background:var(--ink); border-radius:8px;
+  }
+  footer.yt-promo a.yt-promo-go:active{transform:translateY(1px)}
+  @media (min-width:720px){
+    .finder{padding:20px 22px}
+  }
+</style>
 </head>
-<body class="app-page" style="--accent:#1B3F73;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="쿠팡 최저가 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🛒</span> 쿠팡 최저가 자판기</h1>
-    <p class="lead">물건 이름만 넣으면 쿠팡의 &#x27;낮은 가격순&#x27; 검색 화면이 바로 열립니다. 자주 찾는 물건은 저장해 두고 한 번에 여세요.</p>
+<body>
+
+<nav class="gbar" aria-label="자판기 전체 보기">
+  <a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a>
+  <span class="brand">세종 똑순이</span>
+</nav>
+
+<div class="wrap">
+
+  <header class="top">
+    <h1>쿠팡 최저가 자판기</h1>
+    <p class="tagline">물건 이름을 넣으면, 쿠팡에서 <b>낮은 가격순</b>으로 바로 열어 드려요.</p>
   </header>
-  <ul class="points">
-      <li>낮은 가격순·로켓배송만·가격 범위</li>
-      <li>자주 찾는 물건 저장해 한 번에 열기</li>
-      <li>재롱이에게 최저가 찾아 달라고 맡기기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <section class="finder" aria-label="쿠팡 최저가 찾기">
+    <label class="lab" for="q">찾을 물건</label>
+    <div class="qRow">
+      <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 전동드라이버" aria-label="찾을 물건">
+      <button type="button" id="saveBtn" class="saveBtn" aria-pressed="false">자주 찾는 것에 저장</button>
+    </div>
+
+    <div class="opts">
+      <label class="check"><input type="checkbox" id="rocket"> 로켓배송만 보기</label>
+      <details class="range">
+        <summary>가격 범위 정하기 (선택)</summary>
+        <div class="rangeRow">
+          <input id="minp" type="number" inputmode="numeric" min="0" step="1000" placeholder="최소" aria-label="최소 가격 (원)">
+          <span>~</span>
+          <input id="maxp" type="number" inputmode="numeric" min="0" step="1000" placeholder="최대" aria-label="최대 가격 (원)">
+        </div>
+        <p class="rangeUnit">원 단위로 적어요. 비워 두면 그쪽은 그대로 둬요.</p>
+      </details>
+    </div>
+
+    <a id="go" class="go off" href="https://www.coupang.com/np/search?sorter=salePriceAsc" target="_blank" rel="noopener noreferrer">쿠팡에서 최저가순으로 열기</a>
+    <p class="goNote" id="goNote">먼저 찾을 물건 이름을 적어 주세요.</p>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <section class="section" aria-label="자주 찾는 물건">
+    <p class="secLabel">자주 찾는 물건 — 누르면 이름이 채워져요</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="ask" aria-label="재롱이에게 맡기기">
+    <h2 class="askTitle">재롱이에게 최저가 찾아 달라고 하기</h2>
+    <p class="askLine" id="askLine">채팅에 <b>“쿠팡에서 OO 최저가 찾아줘”</b>라고 하세요.</p>
+    <p class="askNote">이 공유 페이지에서는 재롱이에게 바로 보내는 단추가 열리지 않아요(피클 앱 안의 자판기에는 있어요). 위 문장을 채팅에 적어 보내시면 재롱이가 찾아 드려요. 찾을 물건을 넣으면 위 문장에 그 이름이 들어가요.</p>
+  </section>
+
+  <section class="truth" aria-label="이 자판기가 하는 일">
+    <h2>솔직히 말씀드리면</h2>
+    <ul>
+      <li>쿠팡은 다른 프로그램이 상품 가격을 자동으로 읽어 가는 것을 막아 두었어요. 그래서 이 화면에는 가격을 대신 띄우지 않아요.</li>
+      <li>대신 단추를 누르면 쿠팡의 <b>낮은 가격순</b> 검색 화면이 바로 열려요. 싼 것부터 눈으로 보시면 돼요.</li>
+      <li>맨 위에 붙는 ‘광고’ 상품은 건너뛰고, <b>배송비까지 더한 값</b>을 보세요.</li>
+    </ul>
+  </section>
+
+  <footer class="yt-promo" aria-label="세종 똑순이 유튜브 채널">
+    <img class="yt-mark" src="mark.jpg" alt="세종 똑순이 마크">
+    <h2>세종 똑순이 유튜브</h2>
+    <p>매일 아침 전기·생활 상식 쇼츠를 올리는 채널</p>
+    <a class="yt-promo-go" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener noreferrer">세종 똑순이 유튜브 보러 가기</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* 저장소 — localStorage가 막히면 메모리로 */
+  var store = (function(){
+    try{
+      var s = window.localStorage;
+      s.setItem('__t__','1'); s.removeItem('__t__');
+      return s;
+    }catch(e){
+      var mem = {};
+      return {
+        getItem:function(k){ return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null; },
+        setItem:function(k,v){ mem[k] = String(v); },
+        removeItem:function(k){ delete mem[k]; },
+        key:function(i){ var ks = Object.keys(mem); return i < ks.length ? ks[i] : null; },
+        get length(){ return Object.keys(mem).length; }
+      };
+    }
+  })();
+
+  var P_FAV = 'cp:fav:';          /* 물건마다 하나씩: cp:fav:<이름> = '1' */
+  var K_LASTQ = 'cp:lastq';        /* 마지막으로 찾은 물건 */
+  var BASE = 'https://www.coupang.com/np/search';
+  var DEFAULT_ITEMS = ['전동드라이버','절연테이프','케이블타이','LED 조명','건전지','멀티탭','배선용차단기','랜케이블'];
+
+  function el(id){ return document.getElementById(id); }
+  var q = el('q'), go = el('go'), goNote = el('goNote'), rocket = el('rocket'),
+      minp = el('minp'), maxp = el('maxp'), saveBtn = el('saveBtn'), chips = el('chips'), askLine = el('askLine');
+
+  /* ---------- 자주 찾는 물건 (저장한 것) ---------- */
+  function favKeys(){
+    var out = [];
+    for(var i = 0; i < store.length; i++){
+      var k = store.key(i);
+      if(k && k.indexOf(P_FAV) === 0){
+        out.push(k.slice(P_FAV.length));
+      }
+    }
+    return out;
+  }
+  function isFav(name){ return store.getItem(P_FAV + name) !== null; }
+  function setFav(name, on){
+    if(on) store.setItem(P_FAV + name, '1');
+    else store.removeItem(P_FAV + name);
+  }
+
+  /* ---------- 주소 만들기 ---------- */
+  function cleanNum(v){
+    var s = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    return s ? String(parseInt(s, 10)) : '';
+  }
+  function makeUrl(){
+    var name = q.value.trim();
+    var u = BASE + '?q=' + encodeURIComponent(name) + '&sorter=salePriceAsc';
+    if(rocket.checked) u += '&rocketAll=true';
+    var lo = cleanNum(minp.value), hi = cleanNum(maxp.value);
+    if(lo || hi){
+      if(lo) u += '&minPrice=' + lo;
+      if(hi) u += '&maxPrice=' + hi;
+      u += '&isPriceRange=true';
+    }
+    return u;
+  }
+  function won(n){
+    n = parseInt(n, 10);
+    if(!n) return '';
+    if(n >= 10000){
+      var m = Math.floor(n / 10000), r = n % 10000;
+      return (r ? (m + '만 ' + r.toLocaleString('ko-KR')) : (m + '만')) + '원';
+    }
+    return n.toLocaleString('ko-KR') + '원';
+  }
+
+  function update(){
+    var name = q.value.trim();
+    var url = makeUrl();
+    go.setAttribute('href', url);
+    var ok = name.length > 0;
+    go.classList.toggle('off', !ok);
+    go.setAttribute('aria-disabled', ok ? 'false' : 'true');
+
+    var saved = ok && isFav(name);
+    saveBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    saveBtn.textContent = saved ? '✓ 저장됨 — 빼기' : (ok ? '이 물건 저장하기' : '자주 찾는 것에 저장');
+
+    if(ok){
+      var bits = ['‘' + name + '’', '낮은 가격순'];
+      if(rocket.checked) bits.push('로켓배송만');
+      var lo = cleanNum(minp.value), hi = cleanNum(maxp.value);
+      if(lo && hi) bits.push(won(lo) + ' ~ ' + won(hi));
+      else if(lo) bits.push(won(lo) + ' 이상');
+      else if(hi) bits.push(won(hi) + ' 이하');
+      goNote.innerHTML = '열릴 화면: <b>' + esc(bits.join(' · ')) + '</b>';
+      askLine.innerHTML = '채팅에 <b>“쿠팡에서 ' + esc(name) + ' 최저가 찾아줘”</b>라고 하세요.';
+    } else {
+      goNote.textContent = '먼저 찾을 물건 이름을 적어 주세요.';
+      askLine.innerHTML = '채팅에 <b>“쿠팡에서 OO 최저가 찾아줘”</b>라고 하세요.';
+    }
+    renderChips(ok ? name : '');
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  /* ---------- 자주 찾는 물건 칩 ---------- */
+  function renderChips(current){
+    var favs = favKeys();
+    var list = [];
+    favs.forEach(function(n){ list.push({ name:n, saved:true }); });
+    DEFAULT_ITEMS.forEach(function(n){
+      var found = false;
+      for(var i = 0; i < list.length; i++){ if(list[i].name === n){ found = true; break; } }
+      if(!found) list.push({ name:n, saved:false });
+    });
+    var h = '';
+    list.forEach(function(it){
+      var on = current && it.name === current;
+      h += '<button type="button" class="chip' + (on ? ' on' : '') + '" data-name="' + esc(it.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+           (it.saved ? '<span class="star" aria-hidden="true">★</span>' : '') + esc(it.name) + '</button>';
+    });
+    chips.innerHTML = h;
+  }
+
+  /* ---------- 누르면 반응 ---------- */
+  chips.addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== this && !(t.getAttribute && t.getAttribute('data-name'))){ t = t.parentNode; }
+    if(!t || t === this) return;
+    q.value = t.getAttribute('data-name');
+    update();
+    try{ go.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){ go.scrollIntoView(); }
+  });
+
+  saveBtn.addEventListener('click', function(){
+    var name = q.value.trim();
+    if(!name){
+      q.focus();
+      goNote.textContent = '먼저 찾을 물건 이름을 적어 주세요.';
+      return;
+    }
+    setFav(name, !isFav(name));
+    update();
+  });
+
+  [q, minp, maxp].forEach(function(inp){
+    inp.addEventListener('input', update);
+    inp.addEventListener('change', update);
+  });
+  rocket.addEventListener('change', update);
+
+  q.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){
+      ev.preventDefault();
+      if(q.value.trim()) go.click();
+    }
+  });
+
+  go.addEventListener('click', function(ev){
+    var name = q.value.trim();
+    if(!name){ ev.preventDefault(); q.focus(); update(); return; }
+    store.setItem(K_LASTQ, name);
+  });
+
+  /* ---------- 처음 열 때: 마지막으로 찾던 물건 되살리기 ---------- */
+  var last = store.getItem(K_LASTQ);
+  if(last) q.value = last;
+  update();
+})();
+</script>
 </body>
 </html>
