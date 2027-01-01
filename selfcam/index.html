@@ -177,6 +177,15 @@ header .lead {
 .btn-switch .swMain { font-size: 23px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
 .btn-switch .swNow { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--quiet); }
 .btn-switch:disabled { opacity: .65; cursor: default; }
+.camNow {
+  margin: 8px 2px 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--quiet);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 
 .camMsg {
   position: absolute;
@@ -477,6 +486,7 @@ header .lead {
         <span class="swMain" id="swMain">앞 ↕ 뒤 바꾸기</span>
         <span class="swNow" id="swNow">지금: 앞카메라</span>
       </button>
+      <p class="camNow" id="camNow" role="status" aria-live="polite" hidden></p>
     </div>
     </div>
 
@@ -525,7 +535,7 @@ header .lead {
   </div>
 
   <p class="note">사진은 이 폰 안에만 있어요. 「재롱이한테 보내기」를 눌렀을 때만 폰 밖으로 나갑니다.</p>
-  <p class="foot"><a href="../">세종 똑순이 자판기</a><span class="ver" id="ver">v3 · 2027-01-02 06:57</span></p>
+  <p class="foot"><a href="../">세종 똑순이 자판기</a><span class="ver" id="ver">v4 · 2027-01-02 07:50</span></p>
 </div>
 
 <script>
@@ -540,6 +550,7 @@ header .lead {
   var switchBtn = document.getElementById('switchBtn');
   var swMain = document.getElementById('swMain');
   var swNow = document.getElementById('swNow');
+  var camNow = document.getElementById('camNow');
   var rearHint = document.getElementById('rearHint');
   var camMsg = document.getElementById('camMsg');
   var msgTitle = document.getElementById('msgTitle');
@@ -559,20 +570,24 @@ header .lead {
   var thumb = document.getElementById('thumb');
   var recentDesc = document.getElementById('recentDesc');
 
+  /* 재롱이는 지금 카메라 화면을 보고 있지 않다.
+     그러니 카메라가 본 것을 아는 척하는 말(얼굴·표정·모습)은 넣지 않는다.
+     사실이거나, 김프로님께 부탁하는 말만 둔다. */
   var LINES = [
     '안녕하세요, 김프로님!',
-    '사진 잘 나왔네요!',
-    '어머, 지금 표정 좋은데요.',
-    '이게 오늘의 김프로님 얼굴이군요.',
-    '참, 카메라 앞에선 다 이렇게 생기신 거예요.',
-    '나도 이렇게 옆에 나란히 있으면 되죠?'
+    '사진을 보내 주시면 제가 직접 보고 말씀드려요.',
+    '보내기 전에는 저도 이 화면을 못 봐요.',
+    '「사진 찍기」는 지금 보이는 화면 그대로 담아요.',
+    '뒤카메라는 아래 큰 버튼을 누르면 바뀌어요.',
+    '지금 보는 카메라 이름은 아래 작은 글씨에 있어요.',
+    '사진은 이 폰 안에만 있어요.'
   ];
-  var DUAL_LINE = '나도 이쪽, 저쪽 다 보여요!';
+  var DUAL_LINE = '앞·뒤 카메라가 다 켜졌어요. 함께 찍어요.';
   var li = 1;
 
   var V = {
-    user: { side: 'user', stream: null, video: videoA, pane: paneA, live: false, deviceId: '', label: '' },
-    environment: { side: 'environment', stream: null, video: videoB, pane: paneB, live: false, deviceId: '', label: '' }
+    user: { side: 'user', stream: null, video: videoA, pane: paneA, live: false, deviceId: '', label: '', facing: '', facingSource: '' },
+    environment: { side: 'environment', stream: null, video: videoB, pane: paneB, live: false, deviceId: '', label: '', facing: '', facingSource: '' }
   };
   var dual = false;          // 두 카메라 함께 보기 중인가
   var mainSide = 'user';     // 두 화면일 때 큰 쪽(주 화면)
@@ -595,10 +610,63 @@ header .lead {
 
   function sideOf(v) { return v === 'user' ? 'user' : 'environment'; }
   function otherSide(side) { return side === 'user' ? 'environment' : 'user'; }
-  function nameOf(side) { return side === 'user' ? '앞카메라' : '뒷카메라'; }
-  function shortOf(side) { return side === 'user' ? '앞' : '뒤'; }
+  /* 요청한 쪽 이름 — "켜는 중" 안내에만 쓴다. 다 켜진 뒤에는 실제 트랙으로 붙인다. */
+  function reqName(side) { return side === 'user' ? '앞카메라' : '뒷카메라'; }
+  function wordOfFacing(f) { return f === 'environment' ? '뒷카메라' : (f === 'user' ? '앞카메라' : '카메라'); }
+  /* 실제로 붙은 트랙이 확인한 쪽 — 확인 안 되면 중립 "카메라" */
+  function nameOf(side) { return wordOfFacing(V[side] ? V[side].facing : ''); }
+  function shortOf(side) {
+    var f = V[side] ? V[side].facing : '';
+    return f === 'environment' ? '뒤' : (f === 'user' ? '앞' : '가운데');
+  }
+
+  /* ---------- 실제 트랙이 어느 쪽인지 확인 ---------- */
+  var RE_REAR = /(back|rear|environment|후면|뒤면|뒷면|뒷|뒤)/i;
+  var RE_FRONT = /(front|user|전면|앞면|앞|selfie)/i;
+  function classifyTrack(stream) {
+    var out = { facing: '', source: '', label: '', deviceId: '' };
+    var t = null;
+    try { t = (stream && stream.getVideoTracks) ? stream.getVideoTracks()[0] : null; } catch (e) {}
+    if (!t) return out;
+    var st = {};
+    try { st = (t.getSettings && t.getSettings()) || {}; } catch (e) {}
+    out.label = t.label || '';
+    out.deviceId = st.deviceId || '';
+    var fm = st.facingMode || '';
+    if (fm === 'user' || fm === 'environment') {
+      out.facing = fm; out.source = 'settings';
+    } else {
+      var rear = RE_REAR.test(out.label), front = RE_FRONT.test(out.label);
+      if (rear && !front) { out.facing = 'environment'; out.source = 'label'; }
+      else if (front && !rear) { out.facing = 'user'; out.source = 'label'; }
+    }
+    return out;
+  }
   function isLive(side) { return !!(V[side] && V[side].live && V[side].video.videoWidth); }
   function anyLive() { return V.user.live || V.environment.live; }
+  function facingText(c) {
+    var where = c.facingSource === 'label' ? '이름으로 판단' : null;
+    if (c.facing === 'environment') return where ? '뒷카메라(후면·' + where + ')' : '뒷카메라(후면)';
+    if (c.facing === 'user') return where ? '앞카메라(전면·' + where + ')' : '앞카메라(전면)';
+    return '카메라(앞뒤 확인 안 됨)';
+  }
+  function camNowText() {
+    function one(side) {
+      var c = V[side];
+      return facingText(c) + ' · ' + (c.label || '이름 없음');
+    }
+    if (dual && V[mainSide].live && V[otherSide(mainSide)].live) {
+      return '찍는 화면(큰 쪽): ' + one(mainSide) + ' / 작은 쪽: ' + one(otherSide(mainSide));
+    }
+    var side = shownSide() || singleSide;
+    if (!side || !V[side] || !V[side].live) return '';
+    return '지금 보는 카메라: ' + one(side);
+  }
+  function updateCamNow() {
+    var t = camNowText();
+    camNow.textContent = t;
+    camNow.hidden = !t;
+  }
 
   function setStatus(t) { statusEl.textContent = t || ''; }
   function setNotice(t, warn) {
@@ -718,7 +786,11 @@ header .lead {
   function stopSide(side) {
     var c = V[side];
     c.live = false;
-    c.pane.classList.remove('live', 'main', 'sub');
+    c.facing = '';
+    c.facingSource = '';
+    c.label = '';
+    c.deviceId = '';
+    c.pane.classList.remove('live', 'main', 'sub', 'mirror');
     if (c.stream) {
       stopStreamObj(c.stream);
       c.stream = null;
@@ -733,6 +805,7 @@ header .lead {
     stopSide('user');
     stopSide('environment');
     cam.classList.remove('live', 'dual');
+    updateCamNow();
   }
 
   function stopAll() {
@@ -748,11 +821,14 @@ header .lead {
     if (dual) {
       swMain.textContent = '자리 바꾸기';
       swNow.textContent = '지금: ' + nameOf(mainSide) + '가 크게';
+      updateCamNow();
       return;
     }
     swMain.textContent = '앞 ↕ 뒤 바꾸기';
     if (switching) swNow.textContent = '바꾸는 중이에요…';
-    else swNow.textContent = '지금: ' + nameOf(anyLive() ? singleSide : (singleSide || 'user'));
+    else if (!anyLive()) swNow.textContent = '카메라를 켜는 중…';
+    else swNow.textContent = '지금: ' + nameOf(singleSide);
+    updateCamNow();
   }
 
   /* ---------- 뒤카메라 안내 한 줄 ---------- */
@@ -777,8 +853,14 @@ header .lead {
     if (c.stream && c.stream !== stream) stopStreamObj(c.stream);
     c.stream = stream;
     c.live = true;
+    var info = classifyTrack(stream);
+    c.facing = info.facing;
+    c.facingSource = info.source;
+    c.label = info.label || '';
+    c.deviceId = info.deviceId || '';
     c.pane.classList.add('live');
-    c.pane.classList.toggle('mirror', side === 'user');
+    /* 거울 모드는 앞카메라로 확인됐을 때만 */
+    c.pane.classList.toggle('mirror', c.facing === 'user');
     c.video.srcObject = stream;
     c.pane.hidden = false;
     var p = c.video.play();
@@ -786,17 +868,22 @@ header .lead {
     var tracks = stream.getVideoTracks();
     if (tracks && tracks[0]) {
       var t = tracks[0];
-      try {
-        var st = t.getSettings ? t.getSettings() : {};
-        if (st.deviceId) c.deviceId = st.deviceId;
-      } catch (e) {}
-      if (t.label) c.label = t.label;
+      if (!c.label && t.label) c.label = t.label;
       t.addEventListener('ended', function () {
         if (c.stream !== stream) return;
         onTrackEnded(side);
       });
     }
+    var tagEl = c.pane.querySelector('.paneTag');
+    if (tagEl) tagEl.textContent = nameOf(side);
+    updateTagTexts();
     updateSwitchUI();
+  }
+
+  function updateTagTexts() {
+    var tagA = paneA.querySelector('.paneTag'), tagB = paneB.querySelector('.paneTag');
+    if (tagA) tagA.textContent = V.user.live ? nameOf('user') : '앞카메라';
+    if (tagB) tagB.textContent = V.environment.live ? nameOf('environment') : '뒷카메라';
   }
 
   function updateLayout() {
@@ -810,8 +897,8 @@ header .lead {
       paneB.classList.toggle('sub', mainSide === 'user');
       paneA.setAttribute('tabindex', '0');
       paneB.setAttribute('tabindex', '0');
-      paneA.setAttribute('aria-label', mainSide === 'user' ? '앞카메라 큰 화면. 누르면 뒷카메라와 자리를 바꿔요.' : '앞카메라 작은 화면. 누르면 크게 보여요.');
-      paneB.setAttribute('aria-label', mainSide === 'environment' ? '뒷카메라 큰 화면. 누르면 앞카메라와 자리를 바꿔요.' : '뒷카메라 작은 화면. 누르면 크게 보여요.');
+      paneA.setAttribute('aria-label', nameOf('user') + (mainSide === 'user' ? ' 큰 화면. 누르면 다른 카메라와 자리를 바꿔요.' : ' 작은 화면. 누르면 크게 보여요.'));
+      paneB.setAttribute('aria-label', nameOf('environment') + (mainSide === 'environment' ? ' 큰 화면. 누르면 다른 카메라와 자리를 바꿔요.' : ' 작은 화면. 누르면 크게 보여요.'));
     } else {
       paneA.classList.remove('main', 'sub');
       paneB.classList.remove('main', 'sub');
@@ -819,8 +906,8 @@ header .lead {
       paneB.hidden = !(V.environment.live && singleSide === 'environment');
       paneA.setAttribute('tabindex', '-1');
       paneB.setAttribute('tabindex', '-1');
-      paneA.setAttribute('aria-label', '앞카메라');
-      paneB.setAttribute('aria-label', '뒷카메라');
+      paneA.setAttribute('aria-label', V.user.live ? nameOf('user') : '앞카메라');
+      paneB.setAttribute('aria-label', V.environment.live ? nameOf('environment') : '뒷카메라');
     }
     bothBtn.hidden = !dual;
     shotBtn.textContent = dual ? ('사진 찍기 · ' + shortOf(mainSide)) : '사진 찍기';
@@ -838,7 +925,7 @@ header .lead {
   function camDiag(err) {
     return listCams().then(function (cams) {
       var labels = cams.map(function (d, i) { return (i + 1) + '. ' + (d.label || '이름 없음'); });
-      var s = errName(err) + ' · 카메라 ' + cams.length + '개';
+      var s = (err ? errName(err) : '반대쪽 카메라만 열림') + ' · 카메라 ' + cams.length + '개';
       if (labels.length) s += ' (' + labels.join(', ') + ')';
       return s;
     });
@@ -909,6 +996,7 @@ header .lead {
         return {
           tag: 'deviceId ' + (r.dev.label || ('#' + (r.idx + 1))),
           spec: { deviceId: { exact: r.dev.deviceId } },
+          deviceId: r.dev.deviceId,
           retries: 2
         };
       });
@@ -917,7 +1005,11 @@ header .lead {
 
   /* 앞/뒤 한쪽 카메라를 여는 사슬:
      ① facingMode exact → ② facingMode ideal → ③ 기기 카메라를 하나씩 deviceId로.
-     실패하면 마지막 오류(err)와 시도 기록(log)을 돌려준다. */
+     연 트랙의 getSettings().facingMode(또는 카메라 이름)로 «정말 그 쪽»인지 확인한다.
+     - 확인된 원하는 쪽 → 성공
+     - 확인된 반대쪽 → 쓰지 않고 버린 뒤 다음 후보로 (앞카메라를 뒷카메라라고 하지 않는다)
+     - 어느 쪽인지 확인 안 됨 → 후보에만 적어 두고 확인되는 트랙을 더 찾아본다. 끝까지 없으면 그 후보를 쓴다(이름은 중룩 "카메라").
+     두 화면(dual)은 앞·뒤가 확인된 트랙만 받는다. */
   function openSide(side, opts) {
     opts = opts || {};
     var retries = opts.retries == null ? RETRY_N : opts.retries;
@@ -926,42 +1018,98 @@ header .lead {
     var log = [];
     var lastErr = null;
     var totalTries = 0;
+    var hadTrouble = false;
+    var wrongFacing = false;
+    var rejected = {};
+    var fallback = null;    // 앞뒤 확인 안 된 트랙 후보
+    var opposite = null;    // 확인된 반대쪽 — 앞카메라를 찾을 때만 마지막 수단
 
-    function run(chain) {
+    function buildChain() {
+      if (opts.dual) {
+        /* 두 카메라 동시: 안 되는 폰이 많으니 재시도 없이 재빠리 포기한다 */
+        return Promise.resolve([
+          { tag: 'dual ideal=' + side, spec: { facingMode: { ideal: side } }, retries: 0 },
+          { tag: 'dual exact=' + side, spec: { facingMode: { exact: side } }, retries: 0 }
+        ]);
+      }
+      var head = [
+        { tag: 'exact=' + side, spec: { facingMode: { exact: side } }, retries: retries },
+        { tag: 'ideal=' + side, spec: { facingMode: { ideal: side } }, retries: tries0 }
+      ];
+      if (opts.noDevices) return Promise.resolve(head);
+      return deviceSteps(side, opts.exclude).then(function (devs) { return head.concat(devs); });
+    }
+
+    return buildChain().then(function (chain) {
       var i = 0;
-      function next() {
-        if (i >= chain.length || Date.now() > deadline) {
-          return Promise.resolve({ ok: false, err: lastErr, log: log });
+
+      function resultOk(stream, info, verified) {
+        return { ok: true, stream: stream, info: info, verified: !!verified, log: log, retried: hadTrouble, tries: totalTries, wrongFacing: wrongFacing };
+      }
+
+      function finalize() {
+        if (opts.dual) {
+          /* 두 화면은 앞·뒤가 확인된 트랙만 받는다 */
+          return { ok: false, err: lastErr || new Error('unverified'), log: log, wrongFacing: wrongFacing };
         }
+        var pick = fallback || (side === 'user' ? opposite : null);
+        if (!pick) return { ok: false, err: lastErr, log: log, wrongFacing: wrongFacing };
+        return tryOnce(pick.item.spec, 2).then(function (r2) {
+          totalTries += r2.tries;
+          if (!r2.ok) return { ok: false, err: r2.err || lastErr, log: log, wrongFacing: wrongFacing };
+          var info2 = classifyTrack(r2.stream);
+          if (info2.facing && info2.facing !== side && side !== 'user') {
+            /* 다시 열어 보니 반대쪽으로 확인된 트랙은 뒤카메라로 쓰지 않는다 */
+            stopStreamObj(r2.stream);
+            wrongFacing = true;
+            log.push('후보 다시 열기 ↔ ' + info2.facing + ' 거절');
+            return { ok: false, err: lastErr, log: log, wrongFacing: wrongFacing };
+          }
+          return resultOk(r2.stream, info2, info2.facing === side);
+        });
+      }
+
+      function next() {
+        if (i >= chain.length || Date.now() > deadline) return finalize();
         var item = chain[i++];
+        if (item.deviceId && rejected[item.deviceId]) {
+          log.push(item.tag + ' 건너뜀(반대쪽으로 확인됨)');
+          return next();
+        }
         return tryOnce(item.spec, item.retries == null ? retries : item.retries).then(function (res) {
           totalTries += res.tries;
-          if (res.ok) {
-            log.push(item.tag + ' ✓');
-            return { ok: true, stream: res.stream, log: log, retried: totalTries > i };
+          if (res.tries > 1) hadTrouble = true;
+          if (!res.ok) {
+            if (isRetryable(res.err)) hadTrouble = true;
+            log.push(item.tag + ' ×' + res.tries + ' ' + errName(res.err));
+            lastErr = res.err;
+            return next();
           }
-          log.push(item.tag + ' ×' + res.tries + ' ' + errName(res.err));
-          lastErr = res.err;
+          var info = classifyTrack(res.stream);
+          if (info.facing === side) {
+            log.push(item.tag + ' ✓ ' + side + (info.source === 'label' ? '(이름)' : ''));
+            return resultOk(res.stream, info, true);
+          }
+          if (info.facing) {
+            /* 반대쪽으로 확인된 트랙은 쓰지 않는다 */
+            hadTrouble = true;
+            wrongFacing = true;
+            stopStreamObj(res.stream);
+            if (info.deviceId) rejected[info.deviceId] = true;
+            log.push(item.tag + ' ↔ ' + info.facing + ' 로 열려 거절');
+            if (!opts.dual && side === 'user' && !opposite) opposite = { item: item };
+            return next();
+          }
+          /* 앞뒤 확인 안 됨 — 후보로만 적어 두고 계속 찾는다 */
+          hadTrouble = true;
+          stopStreamObj(res.stream);
+          log.push(item.tag + ' ? 앞뒤 확인 안 됨');
+          if (!opts.dual && !fallback) fallback = { item: item };
           return next();
         });
       }
-      return next();
-    }
 
-    if (opts.dual) {
-      /* 두 카메라 동시: 안 되는 폰이 많으니 재시도 없이 재빨리 포기한다 */
-      return run([
-        { tag: 'dual ideal=' + side, spec: { facingMode: { ideal: side } }, retries: 0 },
-        { tag: 'dual exact=' + side, spec: { facingMode: { exact: side } }, retries: 0 }
-      ]);
-    }
-    var head = [
-      { tag: 'exact=' + side, spec: { facingMode: { exact: side } }, retries: retries },
-      { tag: 'ideal=' + side, spec: { facingMode: { ideal: side } }, retries: tries0 }
-    ];
-    if (opts.noDevices) return run(head);
-    return deviceSteps(side, opts.exclude).then(function (devs) {
-      return run(head.concat(devs));
+      return next();
     });
   }
 
@@ -1088,6 +1236,18 @@ header .lead {
     updateSwitchUI();
   }
 
+  /* 바꾼 뒤 사실대로 하는 말 — 확인된 쪽만 이름을 부른다 */
+  function switchDoneText(side, res) {
+    var f = res && res.info ? res.info.facing : '';
+    var t;
+    if (f === 'environment') t = '뒷카메라로 바꿨어요.';
+    else if (f === 'user') t = '앞카메라로 바꿨어요.';
+    else t = '카메라를 바꿨어요. 다만 이 폰은 앞·뒤 어느 쪽인지 알려 주지 않아서, 뒤카메라인지는 확인하지 못했어요.';
+    if (res && res.info && res.info.facing && res.info.source === 'label') t += ' (카메라 이름으로 확인)';
+    if (res && res.retried) t += ' (다시 시도해 켰어요)';
+    return t;
+  }
+
   /* 끄고 → 하드웨어가 풀릴 때까지 SETTLE_MS 쉬고 → 사슬대로 연다 */
   function switchNow() {
     if (switching) return;
@@ -1113,7 +1273,7 @@ header .lead {
     setNotice('');
     setStatus('');
     cam.classList.remove('live');
-    showCamMsg(nameOf(next) + '를 켜는 중이에요…', '잠깐이면 돼요.');
+    showCamMsg(reqName(next) + '를 켜는 중이에요…', '잠깐이면 돼요.');
     stopSide(prev);
     updateLayout();
 
@@ -1130,14 +1290,20 @@ header .lead {
         hideCamMsg();
         updateLayout();
         hideRearHint();
-        setStatus(nameOf(next) + '로 바꿨어요.' + (res.retried ? ' (다시 시도해 켰어요)' : ''));
+        setStatus(switchDoneText(next, res));
         return;
       }
       var err = res ? res.err : null;
       return camDiag(err).then(function (diag) {
         if (myGen !== gen) return;
-        setNotice(nameOf(next) + '를 켜지 못했어요. [' + diag + '] ' + nameOf(prev) + '로 돌아왔어요. 아래 「앞 ↕ 뒤 바꾸기」를 다시 눌러 보세요.', true);
-        return restoreSide(prev, myGen);
+        return restoreSide(prev, myGen).then(function () {
+          if (myGen !== gen) return;
+          var why = (res && res.wrongFacing)
+            ? (reqName(next) + ' 자리에 ' + reqName(prev) + '밖에 안 열려서, 바꾸지 않았어요.')
+            : (reqName(next) + '를 켜지 못했어요.');
+          var back = anyLive() ? (' ' + nameOf(prev) + '로 돌아왔어요.') : '';
+          setNotice(why + ' [' + diag + ']' + back + ' 아래 「앞 ↕ 뒤 바꾸기」를 다시 눌러 보세요.', true);
+        });
       });
     }).catch(function (err) {
       if (myGen !== gen) return;
@@ -1413,12 +1579,30 @@ header .lead {
     });
   }
 
+  /* 지금 화면에 보이는 쪽 — 「사진 찍기」는 이 쪽을 담는다 */
+  function shownSide() {
+    if (dual) {
+      if (V[mainSide].live && V[mainSide].video.srcObject === V[mainSide].stream) return mainSide;
+      var o = otherSide(mainSide);
+      return (V[o].live && V[o].video.srcObject === V[o].stream) ? o : null;
+    }
+    if (singleSide && V[singleSide].live && V[singleSide].video.srcObject === V[singleSide].stream) return singleSide;
+    if (V.user.live) return 'user';
+    if (V.environment.live) return 'environment';
+    return null;
+  }
+  function shotDesc(side) {
+    var w = wordOfFacing(V[side] ? V[side].facing : '');
+    return w === '카메라' ? '카메라로 찍은 사진.' : (w + '로 찍은 사진.');
+  }
+
   function captureOne(side) {
     return new Promise(function (resolve, reject) {
       var c = V[side];
       var video = c.video;
       var paneEl = c.pane;
-      if (!c.live || !video.videoWidth || !video.videoHeight) { reject(new Error('not-live')); return; }
+      if (!c.live || !c.stream || video.srcObject !== c.stream) { reject(new Error('not-attached')); return; }
+      if (!video.videoWidth || !video.videoHeight) { reject(new Error('not-live')); return; }
       var rect = paneEl.getBoundingClientRect();
       var W = 1080;
       var H = Math.max(600, Math.round(W * rect.height / Math.max(1, rect.width)));
@@ -1430,7 +1614,7 @@ header .lead {
       g.fillStyle = '#0D120A';
       g.fillRect(0, 0, W, H);
       try {
-        drawCover(g, video, 0, 0, W, H, side === 'user');
+        drawCover(g, video, 0, 0, W, H, c.facing === 'user');
       } catch (e) { reject(e); return; }
       try {
         drawStamp(g, W, H, nameOf(side));
@@ -1467,8 +1651,8 @@ header .lead {
       g.fillStyle = '#0D120A';
       g.fillRect(0, 0, W, H);
       try {
-        drawCover(g, mainV, 0, 0, W, mainH, mainSide === 'user');
-        drawCover(g, subV, 0, mainH + gap, W, subH, subSide === 'user');
+        drawCover(g, mainV, 0, 0, W, mainH, V[mainSide].facing === 'user');
+        drawCover(g, subV, 0, mainH + gap, W, subH, V[subSide].facing === 'user');
       } catch (e) { reject(e); return; }
       g.fillStyle = '#0D120A';
       g.fillRect(0, mainH, W, gap);
@@ -1502,17 +1686,17 @@ header .lead {
   }
 
   shotBtn.addEventListener('click', function () {
-    if (!anyLive()) {
+    var side = shownSide();
+    if (!side) {
       setStatus('카메라가 켜져 있을 때만 찍을 수 있어요.');
       return;
     }
-    var side = dual ? mainSide : singleSide;
-    if (!V[side].live) return;
     doFlash();
     var line = tagLine();
     captureOne(side).then(function (file) {
-      setRecent(file, nameOf(side) + '로 찍은 사진.');
-      setStatus(nameOf(side) + '로 찍었어요. 「재롱이한테 보내기」로 보내 보세요.');
+      var nm = nameOf(side);
+      setRecent(file, shotDesc(side));
+      setStatus((nm === '카메라' ? '카메라로 찍었어요.' : nm + '로 찍었어요.') + ' 「재롱이한테 보내기」로 보내 보세요.');
       speak(line);
     }).catch(function () {
       setStatus('사진을 만들지 못했어요. 다시 한 번 눌러 주세요.');
@@ -1554,12 +1738,13 @@ header .lead {
 
   function grabForSend() {
     if (lastFile) return Promise.resolve(lastFile);
-    if (!anyLive()) return Promise.resolve(null);
+    var side = shownSide();
+    if (!side) return Promise.resolve(null);
     doFlash();
     var line = tagLine();
-    var p = dual ? captureBoth() : captureOne(singleSide);
+    var p = dual ? captureBoth() : captureOne(side);
     return p.then(function (file) {
-      setRecent(file, dual ? '앞·뒤 함께 찍은 사진.' : nameOf(singleSide) + '로 찍은 사진.');
+      setRecent(file, dual ? '앞·뒤 함께 찍은 사진.' : shotDesc(side));
       speak(line);
       return file;
     }).catch(function () {
