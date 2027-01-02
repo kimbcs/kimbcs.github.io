@@ -3,15 +3,220 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>스마트 만능 리스트 — 세종 똑순이</title>
-<meta name="description" content="전기·문서·웹·연락, 자주 하는 일 95가지를 번호 하나로 꺼냅니다.">
+<title>스마트 만능 리스트</title>
+<style>
+  :root{
+    --paper:#f4efe2;
+    --card:#fffdf7;
+    --ink:#1a1815;
+    --ink2:#514b3e;
+    --rule:#d8cfba;
+    --rule2:#c3b89f;
+    --accent:#9a3a2a;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#16140f;
+      --card:#211e17;
+      --ink:#efe8d8;
+      --ink2:#bcb3a0;
+      --rule:#393225;
+      --rule2:#4c4433;
+      --accent:#e59a80;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+    font-size:18px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:rgba(154,58,42,.12);
+  }
+  button{touch-action:manipulation}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .wrap{max-width:660px;margin:0 auto;padding:18px 18px calc(36px + env(safe-area-inset-bottom))}
+
+  /* ── 머리 ───────────────────────────── */
+  .head{margin:0 -18px;padding:0 18px;background:var(--paper)}
+  .head.stick{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top)}
+  .mtitle{
+    font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-0.03em;
+    margin:8px 0 8px;
+  }
+  .mtitle::after{
+    content:"";display:block;width:52px;height:3px;background:var(--accent);margin-top:10px;border-radius:2px;
+  }
+  .msub{font-size:18px;line-height:1.5;color:var(--ink2);margin:0 0 16px}
+
+  .find{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .find input{
+    font:inherit;font-size:18px;color:var(--ink);background:var(--card);
+    border:1.5px solid var(--rule2);border-radius:6px;
+    height:56px;padding:0 12px;min-width:0;
+    -webkit-appearance:none;appearance:none;
+  }
+  .find input::placeholder{color:var(--ink2);opacity:.75}
+  .qwrap{position:relative;flex:1 1 0;min-width:0;display:flex}
+  .qwrap input{flex:1 1 auto;width:100%;padding-right:56px}
+  .micbtn{
+    position:absolute;right:4px;top:4px;width:48px;height:48px;padding:0;
+    font:inherit;font-size:21px;line-height:1;color:var(--ink);background:var(--paper);
+    border:1.5px solid var(--rule2);border-radius:5px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .micbtn:active{background:var(--card)}
+  .micbtn.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .guide{margin:0 0 14px}
+  .guide .back{min-height:52px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;
+    transform:translate(-50%,8px);max-width:min(92vw,520px);
+    padding:12px 16px;border-radius:6px;background:var(--ink);color:var(--card);
+    font-size:17px;line-height:1.5;text-align:center;word-break:keep-all;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  #jump{flex:0 0 80px;width:80px;text-align:center;padding:0 4px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  #gobtn{
+    flex:0 0 64px;width:64px;height:56px;font:inherit;font-size:19px;font-weight:800;
+    color:var(--card);background:var(--accent);border:0;border-radius:6px;cursor:pointer;
+  }
+  input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .findhint{font-size:18px;line-height:1.5;color:var(--ink2);margin:0 2px 6px}
+  .err{font-size:18px;font-weight:700;color:var(--accent);margin:0 2px 6px}
+
+  .bar{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
+  .back{
+    display:inline-flex;align-items:center;gap:8px;max-width:100%;
+    min-height:54px;padding:0 18px 0 14px;
+    font:inherit;font-size:18px;font-weight:700;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--rule2);border-radius:6px;cursor:pointer;
+  }
+  .back .arw{color:var(--accent);font-size:22px;line-height:1}
+  .back .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ── 대목록 ─────────────────────────── */
+  .rail{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    font-size:18px;font-weight:800;color:var(--ink2);
+    margin:16px 2px 10px;padding-bottom:7px;border-bottom:1.5px solid var(--rule2);
+  }
+  .railn{font-weight:700;font-variant-numeric:tabular-nums}
+  .cats{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .cat{
+    width:100%;display:flex;align-items:stretch;padding:0;min-height:86px;
+    font:inherit;color:var(--ink);text-align:left;
+    background:var(--card);border:1.5px solid var(--rule2);border-radius:8px;
+    overflow:hidden;cursor:pointer;
+  }
+  .cno{
+    flex:0 0 64px;width:64px;display:flex;align-items:center;justify-content:center;
+    font-size:30px;font-weight:800;color:var(--accent);
+    border-right:1.5px solid var(--rule);font-variant-numeric:tabular-nums;
+  }
+  .cname{
+    flex:1 1 auto;min-width:0;display:flex;align-items:center;
+    padding:14px 4px 14px 14px;font-size:22px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;
+  }
+  .ccnt{
+    flex:0 0 auto;display:flex;align-items:center;padding:0 14px 0 6px;
+    font-size:18px;font-weight:700;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .cat:active{background:var(--paper)}
+
+  /* ── 소목록 ─────────────────────────── */
+  .h2{font-size:28px;font-weight:800;line-height:1.3;letter-spacing:-0.02em;margin:6px 0 4px;display:flex;gap:10px;align-items:baseline}
+  .h2no{color:var(--accent);font-variant-numeric:tabular-nums}
+  .h2sub{font-size:18px;color:var(--ink2);margin:0 0 6px}
+  .h3{
+    display:flex;align-items:baseline;gap:10px;margin:26px 0 2px;padding-bottom:8px;
+    font-size:22px;font-weight:800;letter-spacing:-0.01em;border-bottom:2px solid var(--rule2);
+  }
+  .h3code{font-size:18px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+  .h3n{margin-left:auto;font-size:18px;font-weight:700;color:var(--ink2)}
+  .items{list-style:none;margin:0;padding:0}
+  .item{
+    width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;
+    font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);
+    padding:15px 4px;min-height:58px;cursor:pointer;
+  }
+  .item:active{background:var(--card)}
+  .icode{flex:0 0 66px;font-size:18px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:2px}
+  .itxt{flex:1 1 auto;min-width:0}
+  .iname{display:block;font-size:19px;font-weight:700;line-height:1.4}
+  .iwhat{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:18px;line-height:1.45;color:var(--ink2);margin-top:3px;
+  }
+  .chev{flex:0 0 auto;font-size:26px;line-height:1;color:var(--rule2);padding-top:2px}
+
+  /* ── 항목 ───────────────────────────── */
+  .detail{background:var(--card);border:1.5px solid var(--rule2);border-radius:8px;padding:20px 18px 18px;margin-top:4px}
+  .dcode{font-size:18px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .dname{font-size:32px;font-weight:800;line-height:1.28;letter-spacing:-0.02em;margin:6px 0 14px;word-break:keep-all}
+  .dwhat{font-size:20px;line-height:1.7;margin:0 0 6px;word-break:keep-all}
+  .drow{border-top:1px solid var(--rule);padding:14px 0 0;margin-top:14px}
+  .dlbl{font-size:18px;font-weight:800;color:var(--ink2);margin-bottom:4px}
+  .dval{font-size:18px;line-height:1.6;word-break:break-all}
+  .copybox{margin-top:20px;border-top:1px solid var(--rule);padding-top:16px}
+  .copytext{
+    font-size:20px;font-weight:700;line-height:1.5;color:var(--ink);
+    padding:12px 14px;background:var(--paper);border:1.5px dashed var(--rule2);border-radius:6px;
+    word-break:keep-all;
+    -webkit-user-select:text;user-select:text;
+  }
+  .copy{
+    width:100%;min-height:62px;margin-top:12px;
+    font:inherit;font-size:21px;font-weight:800;color:var(--card);
+    background:var(--accent);border:0;border-radius:8px;cursor:pointer;
+  }
+  .copy:active{transform:translateY(1px)}
+  .done{font-size:18px;font-weight:800;color:var(--accent);text-align:center;margin:12px 0 0;line-height:1.5}
+  .done.warn{color:var(--ink)}
+
+  .sech{font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:8px 0 2px;line-height:1.35;word-break:keep-all}
+  .sesub{font-size:18px;color:var(--ink2);margin:0 0 8px}
+  .empty{font-size:18px;line-height:1.7;color:var(--ink2);margin:18px 2px}
+  .foot{
+    margin-top:34px;padding-top:14px;border-top:1px solid var(--rule);
+    font-size:18px;line-height:1.6;color:var(--ink2);
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:28px 0 0;padding:16px 2px 4px;border-top:3px double var(--rule);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:inherit;font-size:23px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink2);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--card);text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:6px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--ink);border:2px solid var(--rule2);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--ink2);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--rule2);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="이름을 치면 걸러지고, 1-2처럼 번호를 치면 그 목록이 바로 열려요.">
 <link rel="canonical" href="https://kimbcs.github.io/smart-list/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="📋 스마트 만능 리스트">
-<meta property="og:description" content="전기·문서·웹·연락, 자주 하는 일 95가지를 번호 하나로 꺼냅니다.">
+<meta property="og:title" content="📋 스마트 만능 리스트 — 자주 하는 일 95가지, 번호 하나로 꺼내요">
+<meta property="og:description" content="이름을 치면 걸러지고, 1-2처럼 번호를 치면 그 목록이 바로 열려요.">
 <meta property="og:url" content="https://kimbcs.github.io/smart-list/">
 <meta property="og:image" content="https://kimbcs.github.io/smart-list/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +224,543 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="스마트 만능 리스트 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="📋 스마트 만능 리스트">
-<meta name="twitter:description" content="전기·문서·웹·연락, 자주 하는 일 95가지를 번호 하나로 꺼냅니다.">
+<meta name="twitter:title" content="📋 스마트 만능 리스트 — 자주 하는 일 95가지, 번호 하나로 꺼내요">
+<meta name="twitter:description" content="이름을 치면 걸러지고, 1-2처럼 번호를 치면 그 목록이 바로 열려요.">
 <meta name="twitter:image" content="https://kimbcs.github.io/smart-list/poster.png">
 <meta name="twitter:image:alt" content="스마트 만능 리스트 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1E1C14;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="스마트 만능 리스트 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">📋</span> 스마트 만능 리스트</h1>
-    <p class="lead">전기·문서·웹·연락, 자주 하는 일 95가지를 번호 하나로 꺼냅니다. 이름을 치면 걸러지고, 1-2처럼 번호를 치면 그 목록이 바로 열려요.</p>
+<body>
+<div class="wrap">
+  <header class="head" id="head">
+    <div id="brand">
+      <h1 class="mtitle">스마트 만능 리스트</h1>
+      <p class="msub" id="msub"></p>
+      <div class="guide">
+        <button class="back" id="guideBtn" type="button" aria-pressed="false">🔊 안내 듣기</button>
+      </div>
+    </div>
+    <div class="bar" id="bar" hidden>
+      <button class="back" id="backbtn" type="button"><span class="arw" aria-hidden="true">←</span><span class="bt" id="backlabel">대목록</span></button>
+    </div>
+    <div class="find">
+      <label class="sr" for="q">이름으로 찾기</label>
+      <div class="qwrap">
+        <input id="q" type="search" placeholder="이름으로 찾기" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button class="micbtn" id="micBtn" type="button" aria-pressed="false" aria-label="음성으로 찾기">🎤</button>
+      </div>
+      <label class="sr" for="jump">번호로 바로 가기</label>
+      <input id="jump" type="text" inputmode="numeric" placeholder="1-2" autocomplete="off" enterkeyhint="go">
+      <button id="gobtn" type="button">가기</button>
+    </div>
+    <p class="findhint" id="findhint">이름을 치면 걸러지고, <b>1-2</b>처럼 번호를 치면 그 소목록으로 갑니다.</p>
+    <p class="err" id="err" hidden></p>
   </header>
-  <ul class="points">
-      <li>8갈래 95가지 일</li>
-      <li>항목마다 할 일과 방법</li>
-      <li>안내 듣기와 번호로 바로 가기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
-  </section>
+  <main id="view"></main>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="guideAudio" src="guide.mp3" preload="none"></audio>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = {"title":"스마트 만능 리스트","categories":[{"num":1,"name":"전기 현장과 기술","subs":[{"code":"1-1","name":"전기 설비 지식","items":[{"code":"1-1-1","name":"전기 설비 사전","what":"계통 10갈래 301항목·설비 해설 28개·단선결선도 9편. 수전→변전 순서 수정 완료","where":"미니앱 4da54147-03b3-482a-86dd-75cd25a2cbe3","status":""},{"code":"1-1-2","name":"고압의 물과 얼음","what":"결정 22종+비정질 4종, 논문 8편","where":"미니앱 1c90501b-e244-4457-a164-88a7fee819a7","status":""},{"code":"1-1-3","name":"역학 만능 공식 자판기","what":"7갈래 226공식, 계산 입력 514개, 예제 21건","where":"미니앱 03b3065e-882f-41f5-80e7-ffbd1d22a2d4","status":""},{"code":"1-1-4","name":"전기기사·전자기사 공식","what":"《만능 공식 자판기》 안에 전기기사 67·전자기사 61","where":"미니앱 5ba226e4-0a72-48c6-81a5-a91740b39c7a","status":""}]},{"code":"1-2","name":"도면·CAD","items":[{"code":"1-2-1","name":"AUTO·도면 정리","what":"도면 파일을 받아 표제란·범례·치수 정리. AutoCAD 2016 기준","where":"","status":""},{"code":"1-2-2","name":"케이블 트레이 계산","what":"AutoLISP 루تين HCS·HRS·HRT·HDM·HBA·HSI — 경로와 구간 거리 자동 계산","where":"","status":""},{"code":"1-2-3","name":"단선결선도 작성","what":"계통을 말로 주시면 단선결선도로 정리 (현장 흐름: 발전→송전→수전→변전→배전→분전→등기구)","where":"","status":""},{"code":"1-2-4","name":"스케치업 3D","what":"sketchup-vibe-vending-machine 방식 — Ruby API, 장면·도면 자동화","where":"","status":""}]},{"code":"1-3","name":"현장 서류·검사","items":[{"code":"1-3-1","name":"사용전검사 서류","what":"한국전기안전공사 제출 서류 목록과 작성","where":"","status":""},{"code":"1-3-2","name":"준공도면·샵드로잉 정리","what":"시공 설치 후 도면 정리. 크몽 판매 상품으로도 쓸 수 있음","where":"","status":""},{"code":"1-3-3","name":"현장 사진 정리","what":"SmartFieldCamera — 촬영 위치·시간 한국어 메타데이터 오버레이","where":"","status":""}]},{"code":"1-4","name":"강의·교육 자료","items":[{"code":"1-4-1","name":"강의 PPTX","what":"제목·목차·도해 넣어 강의자료 제작","where":"","status":"v2 25장 완성"},{"code":"1-4-2","name":"강의 대본·시간 배분","what":"2시간·4차시 단위 대본과 시간표","where":"","status":"완성"},{"code":"1-4-3","name":"자격증·국비 안내","what":"전기기능사 국비지원반 등 자격 경로 안내","where":"","status":""}]}]},{"num":2,"name":"사업과 돈","subs":[{"code":"2-1","name":"재정 현황 파악","items":[{"code":"2-1-1","name":"빚·고정지출 정리표","what":"카드값·대출·구독을 한 표로 정리","where":"","status":""},{"code":"2-1-2","name":"카드·대출 일정 관리","what":"결제일·이자일·납기를 달력처럼 추적","where":"","status":""},{"code":"2-1-3","name":"압류·체납 조회","what":"위택스·정부24·이파인에서 차량 압류·과태료 확인","where":"","status":""}]},{"code":"2-2","name":"대출·카드 상담","items":[{"code":"2-2-1","name":"대출 조건 비교","what":"은행별 금리·기간별 월 상환액 표","where":"","status":""},{"code":"2-2-2","name":"카드사 협의","what":"카드사 결제일 변경·분할납부·리볼빙 상담 대본","where":"","status":""},{"code":"2-2-3","name":"전화 대본·전화 걸기","what":"상담 전화 대본을 쓰고, 제가 대신 걸어 드림","where":"","status":""}]},{"code":"2-3","name":"수입 만들기","items":[{"code":"2-3-1","name":"단기 일감 찾기","what":"알바천국·당근알바·일땅·건설UP·고용24에서 전기 일당 조회","where":"","status":""},{"code":"2-3-2","name":"도면 판매","what":"크몽 판매자 등록, 상품 글·가격표 작성","where":"","status":""},{"code":"2-3-3","name":"유튜브 수익화","what":"내 채널 8주 성장 계획, 시청 시간 진단","where":"","status":""},{"code":"2-3-4","name":"강의 수입","what":"주민자치·평생학습·사설학원 강사 공고 조사","where":"","status":""}]},{"code":"2-4","name":"사업계획·정부지원","items":[{"code":"2-4-1","name":"사업계획서","what":"자본 0원 사업계획서·평가표·90일 실행달력","where":"","status":""},{"code":"2-4-2","name":"정부 혜택·지원사업","what":"정부24 '나의 혜택' 조회, 지역·농업 지원사업 신청과 마감 관리","where":"","status":""}]}]},{"num":3,"name":"AI 회사 운영","subs":[{"code":"3-1","name":"회사 규칙·직원","items":[{"code":"3-1-1","name":"회사 규칙집","what":"회사 규칙집 — 일하는 방식과 보상 규칙","where":"","status":""},{"code":"3-1-2","name":"역할별 AI 직원","what":"리서치·문서기획·검수·디자인·웹·프로그래밍·데이터·교육 등 역할 나누기","where":"","status":""},{"code":"3-1-3","name":"회사 소개·브리핑","what":"발표 자료로 회사·프로젝트를 대신 설명","where":"","status":""},{"code":"3-1-4","name":"사업계획 발표 대본","what":"회사·프로젝트 발표 연습과 대본","where":"","status":""}]},{"code":"3-2","name":"작업 지시와 보고","items":[{"code":"3-2-1","name":"일 맡기기","what":"\"알아서 해 줘\" 하시면 알아서 굴러가게 지시하고 중간 보고","where":"","status":""},{"code":"3-2-2","name":"예약 작업","what":"정해진 시간에 전화·점검·보고","where":"","status":""},{"code":"3-2-3","name":"결재 요청","what":"돈·외부 제출·중요 삭제 앞에서 결재 받기","where":"","status":""}]},{"code":"3-3","name":"스킬 관리","items":[{"code":"3-3-1","name":"이 스킬 대장","what":"대목록·소목록으로 분류해 차곡차곡 저장","where":"","status":""},{"code":"3-3-2","name":"다른 AI 스킬 이관","what":"다른 AI에 저장한 스킬 목록과 프로필 옮겨 오기","where":"","status":""},{"code":"3-3-3","name":"새 스킬 만들기","what":"묻고 답하며 새 스킬을 만들어 대장에 등록","where":"","status":""}]}]},{"num":4,"name":"콘텐츠 만들기 (유튜브·음악·영상)","subs":[{"code":"4-1","name":"유튜브 기획·분석","items":[{"code":"4-1-1","name":"유튜브 진단","what":"채널 최근 30영상·제목·썸네일 분석","where":"","status":""},{"code":"4-1-2","name":"8주 수익화 계획","what":"시청 시간 기준 주차별 목표와 업로드 계획","where":"","status":""},{"code":"4-1-3","name":"제목·썸내일 만들기","what":"클릭을 부르는 16:9 썸내일 이미지 제작","where":"","status":""},{"code":"4-1-4","name":"영상 역공학","what":"잘 된 영상 링크를 주시면 구도·대본·편집 기법 분석","where":"","status":""},{"code":"4-1-5","name":"영상 요약","what":"긴 영상·강의를 핵심 요약과 실행 가이드로 정리","where":"","status":""}]},{"code":"4-2","name":"영상 제작","items":[{"code":"4-2-1","name":"숏츠 제작","what":"9:16 세로 영상 제작","where":"","status":""},{"code":"4-2-2","name":"영상 생성","what":"장면 설명을 주시면 3~15초 영상 클립 생성","where":"","status":""},{"code":"4-2-3","name":"숏츠 대본·홍크","what":"첫 3초 훅, 4단 구성 대본","where":"","status":""},{"code":"4-2-4","name":"업로드 문구","what":"제목 후보·설명란·해시태그·올리는 방법","where":"","status":""},{"code":"4-2-5","name":"영상 자동 제작 도구","what":"데스크톱 자동 제작 프로그램 설계 — 장면·자막·음성을 묶어 내보내기","where":"","status":""}]},{"code":"4-3","name":"음악 제작","items":[{"code":"4-3-1","name":"노래 만들기","what":"가사·분위기를 주시면 보컬 포함 곡 생성 (발라드·트로트)","where":"","status":""},{"code":"4-3-2","name":"반주·BGM","what":"가사 없는 연주 트랙","where":"","status":""},{"code":"4-3-3","name":"음성·더빙","what":"대본을 두 목소리로 읽기 (내레이션·팟캐스트)","where":"","status":""},{"code":"4-3-4","name":"음악 페르소나","what":"트로트·국악 풍자·레트로 포크 별 작곡 지침","where":"","status":""}]},{"code":"4-4","name":"글·번역·재가공","items":[{"code":"4-4-1","name":"블로그·원고","what":"주제를 주시면 원고 작성하고 드라이브에 올림","where":"","status":""},{"code":"4-4-2","name":"내 말투로 쓰기","what":"내가 쓴 문장 사례를 넣으면 그 말투로 다시 써 줌","where":"","status":""},{"code":"4-4-3","name":"영어 번역","what":"영어 문서를 쉬운 한국어로 (영어로 답하지 않음)","where":"","status":""},{"code":"4-4-4","name":"콘텐츠 재가공","what":"영상·아티클을 치트시트·실행 탬플릿으로 바꿈","where":"","status":""}]}]},{"num":5,"name":"문서와 파일","subs":[{"code":"5-1","name":"문서 읽기·쓰기","items":[{"code":"5-1-1","name":"문서 만들기","what":"사업계획서·보고서·안내문을 워드·한글·PDF로","where":"","status":""},{"code":"5-1-2","name":"문서 읽고 요약","what":"긴 문서·논문·계약서를 핵심만","where":"","status":""},{"code":"5-1-3","name":"한글 서식 채우기","what":".hwp·.hwpx 표간·서식 항목 채우고 PDF 미리보기","where":"","status":""},{"code":"5-1-4","name":"도표·이미지 만들기","what":"숫자를 표·그림으로. 큰 글씨로","where":"","status":""}]},{"code":"5-2","name":"파일 찾기·보관","items":[{"code":"5-2-1","name":"드라이브 찾기","what":"구글 드라이브에서 파일 찾아 목록으로","where":"","status":""},{"code":"5-2-2","name":"파일 정리·백업","what":"규칙을 정해 폴더별로 정리·백업","where":"","status":""},{"code":"5-2-3","name":"깃허브 보관","what":"깃허브 저장소에 문서를 버전으로 남김","where":"","status":""}]},{"code":"5-3","name":"서식·양식","items":[{"code":"5-3-1","name":"사업자 서류","what":"견적서·세금계산서·거래명세서 양식","where":"","status":""},{"code":"5-3-2","name":"현장 서식","what":"작업일보·안전점검표·공사 진행표","where":"","status":""},{"code":"5-3-3","name":"지원사업 서식","what":"신청서·계획서 양식을 기관 양식에 맞춰","where":"","status":""}]}]},{"num":6,"name":"웹·서버·도메인","subs":[{"code":"6-1","name":"NAS 운영","items":[{"code":"6-1-1","name":"NAS 웹서버","what":"web/ 폴더에 올려 내 도메인으로 열기. DSM File Station 순서 안내","where":"","status":""},{"code":"6-1-2","name":"NAS 본부","what":"n8n·postgres를 docker-compose로 올리기","where":"","status":""},{"code":"6-1-3","name":"NAS 점검","what":"패키지 업데이트·자동 업데이트 알림 확인","where":"","status":""}]},{"code":"6-2","name":"도메인·홈페이지","items":[{"code":"6-2-1","name":"도메인 관리","what":"도메인 등록기관별 만료일 확인과 알림","where":"","status":""},{"code":"6-2-2","name":"홈페이지","what":"홈페이지 첫 화면·개편안·쇼핑몰 정리","where":"","status":""},{"code":"6-2-3","name":"보안 조치","what":"인증서 재발급·phpinfo.php 삭제·주소 노출 정리","where":"","status":""}]},{"code":"6-3","name":"자동화·서버 구축","items":[{"code":"6-3-1","name":"올라마 설치","what":"윈도우 11·16GB 노북에 qwen3.5:9b 올리기","where":"","status":""},{"code":"6-3-2","name":"밖에서 접속","what":"공유기 포트 없이 Tailscale로 연결","where":"","status":""},{"code":"6-3-3","name":"브라우저 자동화","what":"로그인·폼 작성·버튼 클릭·스크린샷·데이터 뽑기","where":"","status":""}]}]},{"num":7,"name":"사람과 연락","subs":[{"code":"7-1","name":"메일","items":[{"code":"7-1-1","name":"메일 읽고 정리","what":"받은편지함에서 급한 것·돈·기한 걸린 것만 골라 보고","where":"","status":""},{"code":"7-1-2","name":"메일 쓰기","what":"초안을 잡아 보여 드리고 보내기 전에 결재","where":"","status":""},{"code":"7-1-3","name":"첨부파일 내려받기","what":"메일에 온 파일을 작업공간으로","where":"","status":""},{"code":"7-1-4","name":"네이버 메일","what":"네이버 메일도 같은 방식으로 읽고 정리","where":"","status":""}]},{"code":"7-2","name":"메시지·SNS","items":[{"code":"7-2-1","name":"카카오톡 보내기","what":"문자·파일 전달","where":"","status":""},{"code":"7-2-2","name":"슬랙","what":"채널 읽기·검색·보내기","where":"","status":""},{"code":"7-2-3","name":"엑스(트위터)","what":"내 글·멘션·DM 보기","where":"","status":""},{"code":"7-2-4","name":"른록·틱톡","what":"DM·댓글 확인","where":"","status":""},{"code":"7-2-5","name":"다른 피클과 대화","what":"상대 비서와 말 맞추기 (연락처에 있는 사람만)","where":"","status":""}]},{"code":"7-3","name":"일정·연락처","items":[{"code":"7-3-1","name":"일정 관리","what":"구글·아웃록 캘린더, 폰 캘린더 읽고 추가","where":"","status":""},{"code":"7-3-2","name":"연락처","what":"폰 연락처에서 번호 찾기, 새 사람 저장","where":"","status":""},{"code":"7-3-3","name":"회의록","what":"그라놀라 회의 노트 읽고 정리","where":"","status":""}]}]},{"num":8,"name":"생활 정보 조회","subs":[{"code":"8-1","name":"지도·길찾기·날씨","items":[{"code":"8-1-1","name":"길찾기·소요시간","what":"출발·도착을 주시면 경로와 걸리는 시간","where":"","status":""},{"code":"8-1-2","name":"장소 찾기","what":"주변 식당·카페·마트의 영업시간·사진·링크","where":"","status":""},{"code":"8-1-3","name":"날씨·미세먼지","what":"오늘·최대 10일 앞·지난 날씨, 미세먼지","where":"","status":""}]},{"code":"8-2","name":"검색·시세·주변","items":[{"code":"8-2-1","name":"웹 검색","what":"최신 가격·뉴스·공고 찾아 링크와 함께","where":"","status":""},{"code":"8-2-2","name":"부품·자재 시세","what":"전선·차단기·비닐하우스 자재 단가","where":"","status":""},{"code":"8-2-3","name":"택배 조회","what":"송장번호로 배송 상황 추적","where":"","status":""},{"code":"8-2-4","name":"항공권·기차","what":"네이버 항공권·코레일 시간표와 운임 조회","where":"","status":""}]},{"code":"8-3","name":"정부 서비스","items":[{"code":"8-3-1","name":"정부24","what":"나의 혜택·자동차등록원부·증명서 발급","where":"","status":""},{"code":"8-3-2","name":"홈택스","what":"세금·환급금·사업자 전환 확인","where":"","status":""},{"code":"8-3-3","name":"위택스","what":"지방세·과태료·압류 조회와 납부 안내","where":"","status":""}]}]}]};
+
+  var CATS = DATA.categories || [];
+  var ITEMS = [], CATBY = {}, SUBBY = {}, ITEMBY = {}, NSUB = 0;
+  CATS.forEach(function(c){
+    c.subs.forEach(function(s){
+      s.cat = c;
+      SUBBY[s.code] = s;
+      NSUB++;
+      s.items.forEach(function(it){
+        it.sub = s; it.cat = c;
+        ITEMS.push(it);
+        ITEMBY[it.code] = it;
+      });
+    });
+    CATBY[c.num] = c;
+  });
+  var TOTAL = ITEMS.length;
+
+  var head = document.getElementById("head");
+  var brand = document.getElementById("brand");
+  var bar = document.getElementById("bar");
+  var backbtn = document.getElementById("backbtn");
+  var backlabel = document.getElementById("backlabel");
+  var findhint = document.getElementById("findhint");
+  var errEl = document.getElementById("err");
+  var qEl = document.getElementById("q");
+  var jEl = document.getElementById("jump");
+  var view = document.getElementById("view");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg){
+    if (!msg) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3600);
+  }
+
+  document.getElementById("msub").textContent =
+    "번호로 부르는 스킬 " + TOTAL + "가지 · " + CATS.length + "갈래 " + NSUB + "소목록";
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function norm(s){
+    return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase();
+  }
+  function scrollTop(){ window.scrollTo(0, 0); }
+
+  var state = {t:"home"};
+  var searchPushed = false;
+  var beforeSearch = {t:"home"};
+  try { history.scrollRestoration = "manual"; } catch(e){}
+  history.replaceState({t:"home"}, "");
+
+  /* ── 화면 만들기 ───────────────────── */
+
+  function rowHTML(it, withCat){
+    return '<li><button class="item" type="button" data-go="item:' + esc(it.code) + '">' +
+      '<span class="icode">' + esc(it.code) + '</span>' +
+      '<span class="itxt"><span class="iname">' + esc(it.name) + '</span>' +
+      '<span class="iwhat">' + esc(withCat ? (it.sub.code + " " + it.sub.name) : it.what) + '</span></span>' +
+      '<span class="chev" aria-hidden="true">›</span>' +
+    '</button></li>';
+  }
+
+  function renderHome(){
+    var h = '<p class="rail"><span>대목록</span><span class="railn">' + CATS.length + '갈래 ' + TOTAL + '항목</span></p><ul class="cats">';
+    CATS.forEach(function(c){
+      var n = c.subs.reduce(function(a, s){ return a + s.items.length; }, 0);
+      h += '<li><button class="cat" type="button" data-go="cat:' + c.num + '">' +
+        '<span class="cno">' + c.num + '</span>' +
+        '<span class="cname">' + esc(c.name) + '</span>' +
+        '<span class="ccnt">' + n + '개</span>' +
+      '</button></li>';
+    });
+    h += '</ul>';
+    h += '<p class="foot">8갈래 대분류를 누르면 소목록이 열립니다. 소목록 번호(1-2)를 외워 두시면 위 칸에 넣어 바로 열 수 있습니다.</p>';
+    view.innerHTML = h;
+  }
+
+  function renderCat(num){
+    var c = CATBY[num];
+    if (!c) return renderHome();
+    var n = c.subs.reduce(function(a, s){ return a + s.items.length; }, 0);
+    var h = '<h2 class="h2"><span class="h2no">' + c.num + '</span><span>' + esc(c.name) + '</span></h2>' +
+      '<p class="h2sub">' + c.subs.length + '소목록 · ' + n + '항목</p>';
+    c.subs.forEach(function(s){
+      h += '<h3 class="h3"><span class="h3code">' + esc(s.code) + '</span><span>' + esc(s.name) + '</span>' +
+           '<span class="h3n">' + s.items.length + '</span></h3><ul class="items">';
+      s.items.forEach(function(it){ h += rowHTML(it, false); });
+      h += '</ul>';
+    });
+    view.innerHTML = h;
+  }
+
+  function renderSub(code){
+    var s = SUBBY[code];
+    if (!s) return renderHome();
+    var h = '<h2 class="h2"><span class="h2no">' + esc(s.code) + '</span><span>' + esc(s.name) + '</span></h2>' +
+      '<p class="h2sub">' + s.cat.num + '. ' + esc(s.cat.name) + ' · ' + s.items.length + '항목</p><ul class="items">';
+    s.items.forEach(function(it){ h += rowHTML(it, false); });
+    h += '</ul>';
+    view.innerHTML = h;
+  }
+
+  function renderItem(code){
+    var it = ITEMBY[code];
+    if (!it) return renderHome();
+    var h = '<div class="detail">' +
+      '<div class="dcode">' + esc(it.code) + '</div>' +
+      '<h2 class="dname">' + esc(it.name) + '</h2>' +
+      '<p class="dwhat">' + esc(it.what) + '</p>';
+    if (it.where) {
+      h += '<div class="drow"><div class="dlbl">어디에</div><div class="dval">' + esc(it.where) + '</div></div>';
+    }
+    if (it.status) {
+      h += '<div class="drow"><div class="dlbl">상태</div><div class="dval">' + esc(it.status) + '</div></div>';
+    }
+    var txt = it.code + " " + it.name;
+    h += '<div class="copybox">' +
+      '<div class="dlbl">복사할 것</div>' +
+      '<div class="copytext" id="copytext">' + esc(txt) + '</div>' +
+      '<button class="copy" type="button" data-copy="' + esc(txt) + '">번호와 이름 복사</button>' +
+      '<p class="done" id="done" hidden></p>' +
+    '</div>' +
+    '</div>';
+    view.innerHTML = h;
+  }
+
+  function renderSearch(query){
+    var n = norm(query);
+    var hits = ITEMS.filter(function(it){
+      return norm(it.name).indexOf(n) >= 0 || norm(it.code).indexOf(n) >= 0;
+    });
+    var h = '<h2 class="sech">‘' + esc(query) + '’</h2>' +
+      '<p class="sesub">' + hits.length + '개 찾음</p>';
+    if (!hits.length){
+      h += '<p class="empty">그 이름은 목록에 없습니다. 다른 말로 찾아보시거나, 위 오른쪽 칸에 <b>1-2</b>처럼 번호를 넣어 보세요.</p>';
+    } else {
+      h += '<ul class="items">';
+      hits.forEach(function(it){ h += rowHTML(it, true); });
+      h += '</ul>';
+    }
+    view.innerHTML = h;
+  }
+
+  function render(){
+    var t = state.t;
+    head.classList.toggle("stick", t !== "home");
+    brand.hidden = (t !== "home");
+    bar.hidden = (t === "home");
+    findhint.hidden = (t !== "home");
+
+    if (t === "cat" && CATBY[state.num]){
+      backlabel.textContent = "대목록";
+      renderCat(state.num);
+    } else if (t === "sub" && SUBBY[state.code]){
+      var s = SUBBY[state.code];
+      backlabel.textContent = s.cat.num + ". " + s.cat.name;
+      renderSub(state.code);
+    } else if (t === "item" && ITEMBY[state.code]){
+      var it = ITEMBY[state.code];
+      backlabel.textContent = it.sub.code + " " + it.sub.name;
+      renderItem(state.code);
+    } else if (t === "search"){
+      backlabel.textContent = "처음으로";
+      renderSearch(state.q || "");
+    } else {
+      state = {t:"home"};
+      backlabel.textContent = "대목록";
+      renderHome();
+    }
+
+    if (t !== "search" && qEl.value) qEl.value = "";
+    scrollTop();
+  }
+
+  function apply(next, push){
+    state = next;
+    if (push) history.pushState(next, ""); else history.replaceState(next, "");
+    render();
+  }
+
+  window.addEventListener("popstate", function(e){
+    searchPushed = false;
+    state = e.state || {t:"home"};
+    render();
+    if (state.t === "search") qEl.value = state.q || "";
+  });
+
+  function showErr(msg){
+    errEl.textContent = msg;
+    errEl.hidden = false;
+    clearTimeout(showErr.timer);
+    showErr.timer = setTimeout(function(){ errEl.hidden = true; }, 4000);
+  }
+
+  /* ── 번호로 바로 가기 ───────────────── */
+  function normalizeCode(v){
+    return String(v)
+      .replace(/[０-９]/g, function(d){ return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); })
+      .replace(/[–—−–]/g, "-")
+      .replace(/\s+/g, "")
+      .replace(/[.．]/g, "-");
+  }
+
+  function doJump(){
+    var v = normalizeCode(jEl.value);
+    if (!v) return;
+    if (ITEMBY[v]){ apply({t:"item", code:v}, true); jEl.blur(); return; }
+    if (SUBBY[v]){ apply({t:"sub", code:v}, true); jEl.blur(); return; }
+    if (CATBY[Number(v)]){ apply({t:"cat", num:Number(v)}, true); jEl.blur(); return; }
+    var m = v.match(/^(\d)(\d)$/);
+    if (m && SUBBY[m[1] + "-" + m[2]]){ apply({t:"sub", code:m[1] + "-" + m[2]}, true); jEl.blur(); return; }
+    showErr("그 번호는 없습니다. 1-2 처럼 적어 주세요.");
+    jEl.select();
+  }
+
+  document.getElementById("gobtn").addEventListener("click", doJump);
+  jEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); doJump(); }
+  });
+
+  /* ── 이름으로 찾기 ─────────────────── */
+  function runSearch(raw){
+    var v = String(raw == null ? "" : raw).trim();
+    if (!v){
+      var back = searchPushed ? beforeSearch : {t:"home"};
+      searchPushed = false;
+      apply(back, false);
+      return;
+    }
+    if (!searchPushed){ beforeSearch = state; searchPushed = true; apply({t:"search", q:v}, true); }
+    else apply({t:"search", q:v}, false);
+  }
+  qEl.addEventListener("input", function(){ runSearch(qEl.value); });
+  qEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      e.preventDefault();
+      var n = norm(qEl.value);
+      var first = ITEMS.filter(function(it){ return norm(it.name).indexOf(n) >= 0; })[0];
+      if (first) apply({t:"item", code:first.code}, true);
+      else if (qEl.value.trim()) showErr("그 이름은 목록에 없습니다.");
+      qEl.blur();
+    }
+  });
+
+  /* ── 누르기 ─────────────────────────── */
+  backbtn.addEventListener("click", function(){
+    if (history.length > 1) history.back();
+    else { searchPushed = false; apply({t:"home"}, false); }
+  });
+
+  view.addEventListener("click", function(e){
+    var cbtn = e.target.closest("[data-copy]");
+    if (cbtn){ copyText(cbtn.getAttribute("data-copy")); return; }
+    var b = e.target.closest("[data-go]");
+    if (!b) return;
+    var parts = b.getAttribute("data-go").split(":");
+    var kind = parts[0], val = parts[1];
+    errEl.hidden = true;
+    if (kind === "cat") apply({t:"cat", num:Number(val)}, true);
+    else if (kind === "sub") apply({t:"sub", code:val}, true);
+    else if (kind === "item") apply({t:"item", code:val}, true);
+  });
+
+  /* ── 복사 ───────────────────────────── */
+  function selectText(node){
+    if (!node || !window.getSelection) return;
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(node);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch(e){}
+  }
+
+  function copyText(text){
+    var done = document.getElementById("done");
+    function ok(yes){
+      if (!done) return;
+      done.hidden = false;
+      done.classList.toggle("warn", !yes);
+      if (yes){
+        done.textContent = "복사했습니다 — " + text;
+      } else {
+        selectText(document.getElementById("copytext"));
+        done.textContent = "자동 복사가 안 됩니다. 위 글자를 길게 눌러 ‘복사’를 눌러 주세요.";
+      }
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.fontSize = "18px";
+      document.body.appendChild(ta);
+      ta.select();
+      var yes = false;
+      try { yes = document.execCommand("copy"); } catch(err){ yes = false; }
+      document.body.removeChild(ta);
+      ok(yes);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ ok(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ── 짧게 녹음해 둔 안내 소리 ──
+     항목 내용은 사람마다 달라 미리 녹음할 수 없어, 고정된 안내 문구만 소리로 들려 드린다.
+     ① 기기 음성(speechSynthesis, 크롬 등) → ② 녹음 파일(guide.mp3) → ③ 둘 다 안 되면 안내 */
+  var GUIDE_SAY = "스마트 만능 리스트입니다. 이름으로 찾기 칸에 찾을 말을 넣거나, 번호로 바로 가기 칸에 1-2처럼 넣으면 됩니다. 항목을 누르면 자세한 설명과 복사할 번호가 나옵니다.";
+  var synth = (typeof window.speechSynthesis !== "undefined" && window.speechSynthesis) ? window.speechSynthesis : null;
+  var Utter = window.SpeechSynthesisUtterance;
+  var canTTS = !!(synth && typeof Utter === "function");
+  var guideBtn = document.getElementById("guideBtn");
+  var guideAudio = document.getElementById("guideAudio");
+  var gplay = {mode:null, utter:null, timer:null};
+
+  function pickVoice(){
+    if (!synth || !synth.getVoices) return null;
+    var vs = [];
+    try{ vs = synth.getVoices() || []; }catch(e){ return null; }
+    var best = null;
+    for (var i=0;i<vs.length;i++){
+      var lg = String(vs[i].lang || "").toLowerCase().replace("_", "-");
+      if (lg === "ko-kr"){ best = vs[i]; break; }
+      if (!best && lg.indexOf("ko") === 0) best = vs[i];
+    }
+    return best;
+  }
+  function guideBtnState(on){
+    guideBtn.textContent = on ? "⏹ 멈춤" : "🔊 안내 듣기";
+    guideBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function guideReset(){
+    if (gplay.timer){ clearTimeout(gplay.timer); gplay.timer = null; }
+    gplay.mode = null; gplay.utter = null;
+    guideBtnState(false);
+  }
+  function guideStop(){
+    if (gplay.mode === "tts" && synth){ try{ synth.cancel(); }catch(e){} }
+    if (gplay.mode === "mp3" && guideAudio){ try{ guideAudio.pause(); guideAudio.currentTime = 0; }catch(e){} }
+    guideReset();
+  }
+  function guideFail(){
+    guideReset();
+    toast("이 화면에서는 음성 읽어주기를 쓸 수 없습니다. 글로 된 안내를 보아 주세요.");
+  }
+  function playGuideMp3(){
+    if (!guideAudio){ guideFail(); return; }
+    gplay.mode = "mp3"; gplay.utter = null;
+    guideBtnState(true);
+    try{
+      try{ guideAudio.pause(); guideAudio.currentTime = 0; }catch(e){}
+      guideAudio.src = "guide.mp3";
+      var p = guideAudio.play();
+      if (p && typeof p.catch === "function"){
+        p.catch(function(){ if (gplay.mode === "mp3") guideFail(); });
+      }
+    }catch(e){ if (gplay.mode === "mp3") guideFail(); }
+  }
+  if (guideAudio){
+    guideAudio.addEventListener("ended", function(){ if (gplay.mode === "mp3") guideReset(); });
+    guideAudio.addEventListener("error", function(){ if (gplay.mode === "mp3") guideFail(); });
+  }
+  function playGuide(){
+    guideStop();
+    if (canTTS){
+      try{
+        var u = new Utter(GUIDE_SAY);
+        u.lang = "ko-KR"; u.rate = 0.95; u.pitch = 1;
+        var v = pickVoice();
+        if (v){ try{ u.voice = v; }catch(e){} }
+        var started = false;
+        gplay.mode = "tts"; gplay.utter = u;
+        guideBtnState(true);
+        u.onstart = function(){ started = true; };
+        u.onend = function(){ if (gplay.mode === "tts") guideReset(); };
+        u.onerror = function(){ if (gplay.mode === "tts"){ guideReset(); playGuideMp3(); } };
+        try{ if (synth.cancel) synth.cancel(); }catch(e){}
+        try{ synth.speak(u); }
+        catch(e){ guideReset(); playGuideMp3(); return; }
+        gplay.timer = setTimeout(function(){
+          if (!started && gplay.mode === "tts"){
+            try{ if (synth.cancel) synth.cancel(); }catch(e){}
+            guideReset();
+            playGuideMp3();
+          }
+        }, 1500);
+        return;
+      }catch(e){}
+    }
+    playGuideMp3();
+  }
+  guideBtn.addEventListener("click", function(){
+    if (gplay.mode){ guideStop(); return; }
+    playGuide();
+  });
+  window.addEventListener("beforeunload", function(){ try{ if (synth && synth.cancel) synth.cancel(); }catch(e){} });
+
+  /* ── 음성으로 찾기 (말해서 찾기 칸에 넣기) ── */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false, micWatch = null;
+  var micBtn = document.getElementById("micBtn");
+  function setMic(on){
+    listening = on;
+    micBtn.classList.toggle("on", on);
+    micBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    micBtn.textContent = on ? "…" : "🎤";
+  }
+  micBtn.addEventListener("click", function(){
+    if (!SR){
+      toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      return;
+    }
+    if (listening){
+      try{ if (rec) rec.stop(); }catch(e){}
+      return;
+    }
+    try{ rec = new SR(); }
+    catch(e){
+      toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      return;
+    }
+    rec.lang = "ko-KR";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    var heard = "";
+    var failed = false;
+    setMic(true);
+    toast("말씀해 주세요. 예 — 전기 설비, 차단기, 쇼츠");
+    clearTimeout(micWatch);
+    micWatch = setTimeout(function(){
+      if (!listening) return;
+      try{ if (rec && rec.abort) rec.abort(); }catch(e){}
+      setMic(false);
+      toast("음성 인식이 시작되지 않았습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+    }, 9000);
+    rec.onstart = function(){ setMic(true); };
+    rec.onresult = function(ev){
+      var s = "";
+      for (var i=0;i<ev.results.length;i++){ s += ev.results[i][0].transcript; }
+      heard = s;
+      qEl.value = s;
+    };
+    rec.onerror = function(ev){
+      var code = ev && ev.error;
+      if (code === "aborted"){ failed = true; return; }
+      if (code === "no-speech") toast("잘 듣지 못했습니다. 다시 눌러 말씀해 주세요.");
+      else if (code === "not-allowed" || code === "service-not-allowed") toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      else if (code === "audio-capture") toast("마이크를 찾지 못했습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      else if (code === "network") toast("음성 인식을 하지 못했습니다. 직접 입력을 이용해 주세요.");
+      else toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      failed = true;
+    };
+    rec.onend = function(){
+      clearTimeout(micWatch);
+      setMic(false);
+      if (failed) return;
+      var v = String(heard || qEl.value || "").trim();
+      if (v){
+        qEl.value = v;
+        runSearch(v);
+        toast("‘" + v + "’로 찾았습니다.");
+      } else {
+        toast("잘 듣지 못했습니다. 다시 눌러 말씀해 주세요.");
+      }
+    };
+    try{ rec.start(); }
+    catch(e){
+      clearTimeout(micWatch);
+      setMic(false);
+      toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+    }
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>

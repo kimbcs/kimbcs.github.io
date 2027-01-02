@@ -1,17 +1,239 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>피클 활용 만능 자판기 — 세종 똑순이</title>
-<meta name="description" content="피클에게 뭘 시킬지 막막하실 때, 뽑기 단추 하나만 눌러 보세요.">
+<title>피클 활용 만능 자판기</title>
+<style>
+/* 이 화면은 동네 문방구 앞 '뽑기 자판기'다.
+   후보 셋: ① 크림색 철판에 초록 간판을 단 뽑기 자판기 ② 시장 국숫집 주문표 ③ 철물점 부품함.
+   고른 것: ① — 크림빛 철판 위에 병초록 간판(제목), 그 아래 큰 뽑기 단추와 티켓 나오는 칸, 그 뒤로 24개의 상품 칸.
+   바탕은 따뜻한 크림(#F4EFDF), 간판과 단추는 병초록(#1E5A45), 글과 테두리는 잉크빛 검정, 표·번호에만 주황 도장빛(#A8401A) 한 점. */
+:root{
+  --paper:#F4EFDF; --card:#FCF9F0; --sunk:#EAE3CE; --ink:#201E17; --muted:#54503F; --faint:#6B6758;
+  --rule:#C4BBA1; --line:#26241D; --accent:#1E5A45; --accent-deep:#143F30; --on-accent:#FCF9F0;
+  --stamp:#A8401A; --on-stamp:#FFF7EA;
+  --warnbg:#F6E7C2; --warnink:#4E3408; --ok:#1B6337;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#14150F; --card:#1D1F18; --sunk:#282B22; --ink:#F0EBDC; --muted:#C4BFAD; --faint:#9B9785;
+    --rule:#474C3E; --line:#A2A493; --accent:#8ACFB0; --accent-deep:#5C9E81; --on-accent:#0F231B;
+    --stamp:#E9A27F; --on-stamp:#2A1308;
+    --warnbg:#3A3118; --warnink:#F2DDA0; --ok:#7AD199;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:19px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;
+}
+body.sheet-open{overflow:hidden}
+button,select,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+h1,h2,h3,p{margin:0}
+
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px calc(60px + env(safe-area-inset-bottom))}
+
+/* 머리말 — 병초록 간판 */
+.mast{margin-top:14px;padding:18px 18px 16px;background:var(--accent);color:var(--on-accent);border-radius:16px}
+.mast h1{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:36px;font-weight:400;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.mast .lead{margin-top:8px;font-size:19px;line-height:1.45;color:var(--on-accent)}
+.mast .src{margin-top:6px;font-size:14px;line-height:1.4;color:var(--on-accent);opacity:.86}
+
+/* 탭 */
+.tabs{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 0;background:var(--paper);border-bottom:1.5px solid var(--line)}
+.tab{min-height:56px;padding:4px 4px;font-size:17px;font-weight:800;line-height:1.2;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:0 3px 0 var(--line);
+  transition:transform 120ms ease-out}
+.tab:active{transform:translateY(2px)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent-deep);box-shadow:0 3px 0 var(--accent-deep)}
+.tab .cnt{font-weight:700;font-size:16px;opacity:.85}
+
+/* 뽑기 자판기 얼굴 */
+.hero{margin-top:14px;padding:14px 14px 16px;background:var(--card);border:2px solid var(--line);border-radius:14px}
+.hero-q{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:28px;font-weight:400;line-height:1.2;letter-spacing:-.01em}
+.hero-sub{margin-top:3px;font-size:17px;line-height:1.45;color:var(--muted)}
+.pick-btn{margin-top:12px;width:100%;min-height:66px;padding:6px 14px;border-radius:14px;border:2px solid var(--accent-deep);
+  background:var(--accent);color:var(--on-accent);font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:25px;font-weight:400;
+  letter-spacing:.01em;box-shadow:0 5px 0 var(--accent-deep);transition:transform 120ms ease-out}
+.pick-btn:active{transform:translateY(4px)}
+.pick-tray{margin-top:12px}
+.pick-ticket{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 12px;text-align:left;
+  background:var(--paper);border:2px dashed var(--line);border-radius:10px;color:var(--ink);transition:transform 120ms ease-out}
+.pick-ticket:active{transform:scale(.98)}
+.pick-n{flex:none;display:grid;place-items:center;min-width:52px;height:38px;padding:0 8px;border-radius:8px;
+  background:var(--stamp);color:var(--on-stamp);font-size:17px;font-weight:800;white-space:nowrap}
+.pick-t{flex:1;min-width:0;font-size:20px;font-weight:800;line-height:1.3}
+.pick-go{flex:none;font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}
+@keyframes drop{0%{transform:translateY(-14px) rotate(-1.5deg);opacity:0}60%{transform:translateY(2px) rotate(.4deg);opacity:1}100%{transform:none;opacity:1}}
+.pick-ticket.drop{animation:drop 360ms ease-out}
+
+/* 이런 것도 시킬 수 있었어요 */
+.quick{margin-top:16px}
+.quick-h{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:23px;font-weight:400;line-height:1.25;letter-spacing:-.01em}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.qbtn{display:flex;align-items:center;gap:9px;min-height:60px;padding:8px 10px;text-align:left;background:var(--card);
+  border:2px solid var(--line);border-radius:10px;color:var(--ink);font-size:17px;font-weight:800;line-height:1.25;
+  transition:transform 120ms ease-out}
+.qbtn:active{transform:scale(.97)}
+.qnum{flex:none;width:32px;height:32px;display:grid;place-items:center;font-size:16px;font-weight:800;
+  background:var(--sunk);border:2px solid var(--line);border-radius:8px}
+.qt{flex:1;min-width:0}
+
+/* 자판기 패널 */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 2px;min-width:0}
+.chip{min-height:46px;padding:4px 13px;font-size:17px;font-weight:800;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:999px;transition:transform 120ms ease-out}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.progress{margin:6px 2px 2px;font-size:16px;font-weight:700;color:var(--muted)}
+
+.grp{margin-top:16px}
+.grp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.grp-h h2{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:26px;font-weight:400;line-height:1.25;letter-spacing:-.01em}
+.grp-h .grp-t{font-size:16px;font-weight:700;color:var(--muted);white-space:nowrap}
+.grp-n{margin:2px 0 10px;font-size:16px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:660px){ .grid{grid-template-columns:1fr 1fr} }
+
+.tile{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:88px;padding:12px 12px 12px 12px;
+  text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;
+  transition:transform 120ms ease-out}
+.tile:active{transform:scale(.98)}
+.tile-n{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:20px;font-weight:800;
+  background:var(--sunk);border:2px solid var(--line);border-radius:8px}
+.tile-b{flex:1;min-width:0}
+.tile-t{display:block;font-size:20px;font-weight:800;line-height:1.3}
+.tile-d{display:block;margin-top:2px;font-size:16px;line-height:1.45;color:var(--muted)}
+.tile-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:15px;font-weight:700;color:var(--accent)}
+.tile-ok{display:none;color:var(--ok)}
+.tile.is-done .tile-ok{display:inline}
+.tile.is-done .tile-n{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tile-arrow{flex:none;align-self:center;font-size:22px;color:var(--muted)}
+
+.bonus{margin-top:24px;padding:16px 16px 18px;background:var(--card);border:2px dashed var(--line);border-radius:10px}
+.bonus h2{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:24px;font-weight:400;line-height:1.25}
+.bonus p{margin:6px 0 12px;font-size:18px;color:var(--muted)}
+
+/* 공용 카드 */
+.card{background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:16px 16px 18px}
+.card h2{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:24px;font-weight:400;line-height:1.25;margin-bottom:6px}
+.hint{font-size:17px;color:var(--muted);margin-bottom:4px}
+
+/* 설정 패널 */
+.principle{margin-top:14px}
+.principle ul{margin:8px 0 0;padding-left:22px;font-size:18px}
+.principle li{margin:4px 0}
+.setup-card{margin-top:14px}
+.setup-head{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 2px;
+  background:none;border:0;text-align:left;font-size:21px;font-weight:800;line-height:1.3;color:var(--ink)}
+.setup-head:active{transform:scale(.99)}
+.ck{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--muted);border-radius:8px;
+  font-size:24px;line-height:1;color:transparent}
+.setup-card.is-done .ck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.setup-card.is-done .ck::after{content:"✓"}
+.setup-time{margin-left:auto;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
+.setup-card .what{font-size:19px;margin:2px 0 8px}
+.setup-card ol{margin:0 0 10px;padding-left:24px;font-size:18px;line-height:1.55}
+.setup-card ol li{margin:4px 0}
+.setup-card .caution{margin:6px 0 0}
+
+.caution{font-size:18px;line-height:1.5;background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:10px 14px}
+.caution strong{display:block;font-size:16px;font-weight:800;margin-bottom:1px}
+
+/* 내 정보 */
+.me-card{margin-top:14px}
+
+/* 입력칸 (공통) */
+.fields{display:grid;gap:12px;margin:0 0 16px}
+.fld{display:block}
+.fld > span{display:block;font-size:17px;font-weight:800;margin-bottom:5px;color:var(--muted)}
+.inp,.out{width:100%;font-size:20px;line-height:1.5;color:var(--ink);background:var(--card);
+  border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:54px}
+textarea.inp{min-height:88px;resize:vertical}
+.inp:focus,.out:focus{outline:3px solid var(--accent);outline-offset:1px}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:42px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%2354503F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+@media (prefers-color-scheme: dark){
+  select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%23C4BFAD' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+}
+::placeholder{color:var(--faint);opacity:1}
+
+/* 버튼 */
+.btn{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 18px;font-size:20px;font-weight:800;line-height:1.2;color:var(--ink);text-decoration:none;
+  background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer;
+  transition:transform 120ms ease-out}
+.btn:active{transform:scale(.97)}
+.btn.primary{flex:1;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.send{width:100%;background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.wide{width:100%}
+:is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 전체 화면 시트 */
+.sheet{position:fixed;inset:0;z-index:100;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.sheet-bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 14px;background:var(--paper);border-bottom:1.5px solid var(--line)}
+.sheet-bar button{min-height:52px;padding:0 16px;font-size:19px;font-weight:800;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:10px;white-space:nowrap}
+.sheet-bar button:active{transform:scale(.97)}
+.donebtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sheet-in{max-width:760px;margin:0 auto;padding:16px 16px 0}
+.sheet .kicker{font-size:16px;font-weight:700;color:var(--muted)}
+.sheet h2{font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:32px;font-weight:400;line-height:1.2;letter-spacing:-.01em;
+  margin:4px 0 8px;text-wrap:balance}
+.sheet .desc{font-size:19px;margin:0 0 12px}
+.sheet .caution{margin:0 0 16px}
+.outlbl{display:block;font-size:17px;font-weight:800;color:var(--muted);margin:0 0 5px}
+.out{min-height:140px;line-height:1.6;background:var(--sunk);border-color:var(--rule);resize:vertical}
+.acts{display:flex;gap:10px;margin:12px 0 10px}
+.copytip{font-size:17px;font-weight:700;color:var(--warnink);background:var(--warnbg);padding:10px 12px;border-radius:10px;margin:8px 0 0}
+.fillhint{font-size:17px;font-weight:700;color:var(--muted);margin:6px 2px 0}
+.outnote{font-size:16px;color:var(--muted);margin:6px 2px 0}
+
+/* 알림 */
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;
+  max-width:92vw;padding:12px 18px;font-size:18px;font-weight:800;color:var(--paper);background:var(--ink);
+  border-radius:999px;text-align:center}
+
+.foot{margin-top:26px;padding-top:12px;border-top:1.5px solid var(--rule);font-size:15px;color:var(--muted)}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:28px 0 0;padding:16px 2px 4px;border-top:3px double var(--line);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo .yt-promo-by{margin:0 0 8px;padding:0;font-size:18px;font-weight:700;line-height:1.5;letter-spacing:normal;color:var(--ink);word-break:keep-all}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:'Hahmlet',Georgia,serif;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--muted);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--on-accent);text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:10px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--muted);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="아직 안 해 본 일 24가운데 하나를 골라, 내 말로 바꿔 보내 드려요.">
 <link rel="canonical" href="https://kimbcs.github.io/pickle-uses/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🥒 피클 활용 만능 자판기">
-<meta property="og:description" content="피클에게 뭘 시킬지 막막하실 때, 뽑기 단추 하나만 눌러 보세요.">
+<meta property="og:title" content="🥒 피클 활용 만능 자판기 — 피클에게 뭘 시킬지 막막하실 때">
+<meta property="og:description" content="아직 안 해 본 일 24가운데 하나를 골라, 내 말로 바꿔 보내 드려요.">
 <meta property="og:url" content="https://kimbcs.github.io/pickle-uses/">
 <meta property="og:image" content="https://kimbcs.github.io/pickle-uses/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +241,1209 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="피클 활용 만능 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🥒 피클 활용 만능 자판기">
-<meta name="twitter:description" content="피클에게 뭘 시킬지 막막하실 때, 뽑기 단추 하나만 눌러 보세요.">
+<meta name="twitter:title" content="🥒 피클 활용 만능 자판기 — 피클에게 뭘 시킬지 막막하실 때">
+<meta name="twitter:description" content="아직 안 해 본 일 24가운데 하나를 골라, 내 말로 바꿔 보내 드려요.">
 <meta name="twitter:image" content="https://kimbcs.github.io/pickle-uses/poster.png">
 <meta name="twitter:image:alt" content="피클 활용 만능 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1E5A45;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="피클 활용 만능 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🥒</span> 피클 활용 만능 자판기</h1>
-    <p class="lead">피클에게 뭘 시킬지 막막하실 때, 뽑기 단추 하나만 눌러 보세요. 아직 안 해 본 일 24가운데 하나를 골라, 내 말로 바꿔 보내 드려요.</p>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <h1>피클 활용 만능 자판기</h1>
+    <p class="lead">돈 찾기·쇼핑·예약·해지까지 — 24가지 일을 버튼 하나로 피클에게 시켜요.</p>
+    <p class="src">출처: 신영선의 AI탐구 「피클 활용법 10분 총정리」 (2026-12-27 · 12:57)</p>
   </header>
-  <ul class="points">
-      <li>돈 찾기·쇼핑·예약·해지 24가지</li>
-      <li>누르면 하나씩 골라 주는 뽑기 단추</li>
-      <li>정부24 환급금·실손보험·청약 공고까지</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
-  </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <nav class="tabs" role="tablist" aria-label="화면 고르기">
+    <button class="tab" type="button" role="tab" id="tab-kiosk" aria-controls="panel-kiosk" aria-selected="true" data-tab="kiosk">자판기 <span class="cnt">24</span></button>
+    <button class="tab" type="button" role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="false" data-tab="setup">설정 4</button>
+    <button class="tab" type="button" role="tab" id="tab-me" aria-controls="panel-me" aria-selected="false" data-tab="me">내 정보</button>
+    <button class="tab" type="button" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" data-tab="list">목록</button>
+  </nav>
+
+  <main>
+    <section id="panel-kiosk" role="tabpanel" aria-labelledby="tab-kiosk">
+      <section class="hero" aria-labelledby="hero-q">
+        <h2 class="hero-q" id="hero-q">뭐부터 시켜 볼까요?</h2>
+        <p class="hero-sub">뽑기 단추를 누르면, 아직 안 해 본 일 중에서 하나를 골라 드려요.</p>
+        <button class="pick-btn" id="pickBtn" type="button">하나 뽑아 보기</button>
+        <div class="pick-tray" id="pickTray" aria-live="polite" hidden>
+          <button class="pick-ticket" id="pickTicket" type="button">
+            <span class="pick-n" id="pickN"></span>
+            <span class="pick-t" id="pickT"></span>
+            <span class="pick-go" aria-hidden="true">열어 보기 →</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="quick" aria-labelledby="quick-h">
+        <h2 class="quick-h" id="quick-h">이런 것도 시킬 수 있었어요?</h2>
+        <div class="quick-grid">
+          <button class="qbtn" type="button" id="quick-refund-gov24" data-open="refund-gov24"><span class="qnum">2</span><span class="qt">숨은 환급금 찾기</span></button>
+          <button class="qbtn" type="button" id="quick-silson" data-open="silson"><span class="qnum">4</span><span class="qt">실손보험 청구</span></button>
+          <button class="qbtn" type="button" id="quick-subscription" data-open="subscription"><span class="qnum">24</span><span class="qt">안 쓰는 구독 해지</span></button>
+          <button class="qbtn" type="button" id="quick-call" data-open="call"><span class="qnum">21</span><span class="qt">전화 대신 걸기</span></button>
+        </div>
+      </section>
+
+      <div class="filters" id="filters" role="group" aria-label="갈래 고르기">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">전체 24</button>
+        <button class="chip" type="button" data-filter="money" aria-pressed="false">돈 찾기 10</button>
+        <button class="chip" type="button" data-filter="life" aria-pressed="false">쇼핑·여행·생활 10</button>
+        <button class="chip" type="button" data-filter="phone" aria-pressed="false">전화·예약·해지 4</button>
+        <button class="chip" type="button" id="hideDone" aria-pressed="false">안 해 본 것만</button>
+      </div>
+      <p class="progress" id="progress"></p>
+      <section class="grp" data-cat="money">
+        <div class="grp-h"><h2>4. 돈 찾아 주는 활용 10가지</h2><span class="grp-t">영상 05:00~08:22</span></div>
+        <p class="grp-n">돈을 찾아 주고 아껴 주는 10가지</p>
+        <div class="grid">
+          <button class="tile" type="button" data-open="gov-support" data-cat="money"><span class="tile-n">1</span><span class="tile-b"><span class="tile-t">정부 지원금 찾기</span><span class="tile-d">나이·사는 곳·하는 일을 주면 받을 수 있는 지원금을 신청 기간과 함께 정리해 줘요.</span><span class="tile-meta"><span class="tile-tag">공식 확인</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="refund-gov24" data-cat="money"><span class="tile-n">2</span><span class="tile-b"><span class="tile-t">정부24 남은 환급금 찾기</span><span class="tile-d">국세·지방세·건강보험·국민연금·통신 미환급금을 한 번에 조회해요. 본인 인증만 직접 하면 돼요.</span><span class="tile-meta"><span class="tile-tag">본인 인증</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="nhis-refund" data-cat="money"><span class="tile-n">3</span><span class="tile-b"><span class="tile-t">병원비·건강보험료 돌려받을 돈</span><span class="tile-d">국민건강보험공단 환급금(보험료 과오납·본인부담금·상한액 초과금)이 있는지 찾아요.</span><span class="tile-meta"><span class="tile-tag">본인 인증</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="silson" data-cat="money"><span class="tile-n">4</span><span class="tile-b"><span class="tile-t">실손보험 청구</span><span class="tile-d">영수증 사진을 주면 청구서 내용을 채워서 실손보험 청구를 도와줘요.</span><span class="tile-meta"><span class="tile-tag">사진 필요</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="year-end-tax" data-cat="money"><span class="tile-n">5</span><span class="tile-b"><span class="tile-t">연말정산 미리 계산</span><span class="tile-d">올해 돌려받을 돈(또는 낼 돈)을 미리 계산하고 12월 안에 챙길 것을 정리해요.</span><span class="tile-meta"><span class="tile-tag">예상치</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="carrier-benefit" data-cat="money"><span class="tile-n">6</span><span class="tile-b"><span class="tile-t">통신사 장기 고객 혜택</span><span class="tile-d">오래 쓴 통신사 고객에게 주는 혜택을 찾아서 받는 방법까지 알려 줘요.</span><span class="tile-meta"><span class="tile-tag">전화 상담 제한</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="cheongyak" data-cat="money"><span class="tile-n">7</span><span class="tile-b"><span class="tile-t">조건 맞는 청약 공고 찾기</span><span class="tile-d">지역·평수·자격을 주면 매주 새 공고 중 맞는 것만 알려 줘요(매주 월요일 예약).</span><span class="tile-meta"><span class="tile-tag">예약 작업</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="quit-sites" data-cat="money"><span class="tile-n">8</span><span class="tile-b"><span class="tile-t">안 쓰는 사이트 탈퇴</span><span class="tile-d">가입해 놓고 안 쓰는 사이트를 찾아서, 확인받은 것만 탈퇴해요.</span><span class="tile-meta"><span class="tile-tag">인증 필요</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="blog-tester" data-cat="money"><span class="tile-n">9</span><span class="tile-b"><span class="tile-t">체험단 신청</span><span class="tile-d">블로그 주소를 주면 조건에 맞는 체험단을 찾아서 신청까지 해요.</span><span class="tile-meta"><span class="tile-tag">후기 직접</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="coupon-event" data-cat="money"><span class="tile-n">10</span><span class="tile-b"><span class="tile-t">커피 쿠폰·경품 응모</span><span class="tile-d">매일 응모할 수 있는 커피 쿠폰·기프티콘·상품권 이벤트를 찾아서 신청해요.</span><span class="tile-meta"><span class="tile-tag">당첨 보장 없음</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+        </div>
+      </section>
+      <section class="grp" data-cat="life">
+        <div class="grp-h"><h2>5. 쇼핑·여행·생활 활용 10가지</h2><span class="grp-t">영상 08:22~10:36</span></div>
+        <p class="grp-n">최저가·옷·중고·항공권·여행·부동산·행사·운세·쇼츠·메모리</p>
+        <div class="grid">
+          <button class="tile" type="button" data-open="lowest-order" data-cat="life"><span class="tile-n">11</span><span class="tile-b"><span class="tile-t">최저가 주문</span><span class="tile-d">물건을 말하면 가격을 비교해서 제일 싼 곳을 찾고, 결제 전에 보고받아요.</span><span class="tile-meta"><span class="tile-tag">접속 제한</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="clothes" data-cat="life"><span class="tile-n">12</span><span class="tile-b"><span class="tile-t">옷 고르기</span><span class="tile-d">스타일·사이즈·색·예산을 주면 맞는 옷을 골라 장바구니까지. 본 옷 사진은 최저가 링크 찾기.</span><span class="tile-meta"><span class="tile-tag">결제 전 확인</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="secondhand" data-cat="life"><span class="tile-n">13</span><span class="tile-b"><span class="tile-t">당근·번개장터 중고 찾기</span><span class="tile-d">원하는 물건과 가격대를 주면 중고 매물을 조사해 줘요. 올리기·구매는 안 돼요.</span><span class="tile-meta"><span class="tile-tag">사기 주의</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="flight" data-cat="life"><span class="tile-n">14</span><span class="tile-b"><span class="tile-t">항공권 최저가 찾기</span><span class="tile-d">가는 날·오는 날·도착지를 주면 제일 싼 항공권을 찾아요.</span><span class="tile-meta"><span class="tile-tag">수하물 확인</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="trip-plan" data-cat="life"><span class="tile-n">15</span><span class="tile-b"><span class="tile-t">여행 계획 짜기</span><span class="tile-d">항공권·숙소·동선·맛집 예약을 한 번에 계획해요. 해외 문의 전화도 부탁할 수 있어요.</span><span class="tile-meta"><span class="tile-tag">전화는 확인 후</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="real-estate" data-cat="life"><span class="tile-n">16</span><span class="tile-b"><span class="tile-t">부동산 매물 찾기</span><span class="tile-d">지역·물건·조건을 주면 매물을 조사하고, 원하면 부동산에 전화까지 해요.</span><span class="tile-meta"><span class="tile-tag">전화는 확인 후</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="weekend-event" data-cat="life"><span class="tile-n">17</span><span class="tile-b"><span class="tile-t">우리 동네 주말 행사</span><span class="tile-d">이번 주말 우리 동네 행사·축제·무료 체험을 찾아요.</span><span class="tile-meta"><span class="tile-tag">공식 확인</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="fortune" data-cat="life"><span class="tile-n">18</span><span class="tile-b"><span class="tile-t">오늘의 운세·타로</span><span class="tile-d">생년월일을 주고 재미로 오늘의 운세를 봐요.</span><span class="tile-meta"><span class="tile-tag">재미로</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="shorts" data-cat="life"><span class="tile-n">19</span><span class="tile-b"><span class="tile-t">쇼츠 대본·영상 만들기</span><span class="tile-d">주제만 주면 60초 쇼츠 대본·제목·영상까지 만들어요. 품질은 아직 아쉽다고 해요.</span><span class="tile-meta"><span class="tile-tag">품질은 아쉬움</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="ai-memory" data-cat="life"><span class="tile-n">20</span><span class="tile-b"><span class="tile-t">다른 AI 메모리 가져오기</span><span class="tile-d">클로드·챗GPT·제미나이에 저장해 둔 내 소개·지침을 가져와요.</span><span class="tile-meta"><span class="tile-tag">이미 이관 완료</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+        </div>
+      </section>
+      <section class="grp" data-cat="phone">
+        <div class="grp-h"><h2>6. 전화·예약·구독 해지</h2><span class="grp-t">영상 10:36~11:21</span></div>
+        <p class="grp-n">전화 대신 걸기·예약·해외 문의·정기 구독 해지</p>
+        <div class="grid">
+          <button class="tile" type="button" data-open="call" data-cat="phone"><span class="tile-n">21</span><span class="tile-b"><span class="tile-t">전화 대신 걸기</span><span class="tile-d">받을 곳·용건·꼭 받을 답을 주면 대신 전화해서 통화 내용을 정리해 줘요.</span><span class="tile-meta"><span class="tile-tag">전화는 확인 후</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="reserve" data-cat="phone"><span class="tile-n">22</span><span class="tile-b"><span class="tile-t">식당·병원 예약</span><span class="tile-d">날짜·시간·인원을 주면 예약 앱이나 전화로 예약해요.</span><span class="tile-meta"><span class="tile-tag">확정 확인</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="overseas" data-cat="phone"><span class="tile-n">23</span><span class="tile-b"><span class="tile-t">해외 예약·문의·교통편</span><span class="tile-d">해외 숙소·식당·교통편 문의를 현지 말로 대신 전화해요.</span><span class="tile-meta"><span class="tile-tag">해외 전화</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+          <button class="tile" type="button" data-open="subscription" data-cat="phone"><span class="tile-n">24</span><span class="tile-b"><span class="tile-t">정기 구독 찾아서 해지</span><span class="tile-d">빠져나가는 정기 구독을 모두 찾아서, 고른 것만 해지해요.</span><span class="tile-meta"><span class="tile-tag">되돌릴 수 없음</span><span class="tile-ok">✓ 해 봤어요</span></span></span><span class="tile-arrow" aria-hidden="true">›</span></button>
+        </div>
+      </section>
+      <section class="bonus" aria-labelledby="bonus-h">
+        <h2 id="bonus-h">한 번에 시키기 (영상의 마무리 팁)</h2>
+        <p>영상 끝에서 “이 영상 링크를 피클한테 주고 여기서 얘기한 거 전부 다 수행해 줘라고 시켜 보세요”라고 해요. 이 자판기에서는 버튼 하나로 대신해요.</p>
+        <a class="btn send" id="bonusLink" href="prompt:피클, 피클 활용 자판기에서 ‘한 번에 시키기’를 골랐어. 자판기에 저장해 둔 내 정보를 읽고, 24가지 중에 아직 안 해 본 것부터 하나씩 차례로 진행해 줘. 하나 끝나면 다음에 뭘 할지 알려 줘." data-prompt-link="all-at-once">피클에게 보내기 — 나머지 하나씩 진행</a>
+      </section>
+    </section>
+
+    <section id="panel-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+      <div class="card principle">
+        <h2>작동 원리 — 피클은 답만 하는 AI가 아니에요</h2>
+        <ul><li>피클에는 전용 컴퓨터(가상 서버) 한 대가 있어요. 검색하고, 사이트에 로그인하고, 화면을 눌러 시킨 일을 직접 끝내요.</li><li>쓸수록 작업 기록이 쌓여서 내게 맞는 일꾼이 돼요.</li><li>영상의 핵심 설정은 딱 두 가지 — ① 귀찮게 묻지 않게(권한) ② 필요한 앱에 손이 닿게(연결).</li></ul>
+      </div>
+      <article class="card setup-card" data-setup="connect">
+        <button class="setup-head" type="button" data-setup-toggle="connect" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="setup-title">1. 앱 및 서비스 연결하기</span><span class="setup-time">영상 01:33</span></button>
+        <p class="what">내가 쓰는 앱을 연결해 둬야 피클이 그 사이트에 들어가 일을 해 줘요. 영상 제작자는 21개를 연결했다고 해요.</p>
+        <ol><li>나의 피클 탭 → ‘연결된 앱 및 서비스’를 눌러요.</li><li>여행·음식·쇼핑·금융·생활·건강·문화·업무 — 8갈래 중 내가 쓰는 것만 골라요.</li><li>제작자가 연결한 것: 네이버·정부24·코레일·대한항공·캐치테이블·쿠팡·캘린더·시계·연락처·구글 캘린더·슬랙·노션.</li><li>처음엔 2~3개(정부24·구글 캘린더·연락처)부터 연결해요.</li></ol>
+        <p class="caution"><strong>주의</strong>네이버 로그인 연동(12-02부터)·쿠팡(12-04부터)은 외부 AI 접근이 막혀 있어요. 연결이 안 되는 앱이 있어도 정상이에요.</p>
+      </article>
+      <article class="card setup-card" data-setup="card">
+        <button class="setup-head" type="button" data-setup-toggle="card" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="setup-title">2. 결제 수단(카드) 등록</span><span class="setup-time">영상 02:50</span></button>
+        <p class="what">주문·예약 결제까지 피클이 하게 하려면 카드 한 장을 등록해요. 안 해도 돼요 — 그때는 ‘결제 전에 보고해 줘’로 링크만 받아요.</p>
+        <ol><li>나의 피클 탭 → ‘연결된 결제 수단’.</li><li>잠금을 풀고 결제할 카드 한 장을 등록해요.</li><li>등록하면 피클이 주문·예약 때 이 카드로 결제해요. 금액이 바뀌면 다시 물어봐요.</li></ol>
+        <p class="caution"><strong>주의</strong>카드 전체 번호는 피클가 볼 수 없어요(끝 4자리·유효기간만 보임). 결제 전에는 꼭 내가 확인해요.</p>
+      </article>
+      <article class="card setup-card" data-setup="autonomy">
+        <button class="setup-head" type="button" data-setup-toggle="autonomy" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="setup-title">3. 권한 설정 — 중간부터, ‘최고’는 신중히</span><span class="setup-time">영상 03:20</span></button>
+        <p class="what">작업이 중간에 멈춘 채 방치되지 않게 하는 설정이에요. 영상은 ‘최고 자율성’을 체크해 뒀다고 해요.</p>
+        <ol><li>나의 피클 탭 → ‘권한 설정’.</li><li>세 단계: 최소(매번 허락) / 중간(되돌리기 힘든 일만 허락 — 전화·결제) / 최고(스스로 판단, 필요할 때만 물음).</li><li>처음엔 ‘중간’을 권해요. ‘최고’로 두면 결제·전화까지 피클이 판단해요.</li><li>어느 단계든 말로 조절돼요 — “결제는 3만 원이 넘으면 꼭 물어봐.”</li></ol>
+        <p class="caution"><strong>주의</strong>권한 설정은 처음에 ‘고르지 않은 상태’예요. 전화·결제는 내가 정한 뒤에만 진행하는 게 맞아요.</p>
+      </article>
+      <article class="card setup-card" data-setup="explore">
+        <button class="setup-head" type="button" data-setup-toggle="explore" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="setup-title">4. 둘러보기 — 남들이 뭘 시키는지 보기</span><span class="setup-time">영상 04:05</span></button>
+        <p class="what">아래 탭 ‘둘러보기’에서 다른 사람들이 많이 맡긴 일을 보고 ‘시작’을 누르면 돼요.</p>
+        <ol><li>아래 탭 ‘둘러보기’를 눌러요.</li><li>영상이 꼽은 예: 외국인 스피킹 연습, 정부24 남은 환급금 찾기, 아이 맞춤형 교재, 포인트·마일리지 찾기, 병원비·건강보험료 돌려받을 돈 찾기.</li><li>마음에 드는 카드의 ‘시작’을 누르면 그대로 피클에게 요청이 가요.</li></ol>
+        <p class="caution"><strong>주의</strong>이 자판기의 24가지도 같은 일이라, 버튼으로 내 조건까지 채워 바로 보낼 수 있어요.</p>
+      </article>
+    </section>
+
+    <section id="panel-me" role="tabpanel" aria-labelledby="tab-me" hidden>
+      <div class="card me-card">
+        <h2>내 정보 — 보낼 말에 저절로 들어가요</h2>
+        <p class="hint">여기에 적은 값은 이 기기에 저장되고, 24가지 ‘보낼 말’에 자동으로 들어가요. 바꾸면 바로 반영돼요.</p>
+        <div class="fields" id="meFields">
+          <label class="fld" for="me-age"><span>나이(출생연도)</span><input class="inp" type="text" id="me-age" data-me="age" autocomplete="off" placeholder="예: 1975년생(만 50세)"></label>
+          <label class="fld" for="me-region"><span>사는 곳</span><input class="inp" type="text" id="me-region" data-me="region" autocomplete="off" placeholder="예: 서울특별시"></label>
+          <label class="fld" for="me-job"><span>하는 일</span><input class="inp" type="text" id="me-job" data-me="job" autocomplete="off" placeholder="예: 회사원(사무직)"></label>
+          <label class="fld" for="me-carrier"><span>통신사</span><input class="inp" type="text" id="me-carrier" data-me="carrier" autocomplete="off" placeholder="예: SKT"></label>
+          <label class="fld" for="me-tenure"><span>통신사 쓴 기간</span><input class="inp" type="text" id="me-tenure" data-me="tenure" autocomplete="off" placeholder="예: 10년 이상"></label>
+          <label class="fld" for="me-blog"><span>블로그·인스타 주소</span><input class="inp" type="text" id="me-blog" data-me="blog" autocomplete="off" placeholder="예: blog.naver.com/아이디"></label>
+          <label class="fld" for="me-birth"><span>생년월일</span><input class="inp" type="text" id="me-birth" data-me="birth" autocomplete="off" placeholder="예: 1975년 5월 20일"></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+      <div class="card">
+        <h2>이 자판기의 24가지 목록</h2>
+        <p class="hint">돈 찾기 10가지, 쇼핑·여행·생활 10가지, 전화·예약·해지 4가지 — 모두 24가지예요. ‘자판기’ 탭에서 갈래 칩을 눌러 골라 보거나, ‘하나 뽑아 보기’로 아직 안 해 본 일을 뽑아 보세요.</p>
+        <p class="hint" style="margin-top:10px">타일을 누르면 내 조건을 넣어 ‘피클에게 보낼 말’을 만들 수 있어요. 해 본 일은 ‘해 봤어요’로 표시해 두면 다음 뽑기에서 빠져요.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">영상(2026-12-27)에 나온 설정 4가지와 활용 24가지를 바탕으로 만든 도구예요. 결과는 공식 사이트에서 한 번 더 확인해요.</p>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<section class="sheet" id="sheet-gov-support" role="dialog" aria-modal="true" aria-labelledby="sh-gov-support-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="gov-support" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 1번 · 영상 05:10</p>
+    <h2 id="sh-gov-support-t">정부 지원금 찾기</h2>
+    <p class="desc">나이·사는 곳·하는 일을 주면 받을 수 있는 지원금을 신청 기간과 함께 정리해 줘요.</p>
+    <p class="caution"><strong>주의</strong>신청 전 정부24(혜택알리미·보조금24)·기업마당·지자체 공고에서 기간을 꼭 확인해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-gov-support-age"><span>나이(출생연도)</span><input class="inp" type="text" id="f-gov-support-age" data-item="gov-support" data-field="age" autocomplete="off"></label>
+        <label class="fld" for="f-gov-support-region"><span>사는 곳</span><input class="inp" type="text" id="f-gov-support-region" data-item="gov-support" data-field="region" autocomplete="off"></label>
+        <label class="fld" for="f-gov-support-job"><span>하는 일</span><input class="inp" type="text" id="f-gov-support-job" data-item="gov-support" data-field="job" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-gov-support">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-gov-support" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-gov-support" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="gov-support">복사</button>
+      <button class="btn" type="button" data-save="gov-support">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「정부 지원금 찾기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="gov-support">피클에게 보내기</a>
+    <p class="copytip" id="tip-gov-support" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-refund-gov24" role="dialog" aria-modal="true" aria-labelledby="sh-refund-gov24-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="refund-gov24" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 2번 · 영상 05:35</p>
+    <h2 id="sh-refund-gov24-t">정부24 남은 환급금 찾기</h2>
+    <p class="desc">국세·지방세·건강보험·국민연금·통신 미환급금을 한 번에 조회해요. 본인 인증만 직접 하면 돼요.</p>
+    <p class="caution"><strong>주의</strong>본인 인증은 직접 해요. 주민번호·인증번호를 채팅에 적지 않아요.</p>
+    
+    <label class="outlbl" for="out-refund-gov24">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-refund-gov24" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-refund-gov24" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="refund-gov24">복사</button>
+      <button class="btn" type="button" data-save="refund-gov24">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「정부24 남은 환급금 찾기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="refund-gov24">피클에게 보내기</a>
+    <p class="copytip" id="tip-refund-gov24" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-nhis-refund" role="dialog" aria-modal="true" aria-labelledby="sh-nhis-refund-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="nhis-refund" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 3번 · 영상 05:55</p>
+    <h2 id="sh-nhis-refund-t">병원비·건강보험료 돌려받을 돈</h2>
+    <p class="desc">국민건강보험공단 환급금(보험료 과오납·본인부담금·상한액 초과금)이 있는지 찾아요.</p>
+    <p class="caution"><strong>주의</strong>환급권은 3년이 지나면 사라져요. 본인 명의 계좌로만 받아요.</p>
+    
+    <label class="outlbl" for="out-nhis-refund">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-nhis-refund" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-nhis-refund" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="nhis-refund">복사</button>
+      <button class="btn" type="button" data-save="nhis-refund">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「병원비·건강보험료 돌려받을 돈」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="nhis-refund">피클에게 보내기</a>
+    <p class="copytip" id="tip-nhis-refund" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-silson" role="dialog" aria-modal="true" aria-labelledby="sh-silson-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="silson" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 4번 · 영상 06:15</p>
+    <h2 id="sh-silson-t">실손보험 청구</h2>
+    <p class="desc">영수증 사진을 주면 청구서 내용을 채워서 실손보험 청구를 도와줘요.</p>
+    <p class="caution"><strong>주의</strong>병원급은 전산 전송(실손24), 의원·약국과 진단서는 사진 첨부예요.</p>
+    <div class="fields">
+        <label class="fld" for="f-silson-hospital"><span>병원 이름·진료일</span><input class="inp" type="text" id="f-silson-hospital" data-item="silson" data-field="hospital" autocomplete="off" placeholder="예: ○○병원, 12월 20일"></label>
+        <label class="fld" for="f-silson-note"><span>진료 내용(선택)</span><input class="inp" type="text" id="f-silson-note" data-item="silson" data-field="note" autocomplete="off" placeholder="예: 허리 물리치료"></label>
+      </div>
+    <label class="outlbl" for="out-silson">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-silson" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-silson" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="silson">복사</button>
+      <button class="btn" type="button" data-save="silson">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「실손보험 청구」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="silson">피클에게 보내기</a>
+    <p class="copytip" id="tip-silson" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-year-end-tax" role="dialog" aria-modal="true" aria-labelledby="sh-year-end-tax-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="year-end-tax" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 5번 · 영상 06:35</p>
+    <h2 id="sh-year-end-tax-t">연말정산 미리 계산</h2>
+    <p class="desc">올해 돌려받을 돈(또는 낼 돈)을 미리 계산하고 12월 안에 챙길 것을 정리해요.</p>
+    <p class="caution"><strong>주의</strong>12월 숫자는 예상치예요. 간소화 서비스는 2027년 1월 15일에 열려요.</p>
+    <div class="fields">
+        <label class="fld" for="f-year-end-tax-income"><span>올해 소득(대략)</span><input class="inp" type="text" id="f-year-end-tax-income" data-item="year-end-tax" data-field="income" autocomplete="off" placeholder="예: 사업소득 — 연 매출 1억"></label>
+        <label class="fld" for="f-year-end-tax-spent"><span>올해 쓴 것(대략)</span><textarea class="inp" id="f-year-end-tax-spent" data-item="year-end-tax" data-field="spent" rows="3"></textarea></label>
+      </div>
+    <label class="outlbl" for="out-year-end-tax">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-year-end-tax" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-year-end-tax" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="year-end-tax">복사</button>
+      <button class="btn" type="button" data-save="year-end-tax">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「연말정산 미리 계산」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="year-end-tax">피클에게 보내기</a>
+    <p class="copytip" id="tip-year-end-tax" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-carrier-benefit" role="dialog" aria-modal="true" aria-labelledby="sh-carrier-benefit-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="carrier-benefit" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 6번 · 영상 07:00</p>
+    <h2 id="sh-carrier-benefit-t">통신사 장기 고객 혜택</h2>
+    <p class="desc">오래 쓴 통신사 고객에게 주는 혜택을 찾아서 받는 방법까지 알려 줘요.</p>
+    <p class="caution"><strong>주의</strong>통신 3사는 AI가 거는 대리 전화 상담을 받지 않아요. 혜택 찾기·신청 링크·알림까지만 시켜요.</p>
+    <div class="fields">
+        <label class="fld" for="f-carrier-benefit-carrier"><span>통신사</span><select class="inp" id="f-carrier-benefit-carrier" data-item="carrier-benefit" data-field="carrier"><option value="SKT">SKT</option><option value="KT">KT</option><option value="LG U+">LG U+</option><option value="알뜰폰">알뜰폰</option></select></label>
+        <label class="fld" for="f-carrier-benefit-tenure"><span>가입 기간</span><input class="inp" type="text" id="f-carrier-benefit-tenure" data-item="carrier-benefit" data-field="tenure" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-carrier-benefit">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-carrier-benefit" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-carrier-benefit" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="carrier-benefit">복사</button>
+      <button class="btn" type="button" data-save="carrier-benefit">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「통신사 장기 고객 혜택」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="carrier-benefit">피클에게 보내기</a>
+    <p class="copytip" id="tip-carrier-benefit" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-cheongyak" role="dialog" aria-modal="true" aria-labelledby="sh-cheongyak-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="cheongyak" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 7번 · 영상 07:15</p>
+    <h2 id="sh-cheongyak-t">조건 맞는 청약 공고 찾기</h2>
+    <p class="desc">지역·평수·자격을 주면 매주 새 공고 중 맞는 것만 알려 줘요(매주 월요일 예약).</p>
+    <p class="caution"><strong>주의</strong>청약홈 공고는 주중에도 올라와요(매주 월요일 고정이 아님). 원문 공고문으로 자격을 확인해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-cheongyak-area"><span>지역</span><input class="inp" type="text" id="f-cheongyak-area" data-item="cheongyak" data-field="area" autocomplete="off"></label>
+        <label class="fld" for="f-cheongyak-size"><span>평형</span><input class="inp" type="text" id="f-cheongyak-size" data-item="cheongyak" data-field="size" autocomplete="off"></label>
+        <label class="fld" for="f-cheongyak-qual"><span>자격·조건(선택)</span><input class="inp" type="text" id="f-cheongyak-qual" data-item="cheongyak" data-field="qual" autocomplete="off" placeholder="예: 1주택·일반공급"></label>
+      </div>
+    <label class="outlbl" for="out-cheongyak">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-cheongyak" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-cheongyak" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="cheongyak">복사</button>
+      <button class="btn" type="button" data-save="cheongyak">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「조건 맞는 청약 공고 찾기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="cheongyak">피클에게 보내기</a>
+    <p class="copytip" id="tip-cheongyak" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-quit-sites" role="dialog" aria-modal="true" aria-labelledby="sh-quit-sites-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="quit-sites" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 8번 · 영상 07:35</p>
+    <h2 id="sh-quit-sites-t">안 쓰는 사이트 탈퇴</h2>
+    <p class="desc">가입해 놓고 안 쓰는 사이트를 찾아서, 확인받은 것만 탈퇴해요.</p>
+    <p class="caution"><strong>주의</strong>사이트마다 비밀번호·본인 확인이 필요해요. 말로 한 번에 처리되지 않아요.</p>
+    <div class="fields">
+        <label class="fld" for="f-quit-sites-email"><span>가입했던 이메일(선택)</span><input class="inp" type="text" id="f-quit-sites-email" data-item="quit-sites" data-field="email" autocomplete="off" placeholder="예: 가입할 때 쓴 이메일 주소"></label>
+      </div>
+    <label class="outlbl" for="out-quit-sites">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-quit-sites" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-quit-sites" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="quit-sites">복사</button>
+      <button class="btn" type="button" data-save="quit-sites">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「안 쓰는 사이트 탈퇴」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="quit-sites">피클에게 보내기</a>
+    <p class="copytip" id="tip-quit-sites" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-blog-tester" role="dialog" aria-modal="true" aria-labelledby="sh-blog-tester-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="blog-tester" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 9번 · 영상 07:55</p>
+    <h2 id="sh-blog-tester-t">체험단 신청</h2>
+    <p class="desc">블로그 주소를 주면 조건에 맞는 체험단을 찾아서 신청까지 해요.</p>
+    <p class="caution"><strong>주의</strong>후기는 직접 가서 보고 써야 해요(대리 작성 금지). 대가를 받으면 ‘협찬·제공’ 표시를 꼭 넣어요.</p>
+    <div class="fields">
+        <label class="fld" for="f-blog-tester-blog"><span>블로그·인스타 주소</span><input class="inp" type="text" id="f-blog-tester-blog" data-item="blog-tester" data-field="blog" autocomplete="off" placeholder="blog.naver.com/아이디"></label>
+        <label class="fld" for="f-blog-tester-field"><span>관심 분야</span><input class="inp" type="text" id="f-blog-tester-field" data-item="blog-tester" data-field="field" autocomplete="off"></label>
+        <label class="fld" for="f-blog-tester-area"><span>지역</span><input class="inp" type="text" id="f-blog-tester-area" data-item="blog-tester" data-field="area" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-blog-tester">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-blog-tester" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-blog-tester" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="blog-tester">복사</button>
+      <button class="btn" type="button" data-save="blog-tester">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「체험단 신청」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="blog-tester">피클에게 보내기</a>
+    <p class="copytip" id="tip-blog-tester" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-coupon-event" role="dialog" aria-modal="true" aria-labelledby="sh-coupon-event-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="coupon-event" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">4. 돈 찾아 주는 활용 10가지 · 10번 · 영상 08:05</p>
+    <h2 id="sh-coupon-event-t">커피 쿠폰·경품 응모</h2>
+    <p class="desc">매일 응모할 수 있는 커피 쿠폰·기프티콘·상품권 이벤트를 찾아서 신청해요.</p>
+    <p class="caution"><strong>주의</strong>당첨 보장은 없어요(영상 제작자도 3~4일 응모에 당첨 0건). 개인정보를 많이 요구하는 이벤트는 피해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-coupon-event-prize"><span>갖고 싶은 경품</span><input class="inp" type="text" id="f-coupon-event-prize" data-item="coupon-event" data-field="prize" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-coupon-event">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-coupon-event" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-coupon-event" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="coupon-event">복사</button>
+      <button class="btn" type="button" data-save="coupon-event">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「커피 쿠폰·경품 응모」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="coupon-event">피클에게 보내기</a>
+    <p class="copytip" id="tip-coupon-event" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-lowest-order" role="dialog" aria-modal="true" aria-labelledby="sh-lowest-order-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="lowest-order" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 11번 · 영상 08:30</p>
+    <h2 id="sh-lowest-order-t">최저가 주문</h2>
+    <p class="desc">물건을 말하면 가격을 비교해서 제일 싼 곳을 찾고, 결제 전에 보고받아요.</p>
+    <p class="caution"><strong>주의</strong>네이버·쿠팡은 외부 AI 접근이 막혀 있어요(2026-12 기준). ‘결제 전에 보고해 줘’를 꼭 붙여요.</p>
+    <div class="fields">
+        <label class="fld" for="f-lowest-order-goods"><span>살 물건</span><input class="inp" type="text" id="f-lowest-order-goods" data-item="lowest-order" data-field="goods" autocomplete="off" placeholder="예: 현장용 LED 작업등 2개"></label>
+        <label class="fld" for="f-lowest-order-memo"><span>조건(선택)</span><input class="inp" type="text" id="f-lowest-order-memo" data-item="lowest-order" data-field="memo" autocomplete="off" placeholder="예: 화이트, 220V"></label>
+      </div>
+    <label class="outlbl" for="out-lowest-order">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-lowest-order" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-lowest-order" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="lowest-order">복사</button>
+      <button class="btn" type="button" data-save="lowest-order">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「최저가 주문」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="lowest-order">피클에게 보내기</a>
+    <p class="copytip" id="tip-lowest-order" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-clothes" role="dialog" aria-modal="true" aria-labelledby="sh-clothes-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="clothes" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 12번 · 영상 08:45</p>
+    <h2 id="sh-clothes-t">옷 고르기</h2>
+    <p class="desc">스타일·사이즈·색·예산을 주면 맞는 옷을 골라 장바구니까지. 본 옷 사진은 최저가 링크 찾기.</p>
+    <p class="caution"><strong>주의</strong>사이즈 표를 확인하고, 결제는 내가 본 뒤에 해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-clothes-style"><span>스타일</span><input class="inp" type="text" id="f-clothes-style" data-item="clothes" data-field="style" autocomplete="off"></label>
+        <label class="fld" for="f-clothes-size"><span>사이즈</span><input class="inp" type="text" id="f-clothes-size" data-item="clothes" data-field="size" autocomplete="off" placeholder="예: 105"></label>
+        <label class="fld" for="f-clothes-color"><span>좋아하는 색</span><input class="inp" type="text" id="f-clothes-color" data-item="clothes" data-field="color" autocomplete="off"></label>
+        <label class="fld" for="f-clothes-budget"><span>예산</span><input class="inp" type="text" id="f-clothes-budget" data-item="clothes" data-field="budget" autocomplete="off" placeholder="예: 5만 원"></label>
+      </div>
+    <label class="outlbl" for="out-clothes">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-clothes" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-clothes" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="clothes">복사</button>
+      <button class="btn" type="button" data-save="clothes">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「옷 고르기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="clothes">피클에게 보내기</a>
+    <p class="copytip" id="tip-clothes" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-secondhand" role="dialog" aria-modal="true" aria-labelledby="sh-secondhand-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="secondhand" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 13번 · 영상 09:00</p>
+    <h2 id="sh-secondhand-t">당근·번개장터 중고 찾기</h2>
+    <p class="desc">원하는 물건과 가격대를 주면 중고 매물을 조사해 줘요. 올리기·구매는 안 돼요.</p>
+    <p class="caution"><strong>주의</strong>중고 거래는 사기 조심 — 직거래·안전결제로 해요. 영상에서도 ‘구매까지는 안 됨’이라고 했어요.</p>
+    <div class="fields">
+        <label class="fld" for="f-secondhand-goods"><span>찾는 물건</span><input class="inp" type="text" id="f-secondhand-goods" data-item="secondhand" data-field="goods" autocomplete="off" placeholder="예: 전동 공구"></label>
+        <label class="fld" for="f-secondhand-price"><span>가격대</span><input class="inp" type="text" id="f-secondhand-price" data-item="secondhand" data-field="price" autocomplete="off" placeholder="예: 20만~30만 원"></label>
+      </div>
+    <label class="outlbl" for="out-secondhand">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-secondhand" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-secondhand" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="secondhand">복사</button>
+      <button class="btn" type="button" data-save="secondhand">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「당근·번개장터 중고 찾기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="secondhand">피클에게 보내기</a>
+    <p class="copytip" id="tip-secondhand" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-flight" role="dialog" aria-modal="true" aria-labelledby="sh-flight-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="flight" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 14번 · 영상 09:15</p>
+    <h2 id="sh-flight-t">항공권 최저가 찾기</h2>
+    <p class="desc">가는 날·오는 날·도착지를 주면 제일 싼 항공권을 찾아요.</p>
+    <p class="caution"><strong>주의</strong>코레일(KTX)은 자동화 예매가 막혀 있어요. 항공권은 수하물 포함 여부로 비교해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-flight-from"><span>출발지</span><input class="inp" type="text" id="f-flight-from" data-item="flight" data-field="from" autocomplete="off"></label>
+        <label class="fld" for="f-flight-to"><span>도착지</span><input class="inp" type="text" id="f-flight-to" data-item="flight" data-field="to" autocomplete="off" placeholder="예: 제주"></label>
+        <label class="fld" for="f-flight-when"><span>가는 날 ~ 오는 날</span><input class="inp" type="text" id="f-flight-when" data-item="flight" data-field="when" autocomplete="off" placeholder="예: 2월 10일 ~ 2월 13일"></label>
+        <label class="fld" for="f-flight-who"><span>인원</span><input class="inp" type="text" id="f-flight-who" data-item="flight" data-field="who" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-flight">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-flight" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-flight" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="flight">복사</button>
+      <button class="btn" type="button" data-save="flight">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「항공권 최저가 찾기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="flight">피클에게 보내기</a>
+    <p class="copytip" id="tip-flight" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-trip-plan" role="dialog" aria-modal="true" aria-labelledby="sh-trip-plan-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="trip-plan" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 15번 · 영상 09:30</p>
+    <h2 id="sh-trip-plan-t">여행 계획 짜기</h2>
+    <p class="desc">항공권·숙소·동선·맛집 예약을 한 번에 계획해요. 해외 문의 전화도 부탁할 수 있어요.</p>
+    <p class="caution"><strong>주의</strong>해외 전화 예약은 가능 여부·횟수를 공식 안내로 확인해야 해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-trip-plan-place"><span>여행지</span><input class="inp" type="text" id="f-trip-plan-place" data-item="trip-plan" data-field="place" autocomplete="off" placeholder="예: 일본 오사카"></label>
+        <label class="fld" for="f-trip-plan-period"><span>기간</span><input class="inp" type="text" id="f-trip-plan-period" data-item="trip-plan" data-field="period" autocomplete="off" placeholder="예: 2월 10일~13일, 3박 4일"></label>
+        <label class="fld" for="f-trip-plan-who"><span>누구와</span><input class="inp" type="text" id="f-trip-plan-who" data-item="trip-plan" data-field="who" autocomplete="off"></label>
+        <label class="fld" for="f-trip-plan-taste"><span>취향</span><input class="inp" type="text" id="f-trip-plan-taste" data-item="trip-plan" data-field="taste" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-trip-plan">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-trip-plan" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-trip-plan" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="trip-plan">복사</button>
+      <button class="btn" type="button" data-save="trip-plan">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「여행 계획 짜기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="trip-plan">피클에게 보내기</a>
+    <p class="copytip" id="tip-trip-plan" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-real-estate" role="dialog" aria-modal="true" aria-labelledby="sh-real-estate-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="real-estate" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 16번 · 영상 09:45</p>
+    <h2 id="sh-real-estate-t">부동산 매물 찾기</h2>
+    <p class="desc">지역·물건·조건을 주면 매물을 조사하고, 원하면 부동산에 전화까지 해요.</p>
+    <p class="caution"><strong>주의</strong>전화 거절이 늘고 있어요. 허위 매물·권리 관계는 등기부와 현장에서 확인해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-real-estate-area"><span>지역</span><input class="inp" type="text" id="f-real-estate-area" data-item="real-estate" data-field="area" autocomplete="off"></label>
+        <label class="fld" for="f-real-estate-kind"><span>물건 종류</span><select class="inp" id="f-real-estate-kind" data-item="real-estate" data-field="kind"><option value="아파트">아파트</option><option value="상가">상가</option><option value="토지">토지</option><option value="사무실">사무실</option></select></label>
+        <label class="fld" for="f-real-estate-cond"><span>조건</span><input class="inp" type="text" id="f-real-estate-cond" data-item="real-estate" data-field="cond" autocomplete="off" placeholder="예: 30평대, 3억~5억"></label>
+      </div>
+    <label class="outlbl" for="out-real-estate">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-real-estate" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-real-estate" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="real-estate">복사</button>
+      <button class="btn" type="button" data-save="real-estate">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「부동산 매물 찾기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="real-estate">피클에게 보내기</a>
+    <p class="copytip" id="tip-real-estate" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-weekend-event" role="dialog" aria-modal="true" aria-labelledby="sh-weekend-event-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="weekend-event" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 17번 · 영상 09:55</p>
+    <h2 id="sh-weekend-event-t">우리 동네 주말 행사</h2>
+    <p class="desc">이번 주말 우리 동네 행사·축제·무료 체험을 찾아요.</p>
+    <p class="caution"><strong>주의</strong>일정·장소는 공식 공지에서 한 번 더 확인해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-weekend-event-area"><span>지역</span><input class="inp" type="text" id="f-weekend-event-area" data-item="weekend-event" data-field="area" autocomplete="off"></label>
+        <label class="fld" for="f-weekend-event-when"><span>언제</span><input class="inp" type="text" id="f-weekend-event-when" data-item="weekend-event" data-field="when" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-weekend-event">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-weekend-event" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-weekend-event" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="weekend-event">복사</button>
+      <button class="btn" type="button" data-save="weekend-event">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「우리 동네 주말 행사」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="weekend-event">피클에게 보내기</a>
+    <p class="copytip" id="tip-weekend-event" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-fortune" role="dialog" aria-modal="true" aria-labelledby="sh-fortune-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="fortune" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 18번 · 영상 10:05</p>
+    <h2 id="sh-fortune-t">오늘의 운세·타로</h2>
+    <p class="desc">생년월일을 주고 재미로 오늘의 운세를 봐요.</p>
+    <p class="caution"><strong>주의</strong>재미로만 봐요. 돈이 걸린 결정의 근거로 쓰지 않아요.</p>
+    <div class="fields">
+        <label class="fld" for="f-fortune-birth"><span>생년월일</span><input class="inp" type="text" id="f-fortune-birth" data-item="fortune" data-field="birth" autocomplete="off"></label>
+        <label class="fld" for="f-fortune-ask"><span>궁금한 것</span><input class="inp" type="text" id="f-fortune-ask" data-item="fortune" data-field="ask" autocomplete="off" placeholder="예: 오늘 일이 잘 풀릴지"></label>
+      </div>
+    <label class="outlbl" for="out-fortune">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-fortune" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-fortune" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="fortune">복사</button>
+      <button class="btn" type="button" data-save="fortune">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「오늘의 운세·타로」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="fortune">피클에게 보내기</a>
+    <p class="copytip" id="tip-fortune" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-shorts" role="dialog" aria-modal="true" aria-labelledby="sh-shorts-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="shorts" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 19번 · 영상 10:12</p>
+    <h2 id="sh-shorts-t">쇼츠 대본·영상 만들기</h2>
+    <p class="desc">주제만 주면 60초 쇼츠 대본·제목·영상까지 만들어요. 품질은 아직 아쉽다고 해요.</p>
+    <p class="caution"><strong>주의</strong>영상 제작자는 ‘품질은 살짝 아쉽다’고 했어요. 우리는 따로 만들어요.</p>
+    <div class="fields">
+        <label class="fld" for="f-shorts-topic"><span>주제</span><input class="inp" type="text" id="f-shorts-topic" data-item="shorts" data-field="topic" autocomplete="off" placeholder="예: 누전차단기 왜 떨어지는지"></label>
+      </div>
+    <label class="outlbl" for="out-shorts">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-shorts" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-shorts" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="shorts">복사</button>
+      <button class="btn" type="button" data-save="shorts">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「쇼츠 대본·영상 만들기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="shorts">피클에게 보내기</a>
+    <p class="copytip" id="tip-shorts" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-ai-memory" role="dialog" aria-modal="true" aria-labelledby="sh-ai-memory-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="ai-memory" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">5. 쇼핑·여행·생활 활용 10가지 · 20번 · 영상 10:20</p>
+    <h2 id="sh-ai-memory-t">다른 AI 메모리 가져오기</h2>
+    <p class="desc">클로드·챗GPT·제미나이에 저장해 둔 내 소개·지침을 가져와요.</p>
+    <p class="caution"><strong>주의</strong>이미 옮겨 둔 소개·지침이 있다면, 새로 쓴 내용이 있을 때만 보내요.</p>
+    <div class="fields">
+        <label class="fld" for="f-ai-memory-which"><span>썼던 AI</span><select class="inp" id="f-ai-memory-which" data-item="ai-memory" data-field="which"><option value="제미나이">제미나이</option><option value="챗GPT">챗GPT</option><option value="클로드">클로드</option></select></label>
+        <label class="fld" for="f-ai-memory-text"><span>가져올 내용</span><textarea class="inp" id="f-ai-memory-text" data-item="ai-memory" data-field="text" rows="3" placeholder="저장해 둔 소개·지침을 붙여넣어요"></textarea></label>
+      </div>
+    <label class="outlbl" for="out-ai-memory">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-ai-memory" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-ai-memory" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="ai-memory">복사</button>
+      <button class="btn" type="button" data-save="ai-memory">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「다른 AI 메모리 가져오기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="ai-memory">피클에게 보내기</a>
+    <p class="copytip" id="tip-ai-memory" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-call" role="dialog" aria-modal="true" aria-labelledby="sh-call-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="call" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">6. 전화·예약·구독 해지 · 21번 · 영상 10:40</p>
+    <h2 id="sh-call-t">전화 대신 걸기</h2>
+    <p class="desc">받을 곳·용건·꼭 받을 답을 주면 대신 전화해서 통화 내용을 정리해 줘요.</p>
+    <p class="caution"><strong>주의</strong>하루 발신 횟수 한도가 있어요(공식 숫자 비공개 — ‘하루 10통’은 미확인). 상대가 AI 전화를 거절하는 경우가 늘고 있어요. 전화는 내가 확인한 뒤에만 걸어요.</p>
+    <div class="fields">
+        <label class="fld" for="f-call-who"><span>받을 사람·곳</span><input class="inp" type="text" id="f-call-who" data-item="call" data-field="who" autocomplete="off" placeholder="예: OO공인중개사"></label>
+        <label class="fld" for="f-call-tel"><span>전화번호(선택)</span><input class="inp" type="text" id="f-call-tel" data-item="call" data-field="tel" autocomplete="off" placeholder="예: 044로 시작하는 번호"></label>
+        <label class="fld" for="f-call-why"><span>용건</span><input class="inp" type="text" id="f-call-why" data-item="call" data-field="why" autocomplete="off" placeholder="예: 매물 있는지 문의"></label>
+        <label class="fld" for="f-call-answer"><span>꼭 받을 답</span><input class="inp" type="text" id="f-call-answer" data-item="call" data-field="answer" autocomplete="off" placeholder="예: 매물 유무와 가격"></label>
+      </div>
+    <label class="outlbl" for="out-call">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-call" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-call" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="call">복사</button>
+      <button class="btn" type="button" data-save="call">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「전화 대신 걸기」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="call">피클에게 보내기</a>
+    <p class="copytip" id="tip-call" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-reserve" role="dialog" aria-modal="true" aria-labelledby="sh-reserve-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="reserve" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">6. 전화·예약·구독 해지 · 22번 · 영상 10:52</p>
+    <h2 id="sh-reserve-t">식당·병원 예약</h2>
+    <p class="desc">날짜·시간·인원을 주면 예약 앱이나 전화로 예약해요.</p>
+    <p class="caution"><strong>주의</strong>예약 확정은 확인 문자·예약 내역을 받은 뒤에 믿어요.</p>
+    <div class="fields">
+        <label class="fld" for="f-reserve-kind"><span>무엇을</span><select class="inp" id="f-reserve-kind" data-item="reserve" data-field="kind"><option value="식당">식당</option><option value="병원">병원</option></select></label>
+        <label class="fld" for="f-reserve-name"><span>이름</span><input class="inp" type="text" id="f-reserve-name" data-item="reserve" data-field="name" autocomplete="off" placeholder="예: OO한정식"></label>
+        <label class="fld" for="f-reserve-when"><span>날짜·시간</span><input class="inp" type="text" id="f-reserve-when" data-item="reserve" data-field="when" autocomplete="off" placeholder="예: 1월 3일 저녁 6시 30분"></label>
+        <label class="fld" for="f-reserve-who"><span>인원/진료과</span><input class="inp" type="text" id="f-reserve-who" data-item="reserve" data-field="who" autocomplete="off"></label>
+      </div>
+    <label class="outlbl" for="out-reserve">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-reserve" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-reserve" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="reserve">복사</button>
+      <button class="btn" type="button" data-save="reserve">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「식당·병원 예약」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="reserve">피클에게 보내기</a>
+    <p class="copytip" id="tip-reserve" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-overseas" role="dialog" aria-modal="true" aria-labelledby="sh-overseas-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="overseas" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">6. 전화·예약·구독 해지 · 23번 · 영상 11:00</p>
+    <h2 id="sh-overseas-t">해외 예약·문의·교통편</h2>
+    <p class="desc">해외 숙소·식당·교통편 문의를 현지 말로 대신 전화해요.</p>
+    <p class="caution"><strong>주의</strong>해외 전화 가능 여부·요금은 앱 안내로 확인해요[미확인].</p>
+    <div class="fields">
+        <label class="fld" for="f-overseas-city"><span>나라·도시</span><input class="inp" type="text" id="f-overseas-city" data-item="overseas" data-field="city" autocomplete="off" placeholder="예: 일본 오사카"></label>
+        <label class="fld" for="f-overseas-ask"><span>문의할 것</span><input class="inp" type="text" id="f-overseas-ask" data-item="overseas" data-field="ask" autocomplete="off" placeholder="예: 공항 픽업 가능한지"></label>
+      </div>
+    <label class="outlbl" for="out-overseas">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-overseas" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-overseas" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="overseas">복사</button>
+      <button class="btn" type="button" data-save="overseas">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「해외 예약·문의·교통편」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="overseas">피클에게 보내기</a>
+    <p class="copytip" id="tip-overseas" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-subscription" role="dialog" aria-modal="true" aria-labelledby="sh-subscription-t" hidden>
+  <div class="sheet-bar">
+    <button class="back" type="button">← 목록</button>
+    <button class="donebtn" type="button" data-done="subscription" aria-pressed="false">해 봤어요</button>
+  </div>
+  <div class="sheet-in">
+    <p class="kicker">6. 전화·예약·구독 해지 · 24번 · 영상 11:08</p>
+    <h2 id="sh-subscription-t">정기 구독 찾아서 해지</h2>
+    <p class="desc">빠져나가는 정기 구독을 모두 찾아서, 고른 것만 해지해요.</p>
+    <p class="caution"><strong>주의</strong>해지는 되돌릴 수 없어요 — 목록을 보고 내가 고른 것만. 비밀번호가 필요한 사이트는 내가 직접 해요.</p>
+    <div class="fields">
+        <label class="fld" for="f-subscription-memo"><span>확인할 곳(선택)</span><input class="inp" type="text" id="f-subscription-memo" data-item="subscription" data-field="memo" autocomplete="off" placeholder="예: 신용카드, 이메일"></label>
+      </div>
+    <label class="outlbl" for="out-subscription">피클에게 보낼 말 — 여기 있는 그대로 보내면 돼요</label>
+    <textarea class="out" id="out-subscription" rows="6" readonly></textarea>
+    <p class="outnote">‘복사’ 버튼이 안 되면, 이 글을 길게 눌러 ‘복사’를 누르면 돼요.</p>
+    <p class="fillhint" id="hint-subscription" hidden>□ 표시된 빈칸을 채우면 말이 완성돼요.</p>
+    <div class="acts">
+      <button class="btn primary" type="button" data-copy="subscription">복사</button>
+      <button class="btn" type="button" data-save="subscription">.txt로 저장</button>
+    </div>
+    <a class="btn send" href="prompt:피클 활용 자판기에서 「정기 구독 찾아서 해지」 항목을 골랐어. 자판기에 저장된 내 조건을 읽고 그대로 진행해 줘." data-prompt-link="subscription">피클에게 보내기</a>
+    <p class="copytip" id="tip-subscription" hidden>자동 복사가 안 되면 글이 선택돼 있어요. 길게 눌러 ‘복사’를 눌러 주세요.</p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="application/json" id="app-data">{"meta": {"title": "피클 활용 만능 자판기", "lead": "돈 찾기·쇼핑·예약·해지까지 — 24가지 일을 버튼 하나로 피클에게 시켜요.", "source": "출처: 신영선의 AI탐구 「피클 활용법 10분 총정리」 (2026-12-27 · 12:57)", "sourceUrl": "https://youtu.be/CVkP8Sg0S90", "updated": "2026-12-28", "principleTitle": "작동 원리 — 피클은 답만 하는 AI가 아니에요", "principle": ["피클에는 전용 컴퓨터(가상 서버) 한 대가 있어요. 검색하고, 사이트에 로그인하고, 화면을 눌러 시킨 일을 직접 끝내요.", "쓸수록 작업 기록이 쌓여서 내게 맞는 일꾼이 돼요.", "영상의 핵심 설정은 딱 두 가지 — ① 귀찮게 묻지 않게(권한) ② 필요한 앱에 손이 닿게(연결)."]}, "me": [{"id": "age", "label": "나이(출생연도)", "def": "1975년생(만 50세)", "placeholder": "예: 1975년생(만 50세)"}, {"id": "region", "label": "사는 곳", "def": "서울특별시", "placeholder": "예: 서울특별시"}, {"id": "job", "label": "하는 일", "def": "회사원(사무직)", "placeholder": "예: 회사원(사무직)"}, {"id": "carrier", "label": "통신사", "def": "SKT", "placeholder": "예: SKT"}, {"id": "tenure", "label": "통신사 쓴 기간", "def": "10년 이상", "placeholder": "예: 10년 이상"}, {"id": "blog", "label": "블로그·인스타 주소", "def": "", "placeholder": "예: blog.naver.com/아이디"}, {"id": "birth", "label": "생년월일", "def": "1975년 5월 20일", "placeholder": "예: 1975년 5월 20일"}], "setup": [{"id": "connect", "n": 1, "name": "앱 및 서비스 연결하기", "time": "01:33", "what": "내가 쓰는 앱을 연결해 둬야 피클이 그 사이트에 들어가 일을 해 줘요. 영상 제작자는 21개를 연결했다고 해요.", "steps": ["나의 피클 탭 → ‘연결된 앱 및 서비스’를 눌러요.", "여행·음식·쇼핑·금융·생활·건강·문화·업무 — 8갈래 중 내가 쓰는 것만 골라요.", "제작자가 연결한 것: 네이버·정부24·코레일·대한항공·캐치테이블·쿠팡·캘린더·시계·연락처·구글 캘린더·슬랙·노션.", "처음엔 2~3개(정부24·구글 캘린더·연락처)부터 연결해요."], "caution": "네이버 로그인 연동(12-02부터)·쿠팡(12-04부터)은 외부 AI 접근이 막혀 있어요. 연결이 안 되는 앱이 있어도 정상이에요."}, {"id": "card", "n": 2, "name": "결제 수단(카드) 등록", "time": "02:50", "what": "주문·예약 결제까지 피클이 하게 하려면 카드 한 장을 등록해요. 안 해도 돼요 — 그때는 ‘결제 전에 보고해 줘’로 링크만 받아요.", "steps": ["나의 피클 탭 → ‘연결된 결제 수단’.", "잠금을 풀고 결제할 카드 한 장을 등록해요.", "등록하면 피클이 주문·예약 때 이 카드로 결제해요. 금액이 바뀌면 다시 물어봐요."], "caution": "카드 전체 번호는 피클가 볼 수 없어요(끝 4자리·유효기간만 보임). 결제 전에는 꼭 내가 확인해요."}, {"id": "autonomy", "n": 3, "name": "권한 설정 — 중간부터, ‘최고’는 신중히", "time": "03:20", "what": "작업이 중간에 멈춘 채 방치되지 않게 하는 설정이에요. 영상은 ‘최고 자율성’을 체크해 뒀다고 해요.", "steps": ["나의 피클 탭 → ‘권한 설정’.", "세 단계: 최소(매번 허락) / 중간(되돌리기 힘든 일만 허락 — 전화·결제) / 최고(스스로 판단, 필요할 때만 물음).", "처음엔 ‘중간’을 권해요. ‘최고’로 두면 결제·전화까지 피클이 판단해요.", "어느 단계든 말로 조절돼요 — “결제는 3만 원이 넘으면 꼭 물어봐.”"], "caution": "권한 설정은 처음에 ‘고르지 않은 상태’예요. 전화·결제는 내가 정한 뒤에만 진행하는 게 맞아요."}, {"id": "explore", "n": 4, "name": "둘러보기 — 남들이 뭘 시키는지 보기", "time": "04:05", "what": "아래 탭 ‘둘러보기’에서 다른 사람들이 많이 맡긴 일을 보고 ‘시작’을 누르면 돼요.", "steps": ["아래 탭 ‘둘러보기’를 눌러요.", "영상이 꼽은 예: 외국인 스피킹 연습, 정부24 남은 환급금 찾기, 아이 맞춤형 교재, 포인트·마일리지 찾기, 병원비·건강보험료 돌려받을 돈 찾기.", "마음에 드는 카드의 ‘시작’을 누르면 그대로 피클에게 요청이 가요."], "caution": "이 자판기의 24가지도 같은 일이라, 버튼으로 내 조건까지 채워 바로 보낼 수 있어요."}], "categories": [{"id": "money", "label": "돈 찾기", "heading": "4. 돈 찾아 주는 활용 10가지", "time": "05:00~08:22", "note": "돈을 찾아 주고 아껴 주는 10가지"}, {"id": "life", "label": "쇼핑·여행·생활", "heading": "5. 쇼핑·여행·생활 활용 10가지", "time": "08:22~10:36", "note": "최저가·옷·중고·항공권·여행·부동산·행사·운세·쇼츠·메모리"}, {"id": "phone", "label": "전화·예약·해지", "heading": "6. 전화·예약·구독 해지", "time": "10:36~11:21", "note": "전화 대신 걸기·예약·해외 문의·정기 구독 해지"}], "items": [{"id": "gov-support", "cat": "money", "n": 1, "name": "정부 지원금 찾기", "time": "05:10", "desc": "나이·사는 곳·하는 일을 주면 받을 수 있는 지원금을 신청 기간과 함께 정리해 줘요.", "tag": "공식 확인", "fields": [{"id": "age", "label": "나이(출생연도)", "def": "{me.age}"}, {"id": "region", "label": "사는 곳", "def": "{me.region}"}, {"id": "job", "label": "하는 일", "def": "{me.job}"}], "template": "피클, 내 나이({age})와 사는 곳({region}), 하는 일({job})을 알려 줄게. 나와 내 사업으로 받을 수 있는 정부 지원금과 보조금을 다 찾아 줘. 조건에 맞는 것만 추려서 신청 기간, 신청처, 준비물까지 표로 정리해 줘. 지금 신청할 수 있는 것부터 알려 줘.", "caution": "신청 전 정부24(혜택알리미·보조금24)·기업마당·지자체 공고에서 기간을 꼭 확인해요."}, {"id": "refund-gov24", "cat": "money", "n": 2, "name": "정부24 남은 환급금 찾기", "time": "05:35", "desc": "국세·지방세·건강보험·국민연금·통신 미환급금을 한 번에 조회해요. 본인 인증만 직접 하면 돼요.", "tag": "본인 인증", "fields": [], "template": "피클, 정부24에 남아 있는 내 미환급금을 한 번에 찾아 줘. 국세·지방세·건강보험·국민연금·통신 미환급금을 다 보고 싶어. 본인 인증 화면이 나오면 나한테 넘겨 줘. 내가 인증하면 그 뒤로는 조회해서 어디에 얼마가 있는지 정리해 주고, 받을 수 있는 건 환급 신청 방법까지 알려 줘.", "caution": "본인 인증은 직접 해요. 주민번호·인증번호를 채팅에 적지 않아요."}, {"id": "nhis-refund", "cat": "money", "n": 3, "name": "병원비·건강보험료 돌려받을 돈", "time": "05:55", "desc": "국민건강보험공단 환급금(보험료 과오납·본인부담금·상한액 초과금)이 있는지 찾아요.", "tag": "본인 인증", "fields": [], "template": "피클, 내가 병원비나 건강보험료로 돌려받을 돈이 있는지 찾아 줘. 국민건강보험공단 환급금 조회를 해 보고, 있으면 얼마인지와 신청 방법, 본인 인증이 필요한 화면을 알려 줘.", "caution": "환급권은 3년이 지나면 사라져요. 본인 명의 계좌로만 받아요."}, {"id": "silson", "cat": "money", "n": 4, "name": "실손보험 청구", "time": "06:15", "desc": "영수증 사진을 주면 청구서 내용을 채워서 실손보험 청구를 도와줘요.", "tag": "사진 필요", "fields": [{"id": "hospital", "label": "병원 이름·진료일", "def": "", "placeholder": "예: ○○병원, 12월 20일"}, {"id": "note", "label": "진료 내용(선택)", "def": "", "placeholder": "예: 허리 물리치료"}], "template": "피클, 이 영수증 사진으로 실손보험 청구해 줘. {{#hospital}}진료는 {hospital}이야. {{/hospital}}{{#note}}내용은 {note}. {{/note}}청구서에 써야 할 내용을 먼저 다 채워서 보여 주고, 내가 확인하면 그때 보내 줘. 병원에서 바로 보내지는 부분과 사진으로 내야 하는 서류를 나눠 알려 줘.", "caution": "병원급은 전산 전송(실손24), 의원·약국과 진단서는 사진 첨부예요."}, {"id": "year-end-tax", "cat": "money", "n": 5, "name": "연말정산 미리 계산", "time": "06:35", "desc": "올해 돌려받을 돈(또는 낼 돈)을 미리 계산하고 12월 안에 챙길 것을 정리해요.", "tag": "예상치", "fields": [{"id": "income", "label": "올해 소득(대략)", "def": "근로소득(회사원)", "placeholder": "예: 사업소득 — 연 매출 1억"}, {"id": "spent", "label": "올해 쓴 것(대략)", "def": "카드값, 의료비, 기부금", "type": "textarea"}], "template": "피클, 내 2026년 귀속 연말정산을 미리 계산해 줘. 내 소득: {income}. 올해 쓴 건 이거야 — {spent}. 돌려받을 금액(예상)과 더 챙겨야 할 서류, 12월 안에 준비할 것을 정리해 줘. 정확한 금액은 2027년 1월 15일 간소화 자료가 열리면 다시 보자고 알려 줘.", "caution": "12월 숫자는 예상치예요. 간소화 서비스는 2027년 1월 15일에 열려요."}, {"id": "carrier-benefit", "cat": "money", "n": 6, "name": "통신사 장기 고객 혜택", "time": "07:00", "desc": "오래 쓴 통신사 고객에게 주는 혜택을 찾아서 받는 방법까지 알려 줘요.", "tag": "전화 상담 제한", "fields": [{"id": "carrier", "label": "통신사", "type": "select", "options": ["SKT", "KT", "LG U+", "알뜰폰"], "def": "{me.carrier}"}, {"id": "tenure", "label": "가입 기간", "def": "{me.tenure}"}], "template": "피클, 나는 {carrier} 통신사를 {tenure} 썼어. 오래 쓴 고객이 챙길 수 있는 혜택을 다 찾아서 정리해 줘. 어떤 혜택이 있고 어떻게 신청하는지, 신청 기간이 있는 건 캘린더에 넣어 줘.", "caution": "통신 3사는 AI가 거는 대리 전화 상담을 받지 않아요. 혜택 찾기·신청 링크·알림까지만 시켜요."}, {"id": "cheongyak", "cat": "money", "n": 7, "name": "조건 맞는 청약 공고 찾기", "time": "07:15", "desc": "지역·평수·자격을 주면 매주 새 공고 중 맞는 것만 알려 줘요(매주 월요일 예약).", "tag": "예약 작업", "fields": [{"id": "area", "label": "지역", "def": "서울특별시(경기·인천 포함)"}, {"id": "size", "label": "평형", "def": "25~34평"}, {"id": "qual", "label": "자격·조건(선택)", "def": "", "placeholder": "예: 1주택·일반공급"}], "template": "피클, 청약 공고를 매주 월요일마다 알려 줘. 내 조건은 지역 {area}, 평형 {size}이야. {{#qual}}자격은 {qual}이고. {{/qual}}매주 새로 올라온 공고 중에 내 조건에 맞는 것만 골라서 신청 기간, 접수일, 분양가와 함께 알려 줘. 예약 작업으로 걸어 둬.", "caution": "청약홈 공고는 주중에도 올라와요(매주 월요일 고정이 아님). 원문 공고문으로 자격을 확인해요."}, {"id": "quit-sites", "cat": "money", "n": 8, "name": "안 쓰는 사이트 탈퇴", "time": "07:35", "desc": "가입해 놓고 안 쓰는 사이트를 찾아서, 확인받은 것만 탈퇴해요.", "tag": "인증 필요", "fields": [{"id": "email", "label": "가입했던 이메일(선택)", "def": "", "placeholder": "예: 가입할 때 쓴 이메일 주소"}], "template": "피클, 내가 가입해 놓고 안 쓰는 사이트를 찾아서 탈퇴까지 도와줘. {{#email}}가입했던 이메일: {email}. {{/email}}탈퇴 전에 어떤 사이트인지, 개인정보가 뭐가 남아 있는지 먼저 보여 주고, 내가 고른 것만 탈퇴해 줘.", "caution": "사이트마다 비밀번호·본인 확인이 필요해요. 말로 한 번에 처리되지 않아요."}, {"id": "blog-tester", "cat": "money", "n": 9, "name": "체험단 신청", "time": "07:55", "desc": "블로그 주소를 주면 조건에 맞는 체험단을 찾아서 신청까지 해요.", "tag": "후기 직접", "fields": [{"id": "blog", "label": "블로그·인스타 주소", "def": "{me.blog}", "placeholder": "blog.naver.com/아이디"}, {"id": "field", "label": "관심 분야", "def": "맛집·생활용품"}, {"id": "area", "label": "지역", "def": "{me.region}"}], "template": "피클, {{#blog}}내 블로그 주소는 {blog}야. {{/blog}}{area} 근처에서 내 블로그 조건에 맞는 체험단을 찾아서 신청해 줘. 관심 분야: {field}. 신청 전에 어떤 체험단인지, 후기 조건(사진 장수·글자 수·방문 기한)이 뭔지 알려 줘.", "caution": "후기는 직접 가서 보고 써야 해요(대리 작성 금지). 대가를 받으면 ‘협찬·제공’ 표시를 꼭 넣어요."}, {"id": "coupon-event", "cat": "money", "n": 10, "name": "커피 쿠폰·경품 응모", "time": "08:05", "desc": "매일 응모할 수 있는 커피 쿠폰·기프티콘·상품권 이벤트를 찾아서 신청해요.", "tag": "당첨 보장 없음", "fields": [{"id": "prize", "label": "갖고 싶은 경품", "def": "스타벅스·카카오 기프티콘, 상품권"}], "template": "피클, 매일 아침 나 대신 응모할 수 있는 커피 쿠폰·기프티콘·상품권 이벤트를 찾아서 신청해 줘. 우선순위는 이거야 — {prize}. 주민등록번호나 계좌번호까지 요구하는 이벤트는 빼 줘. 응모한 내역은 하루에 한 번 정리해서 알려 줘.", "caution": "당첨 보장은 없어요(영상 제작자도 3~4일 응모에 당첨 0건). 개인정보를 많이 요구하는 이벤트는 피해요."}, {"id": "lowest-order", "cat": "life", "n": 11, "name": "최저가 주문", "time": "08:30", "desc": "물건을 말하면 가격을 비교해서 제일 싼 곳을 찾고, 결제 전에 보고받아요.", "tag": "접속 제한", "fields": [{"id": "goods", "label": "살 물건", "def": "", "placeholder": "예: 현장용 LED 작업등 2개"}, {"id": "memo", "label": "조건(선택)", "def": "", "placeholder": "예: 화이트, 220V"}], "template": "피클, 이 물건을 제일 싼 곳에서 주문해 줘: {goods}. {{#memo}}조건은 이거야 — {memo}. {{/memo}}가격을 비교해서 가장 저렴한 곳을 찾고, 결제하기 전에 어느 사이트인지, 얼마인지, 배송비까지 알려 줘. 내가 확인한 다음에 결제해 줘. 네이버·쿠팡에서 막히면 다른 사이트를 찾아서 비교해 줘.", "caution": "네이버·쿠팡은 외부 AI 접근이 막혀 있어요(2026-12 기준). ‘결제 전에 보고해 줘’를 꼭 붙여요."}, {"id": "clothes", "cat": "life", "n": 12, "name": "옷 고르기", "time": "08:45", "desc": "스타일·사이즈·색·예산을 주면 맞는 옷을 골라 장바구니까지. 본 옷 사진은 최저가 링크 찾기.", "tag": "결제 전 확인", "fields": [{"id": "style", "label": "스타일", "def": "현장 작업하기 편한"}, {"id": "size", "label": "사이즈", "def": "", "placeholder": "예: 105"}, {"id": "color", "label": "좋아하는 색", "def": "남색·회색"}, {"id": "budget", "label": "예산", "def": "", "placeholder": "예: 5만 원"}], "template": "피클, 내 마음에 드는 옷을 골라 줘. 스타일은 {style}, 사이즈는 {size}, 좋아하는 색은 {color}, 예산은 {budget}. 여러 옷을 찾아서 비교해 주고 장바구니에 담아 둬. 결제 전에 꼭 보여 줘. 사진으로 본 옷의 최저가 링크도 찾아 줘.", "caution": "사이즈 표를 확인하고, 결제는 내가 본 뒤에 해요."}, {"id": "secondhand", "cat": "life", "n": 13, "name": "당근·번개장터 중고 찾기", "time": "09:00", "desc": "원하는 물건과 가격대를 주면 중고 매물을 조사해 줘요. 올리기·구매는 안 돼요.", "tag": "사기 주의", "fields": [{"id": "goods", "label": "찾는 물건", "def": "", "placeholder": "예: 전동 공구"}, {"id": "price", "label": "가격대", "def": "", "placeholder": "예: 20만~30만 원"}], "template": "피클, 당근마켓하고 번개장터에서 ‘{goods}’ 중고 물건을 찾아 줘. 가격대는 {price} 정도야. 괜찮은 매물을 가격, 상태, 거리, 판매자 설명까지 정리해 줘. 연락은 내가 하게 링크를 보여 줘.", "caution": "중고 거래는 사기 조심 — 직거래·안전결제로 해요. 영상에서도 ‘구매까지는 안 됨’이라고 했어요."}, {"id": "flight", "cat": "life", "n": 14, "name": "항공권 최저가 찾기", "time": "09:15", "desc": "가는 날·오는 날·도착지를 주면 제일 싼 항공권을 찾아요.", "tag": "수하물 확인", "fields": [{"id": "from", "label": "출발지", "def": "인천"}, {"id": "to", "label": "도착지", "def": "", "placeholder": "예: 제주"}, {"id": "when", "label": "가는 날 ~ 오는 날", "def": "", "placeholder": "예: 2월 10일 ~ 2월 13일"}, {"id": "who", "label": "인원", "def": "2명"}], "template": "피클, {from}에서 {to}까지 가는 {when} 항공권을 제일 싼 걸로 찾아 줘. {who} 기준, 수하물 포함 가격으로 비교해 줘. 예매 전에 항공사, 시간, 가격을 보여 줘.", "caution": "코레일(KTX)은 자동화 예매가 막혀 있어요. 항공권은 수하물 포함 여부로 비교해요."}, {"id": "trip-plan", "cat": "life", "n": 15, "name": "여행 계획 짜기", "time": "09:30", "desc": "항공권·숙소·동선·맛집 예약을 한 번에 계획해요. 해외 문의 전화도 부탁할 수 있어요.", "tag": "전화는 확인 후", "fields": [{"id": "place", "label": "여행지", "def": "", "placeholder": "예: 일본 오사카"}, {"id": "period", "label": "기간", "def": "", "placeholder": "예: 2월 10일~13일, 3박 4일"}, {"id": "who", "label": "누구와", "def": "부부"}, {"id": "taste", "label": "취향", "def": "조용하고 걷기 편한 곳, 한식 위주"}], "template": "피클, {place} 여행을 계획해 줘. 기간은 {period}. 함께 가는 사람은 {who}이고, 나는 {taste} 스타일이야. 항공권, 숙소, 동선, 맛집 예약까지 한 번에 짜 줘. 예약에 전화가 필요하면 나한테 먼저 물어봐 줘.", "caution": "해외 전화 예약은 가능 여부·횟수를 공식 안내로 확인해야 해요."}, {"id": "real-estate", "cat": "life", "n": 16, "name": "부동산 매물 찾기", "time": "09:45", "desc": "지역·물건·조건을 주면 매물을 조사하고, 원하면 부동산에 전화까지 해요.", "tag": "전화는 확인 후", "fields": [{"id": "area", "label": "지역", "def": "{me.region}"}, {"id": "kind", "label": "물건 종류", "type": "select", "options": ["아파트", "상가", "토지", "사무실"], "def": "아파트"}, {"id": "cond", "label": "조건", "def": "", "placeholder": "예: 30평대, 3억~5억"}], "template": "피클, {area}에서 {kind} 매물을 찾아 줘. 조건은 이거야 — {cond}. 매물을 조사해서 가격, 면적, 위치, 특징을 정리해 줘. 전화로 물어볼 게 있으면 나한테 먼저 확인받고 대신 전화해 줘. 상대가 거절하면 연락처와 통화 결과를 알려 줘.", "caution": "전화 거절이 늘고 있어요. 허위 매물·권리 관계는 등기부와 현장에서 확인해요."}, {"id": "weekend-event", "cat": "life", "n": 17, "name": "우리 동네 주말 행사", "time": "09:55", "desc": "이번 주말 우리 동네 행사·축제·무료 체험을 찾아요.", "tag": "공식 확인", "fields": [{"id": "area", "label": "지역", "def": "{me.region}"}, {"id": "when", "label": "언제", "def": "이번 주말"}], "template": "피클, {when}에 {area}에서 하는 행사, 축제, 무료 체험, 아이 데리고 갈 만한 곳을 찾아서 알려 줘. 날짜, 장소, 시간, 주차와 입장료도 함께 알려 줘.", "caution": "일정·장소는 공식 공지에서 한 번 더 확인해요."}, {"id": "fortune", "cat": "life", "n": 18, "name": "오늘의 운세·타로", "time": "10:05", "desc": "생년월일을 주고 재미로 오늘의 운세를 봐요.", "tag": "재미로", "fields": [{"id": "birth", "label": "생년월일", "def": "{me.birth}"}, {"id": "ask", "label": "궁금한 것", "def": "", "placeholder": "예: 오늘 일이 잘 풀릴지"}], "template": "피클, 오늘의 운세 봐 줘. 내 생년월일은 {birth}이야. 오늘 궁금한 건 이거야 — {ask}. 재미로 보는 거니까 짧고 기분 좋게 말해 줘.", "caution": "재미로만 봐요. 돈이 걸린 결정의 근거로 쓰지 않아요."}, {"id": "shorts", "cat": "life", "n": 19, "name": "쇼츠 대본·영상 만들기", "time": "10:12", "desc": "주제만 주면 60초 쇼츠 대본·제목·영상까지 만들어요. 품질은 아직 아쉽다고 해요.", "tag": "품질은 아쉬움", "fields": [{"id": "topic", "label": "주제", "def": "", "placeholder": "예: 누전차단기 왜 떨어지는지"}], "template": "피클, ‘{topic}’ 주제로 60초 쇼츠 하나 만들어 줘. 제목, 10컷 대본, 자막 순서까지 주고, 영상도 만들 수 있으면 만들어 줘. 쇼츠 채널 톤(쉬운 말, 존댓말, 첫 문장에 결론)으로 만들어 줘.", "caution": "영상 제작자는 ‘품질은 살짝 아쉽다’고 했어요. 우리는 따로 만들어요."}, {"id": "ai-memory", "cat": "life", "n": 20, "name": "다른 AI 메모리 가져오기", "time": "10:20", "desc": "클로드·챗GPT·제미나이에 저장해 둔 내 소개·지침을 가져와요.", "tag": "이미 이관 완료", "preDone": true, "fields": [{"id": "which", "label": "썼던 AI", "type": "select", "options": ["제미나이", "챗GPT", "클로드"], "def": "제미나이"}, {"id": "text", "label": "가져올 내용", "type": "textarea", "def": "", "placeholder": "저장해 둔 소개·지침을 붙여넣어요"}], "template": "피클, 내가 {which}에 저장해 둔 내 소개랑 지침을 가져오고 싶어. 아래 내용을 내 기억에 맞게 정리해 줘: {text}", "caution": "이미 옮겨 둔 소개·지침이 있다면, 새로 쓴 내용이 있을 때만 보내요."}, {"id": "call", "cat": "phone", "n": 21, "name": "전화 대신 걸기", "time": "10:40", "desc": "받을 곳·용건·꼭 받을 답을 주면 대신 전화해서 통화 내용을 정리해 줘요.", "tag": "전화는 확인 후", "fields": [{"id": "who", "label": "받을 사람·곳", "def": "", "placeholder": "예: OO공인중개사"}, {"id": "tel", "label": "전화번호(선택)", "def": "", "placeholder": "예: 044로 시작하는 번호"}, {"id": "why", "label": "용건", "def": "", "placeholder": "예: 매물 있는지 문의"}, {"id": "answer", "label": "꼭 받을 답", "def": "", "placeholder": "예: 매물 유무와 가격"}], "template": "피클, {who}에 전화해 줘.{{#tel}} 전화번호: {tel}.{{/tel}} 내 전화 목적은 {why}이고, 꼭 받아야 할 답은 이거야 — {answer}. 걸기 전에 나한테 한 번 확인해 줘. 끝나면 통화 내용을 정리해서 알려 줘.", "caution": "하루 발신 횟수 한도가 있어요(공식 숫자 비공개 — ‘하루 10통’은 미확인). 상대가 AI 전화를 거절하는 경우가 늘고 있어요. 전화는 내가 확인한 뒤에만 걸어요."}, {"id": "reserve", "cat": "phone", "n": 22, "name": "식당·병원 예약", "time": "10:52", "desc": "날짜·시간·인원을 주면 예약 앱이나 전화로 예약해요.", "tag": "확정 확인", "fields": [{"id": "kind", "label": "무엇을", "type": "select", "options": ["식당", "병원"], "def": "식당"}, {"id": "name", "label": "이름", "def": "", "placeholder": "예: OO한정식"}, {"id": "when", "label": "날짜·시간", "def": "", "placeholder": "예: 1월 3일 저녁 6시 30분"}, {"id": "who", "label": "인원/진료과", "def": "4명"}], "template": "피클, {when}에 {name} {kind} 예약해 줘. 조건은 이거야 — {who}. 예약 앱(캐치테이블 등)에 있으면 거기서 잡고, 전화만 되면 대신 전화해 줘. 예약되면 확인 내용을 알려 줘.", "caution": "예약 확정은 확인 문자·예약 내역을 받은 뒤에 믿어요."}, {"id": "overseas", "cat": "phone", "n": 23, "name": "해외 예약·문의·교통편", "time": "11:00", "desc": "해외 숙소·식당·교통편 문의를 현지 말로 대신 전화해요.", "tag": "해외 전화", "fields": [{"id": "city", "label": "나라·도시", "def": "", "placeholder": "예: 일본 오사카"}, {"id": "ask", "label": "문의할 것", "def": "", "placeholder": "예: 공항 픽업 가능한지"}], "template": "피클, {city}에서 이걸 물어봐 줘: {ask}. 현지 말이나 영어로 문의해 주고, 답을 받으면 쉬운 한국어로 알려 줘. 전화하기 전에 나한테 뭘 물어볼지 먼저 보여 줘.", "caution": "해외 전화 가능 여부·요금은 앱 안내로 확인해요[미확인]."}, {"id": "subscription", "cat": "phone", "n": 24, "name": "정기 구독 찾아서 해지", "time": "11:08", "desc": "빠져나가는 정기 구독을 모두 찾아서, 고른 것만 해지해요.", "tag": "되돌릴 수 없음", "fields": [{"id": "memo", "label": "확인할 곳(선택)", "def": "", "placeholder": "예: 신용카드, 이메일"}], "template": "피클, 내가 신청해서 돈이 빠져나가는 정기 구독을 다 찾아 줘. {{#memo}}확인할 곳: {memo}. {{/memo}}카드 결제 내역이나 이메일에서 찾아서 목록으로 보여 주고, 내가 해지할 것을 고르면 해지까지 해 줘. 해지 전에 환불 조건도 알려 줘.", "caution": "해지는 되돌릴 수 없어요 — 목록을 보고 내가 고른 것만. 비밀번호가 필요한 사이트는 내가 직접 해요."}], "bonus": {"id": "all-at-once", "name": "한 번에 시키기 (영상의 마무리 팁)", "desc": "영상 끝에서 “이 영상 링크를 피클한테 주고 여기서 얘기한 거 전부 다 수행해 줘라고 시켜 보세요”라고 해요. 이 자판기에서는 버튼 하나로 대신해요.", "prompt": "피클, 피클 활용 자판기에서 ‘한 번에 시키기’를 골랐어. 자판기에 저장해 둔 내 정보를 읽고, 24가지 중에 아직 안 해 본 것부터 하나씩 차례로 진행해 줘. 하나 끝나면 다음에 뭘 할지 알려 줘."}}</script>
+<script>
+(function(){
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('app-data').textContent);
+  var ITEMS = {};
+  DATA.items.forEach(function(it){ ITEMS[it.id] = it; });
+  var ME = {};
+  DATA.me.forEach(function(m){ ME[m.id] = m; });
+
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+  function ssSet(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+
+  function meValue(id){
+    var saved = lsGet('me.' + id);
+    if (saved !== null) return saved;
+    return (ME[id] && ME[id].def) ? ME[id].def : '';
+  }
+  function resolveDef(str){
+    return String(str == null ? '' : str).replace(/\{me\.([a-zA-Z0-9_]+)\}/g, function(_, k){ return meValue(k); });
+  }
+  function fieldValue(itemId, f){
+    var saved = lsGet('f.' + itemId + '.' + f.id);
+    if (saved !== null) return saved;
+    return resolveDef(f.def || '');
+  }
+  function fillTemplate(tpl, vals){
+    var s = String(tpl).replace(/\{\{#([a-zA-Z0-9_]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, function(_, k, inner){
+      return (vals[k] || '').trim() ? inner : '';
+    });
+    s = s.replace(/\{([a-zA-Z0-9_]+)\}/g, function(_, k){ var v = (vals[k] || '').trim(); return v ? v : '□'; });
+    return s.replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
+  }
+  function readVals(itemId){
+    var vals = {};
+    var sheet = document.getElementById('sheet-' + itemId);
+    if (!sheet) return vals;
+    sheet.querySelectorAll('[data-item="' + itemId + '"][data-field]').forEach(function(el){
+      vals[el.getAttribute('data-field')] = el.value;
+    });
+    return vals;
+  }
+  function buildPrompt(itemId){
+    var it = ITEMS[itemId];
+    if (!it) return '';
+    return fillTemplate(it.template, readVals(itemId));
+  }
+  function updatePrompt(itemId){
+    var out = document.getElementById('out-' + itemId);
+    if (!out) return '';
+    var text = buildPrompt(itemId);
+    out.value = text;
+    var hint = document.getElementById('hint-' + itemId);
+    if (hint) hint.hidden = text.indexOf('□') < 0;
+    return text;
+  }
+  function syncMeDefaults(){
+    /* 내 정보를 바꾸면, 아직 손대지 않은(저장값 없는) 칸 중 내 정보에서 오는 칸을 따라 바꾼다 */
+    DATA.items.forEach(function(it){
+      (it.fields || []).forEach(function(f){
+        if (String(f.def || '').indexOf('{me.') < 0) return;
+        if (lsGet('f.' + it.id + '.' + f.id) !== null) return;
+        var el = document.getElementById('f-' + it.id + '-' + f.id);
+        if (el) el.value = resolveDef(f.def);
+      });
+    });
+  }
+  function updateAllPrompts(){
+    syncMeDefaults();
+    DATA.items.forEach(function(it){
+      var out = document.getElementById('out-' + it.id);
+      if (out) out.value = buildPrompt(it.id);
+    });
+  }
+
+  /* ---------- 탭 ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function showTab(name, save){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      var p = document.getElementById('panel-' + t.getAttribute('data-tab'));
+      if (p) p.hidden = !on;
+    });
+    if (save !== false) ssSet('tab', name);
+    if (name === 'kiosk') renderProgress();
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ showTab(t.getAttribute('data-tab')); });
+  });
+
+  /* ---------- 갈래 필터 ---------- */
+  var filterCat = 'all';
+  var hideDone = false;
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
+  var hideDoneBtn = document.getElementById('hideDone');
+  function applyFilter(){
+    chips.forEach(function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-filter') === filterCat ? 'true' : 'false'); });
+    if (hideDoneBtn) hideDoneBtn.setAttribute('aria-pressed', hideDone ? 'true' : 'false');
+    document.querySelectorAll('.grp').forEach(function(g){
+      g.hidden = (filterCat !== 'all' && g.getAttribute('data-cat') !== filterCat);
+    });
+    document.querySelectorAll('.tile').forEach(function(t){
+      var done = t.classList.contains('is-done');
+      var catOk = (filterCat === 'all' || t.getAttribute('data-cat') === filterCat);
+      var hide = hideDone && done;
+      t.hidden = hide;
+    });
+    /* 빈 그룹 숨기기 */
+    document.querySelectorAll('.grp').forEach(function(g){
+      if (g.hidden) return;
+      var any = Array.prototype.some.call(g.querySelectorAll('.tile'), function(t){ return !t.hidden; });
+      var list = g.querySelector('.grid');
+      if (list) list.hidden = !any;
+      g.hidden = !any;
+    });
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      filterCat = c.getAttribute('data-filter');
+      ssSet('filterCat', filterCat);
+      applyFilter();
+    });
+  });
+  if (hideDoneBtn) hideDoneBtn.addEventListener('click', function(){
+    hideDone = !hideDone;
+    ssSet('hideDone', hideDone ? '1' : '0');
+    applyFilter();
+  });
+
+  /* ---------- 진행 표시 ---------- */
+  function doneCount(){
+    return DATA.items.filter(function(it){ return lsGet('done.' + it.id) === '1'; }).length;
+  }
+  function renderProgress(){
+    var el = document.getElementById('progress');
+    if (!el) return;
+    var n = doneCount();
+    el.textContent = n === 0
+      ? '24가지 중 아직 해 본 것이 없어요. 버튼 하나 골라 보세요.'
+      : '24가지 중 ' + n + '가지를 해 봤어요.';
+  }
+
+  /* ---------- 해 봤어요 표시 ---------- */
+  function setDone(itemId, on){
+    if (on) lsSet('done.' + itemId, '1'); else lsDel('done.' + itemId);
+    var btn = document.querySelector('.donebtn[data-done="' + itemId + '"]');
+    if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var tile = document.querySelector('.tile[data-open="' + itemId + '"]');
+    if (tile) tile.classList.toggle('is-done', on);
+    renderProgress();
+    applyFilter();
+  }
+  document.querySelectorAll('.donebtn[data-done]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-done');
+      var on = lsGet('done.' + id) !== '1';
+      setDone(id, on);
+      toast(on ? '“해 봤어요”로 표시했어요.' : '표시를 지웠어요.');
+    });
+  });
+
+  /* ---------- 설정 체크리스트 ---------- */
+  function setupDone(id){ return lsGet('setup.' + id) === '1'; }
+  document.querySelectorAll('.setup-head[data-setup-toggle]').forEach(function(h){
+    h.addEventListener('click', function(){
+      var id = h.getAttribute('data-setup-toggle');
+      var on = !setupDone(id);
+      if (on) lsSet('setup.' + id, '1'); else lsDel('setup.' + id);
+      var card = h.closest('.setup-card');
+      if (card) card.classList.toggle('is-done', on);
+      toast(on ? '설정 하나 마쳤어요.' : '체크를 풀었어요.');
+    });
+  });
+
+  /* ---------- 시트 열기/닫기 ---------- */
+  var lastFocus = null;
+  function openSheet(id){
+    var s = document.getElementById('sheet-' + id);
+    if (!s) return;
+    lastFocus = document.activeElement;
+    document.querySelectorAll('.sheet').forEach(function(x){ x.hidden = true; });
+    updatePrompt(id);
+    s.hidden = false;
+    document.body.classList.add('sheet-open');
+    s.scrollTop = 0;
+    ssSet('open', id);
+    var back = s.querySelector('.back');
+    if (back) back.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    document.querySelectorAll('.sheet').forEach(function(x){ x.hidden = true; });
+    document.body.classList.remove('sheet-open');
+    ssSet('open', '');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({preventScroll:true}); } catch(e){} }
+  }
+  document.querySelectorAll('.tile[data-open], .qbtn[data-open]').forEach(function(t){
+    t.addEventListener('click', function(){ openSheet(t.getAttribute('data-open')); });
+  });
+  document.querySelectorAll('.sheet .back').forEach(function(b){
+    b.addEventListener('click', closeSheet);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeSheet();
+  });
+
+  /* ---------- 하나 뽑기 ---------- */
+  var pickBtn = document.getElementById('pickBtn');
+  var pickTray = document.getElementById('pickTray');
+  var pickTicket = document.getElementById('pickTicket');
+  var pickN = document.getElementById('pickN');
+  var pickT = document.getElementById('pickT');
+  function showPick(id, animate){
+    var it = ITEMS[id];
+    if (!it || !pickTray) return;
+    pickN.textContent = it.n + '번';
+    pickT.textContent = it.name;
+    pickTicket.setAttribute('data-open', id);
+    pickTray.hidden = false;
+    if (animate) {
+      pickTicket.classList.remove('drop');
+      void pickTicket.offsetWidth;
+      pickTicket.classList.add('drop');
+    }
+  }
+  if (pickBtn && pickTray) {
+    pickBtn.addEventListener('click', function(){
+      var pool = DATA.items.filter(function(it){ return lsGet('done.' + it.id) !== '1'; });
+      if (!pool.length) pool = DATA.items.slice();
+      var it = pool[Math.floor(Math.random() * pool.length)];
+      ssSet('pick', it.id);
+      showPick(it.id, true);
+      if (pickTray.scrollIntoView) { try { pickTray.scrollIntoView({block:'nearest', behavior:'smooth'}); } catch(e){} }
+    });
+    pickTicket.addEventListener('click', function(){
+      var id = pickTicket.getAttribute('data-open');
+      if (id) openSheet(id);
+    });
+  }
+
+  /* ---------- 입력 저장 ---------- */
+  document.querySelectorAll('#meFields [data-me]').forEach(function(el){
+    el.value = meValue(el.getAttribute('data-me'));
+    el.addEventListener('input', function(){
+      lsSet('me.' + el.getAttribute('data-me'), el.value);
+      updateAllPrompts();
+    });
+  });
+  document.querySelectorAll('.sheet [data-item][data-field]').forEach(function(el){
+    var itemId = el.getAttribute('data-item');
+    var f = null;
+    (ITEMS[itemId].fields || []).forEach(function(x){ if (x.id === el.getAttribute('data-field')) f = x; });
+    el.value = f ? fieldValue(itemId, f) : '';
+    var ev = (el.tagName === 'SELECT') ? 'change' : 'input';
+    el.addEventListener(ev, function(){
+      lsSet('f.' + itemId + '.' + el.getAttribute('data-field'), el.value);
+      updatePrompt(itemId);
+    });
+  });
+
+  /* ---------- 복사 / 저장 / 보내기 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.hidden = true; }, 2600);
+  }
+  function selectOut(out){
+    try {
+      out.focus();
+      out.select();
+      if (out.setSelectionRange) out.setSelectionRange(0, out.value.length);
+    } catch(e){}
+  }
+  function copyItem(itemId){
+    var out = document.getElementById('out-' + itemId);
+    var tip = document.getElementById('tip-' + itemId);
+    if (!out) return;
+    var text = updatePrompt(itemId);
+    lsSet('last.' + itemId, text);
+    function fallback(){
+      selectOut(out);
+      if (tip) tip.hidden = false;
+      toast('글이 선택됐어요 — 길게 눌러 ‘복사’를 눌러 주세요.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        if (tip) tip.hidden = true;
+        toast('복사했어요. 기본 채팅에 붙여넣어 보내면 돼요.');
+      }, function(){
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+        if (ok) { if (tip) tip.hidden = true; toast('복사했어요. 기본 채팅에 붙여넣어 보내면 돼요.'); }
+        else fallback();
+      });
+    } else {
+      var ok2 = false;
+      selectOut(out);
+      try { ok2 = document.execCommand('copy'); } catch(e){ ok2 = false; }
+      if (ok2) { if (tip) tip.hidden = true; toast('복사했어요. 기본 채팅에 붙여넣어 보내면 돼요.'); }
+      else fallback();
+    }
+  }
+  function safeName(s){ return String(s).replace(/[\\/:*?"<>|\s]+/g, '_'); }
+  function saveItem(itemId){
+    var out = document.getElementById('out-' + itemId);
+    if (!out) return;
+    var text = updatePrompt(itemId);
+    lsSet('last.' + itemId, text);
+    var it = ITEMS[itemId];
+    var fname = '피클_' + safeName(it ? it.name : itemId) + '.txt';
+    try {
+      var blob = new Blob([text + '\n'], {type: 'text/plain;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('파일로 저장했어요: ' + fname);
+    } catch(e){
+      toast('저장이 안 됐어요. 글이 선택됐으니 길게 눌러 복사해 주세요.');
+      selectOut(out);
+      var tip = document.getElementById('tip-' + itemId);
+      if (tip) tip.hidden = false;
+    }
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(){ copyItem(b.getAttribute('data-copy')); });
+  });
+  document.querySelectorAll('[data-save]').forEach(function(b){
+    b.addEventListener('click', function(){ saveItem(b.getAttribute('data-save')); });
+  });
+  /* prompt: 링크 — 누르는 순간 지금 만든 말을 저장해 둔다 */
+  document.querySelectorAll('a[data-prompt-link]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var id = a.getAttribute('data-prompt-link');
+      var text = (id === 'all-at-once') ? DATA.bonus.prompt : updatePrompt(id);
+      lsSet('last.' + id, text);
+    });
+  });
+
+  /* ---------- 처음 상태 ---------- */
+  DATA.items.forEach(function(it){
+    if (lsGet('done.' + it.id) === '1') {
+      var tile = document.querySelector('.tile[data-open="' + it.id + '"]');
+      if (tile) tile.classList.add('is-done');
+      var btn = document.querySelector('.donebtn[data-done="' + it.id + '"]');
+      if (btn) btn.setAttribute('aria-pressed', 'true');
+    }
+  });
+  DATA.setup.forEach(function(s){
+    var card = document.querySelector('.setup-card[data-setup="' + s.id + '"]');
+    if (card) card.classList.toggle('is-done', setupDone(s.id));
+  });
+  DATA.items.forEach(function(it){ updatePrompt(it.id); });
+
+  var savedPick = ssGet('pick');
+  if (savedPick && ITEMS[savedPick]) showPick(savedPick, false);
+
+  var savedCat = ssGet('filterCat');
+  if (savedCat && (savedCat === 'all' || DATA.categories.some(function(c){ return c.id === savedCat; }))) filterCat = savedCat;
+  hideDone = ssGet('hideDone') === '1';
+  applyFilter();
+  renderProgress();
+
+  var savedTab = ssGet('tab');
+  if (savedTab === 'setup' || savedTab === 'me' || savedTab === 'kiosk' || savedTab === 'list') showTab(savedTab, false);
+  var savedOpen = ssGet('open');
+  if (savedOpen && ITEMS[savedOpen]) openSheet(savedOpen);
+})();
+</script>
 </body>
 </html>

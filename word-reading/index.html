@@ -1,17 +1,490 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>낱말 읽기 자판기 — 세종 똑순이</title>
-<meta name="description" content="카드를 한 장 누르면 또박또박 소리로 읽어 주는 자판기.">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="theme-color" content="#f3ead6" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)" />
+<title>낱말 읽기 자판기</title>
+<style>
+:root{
+  --paper:#f3ead6;
+  --paper-2:#fbf6e9;
+  --paper-3:#eee0c1;
+  --ink:#241f18;
+  --ink-soft:#6b6050;
+  --line:#d6c7a6;
+  --accent:#b8402a;
+  --board:#2d3a32;
+  --board-ink:#f7f0dc;
+  --wood:#8a6a45;
+  --grain:rgba(70,50,20,.055);
+  --shadow:rgba(60,45,20,.15);
+  --on-accent:#fff8ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16140f;
+    --paper-2:#221f18;
+    --paper-3:#2c271d;
+    --ink:#efe6d3;
+    --ink-soft:#b0a58f;
+    --line:#3b3427;
+    --accent:#e06a4c;
+    --board:#1f2a23;
+    --board-ink:#f2ead6;
+    --wood:#6b5436;
+    --grain:rgba(255,240,210,.035);
+    --shadow:rgba(0,0,0,.5);
+    --on-accent:#1d120c;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  font-size:18px;
+  line-height:1.5;
+  color:var(--ink);
+  background:var(--paper);
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:radial-gradient(var(--grain) 1px, transparent 1.3px);
+  background-size:5px 5px;
+}
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:900px;
+  margin:0 auto;
+  padding:8px 16px 0;
+}
+button{font:inherit;color:inherit}
+
+/* 이름표 */
+.mast{padding:10px 2px 0}
+.mast h1{
+  font-family:"Jua",sans-serif;
+  font-weight:400;
+  font-size:clamp(27px,7.6vw,34px);
+  line-height:1.2;
+  margin:0;
+  letter-spacing:-0.01em;
+}
+.mast p{
+  margin:6px 0 0;
+  font-size:15px;
+  color:var(--ink-soft);
+}
+.mast .rule{
+  display:block;
+  width:76px;
+  height:3px;
+  margin-top:12px;
+  background:var(--accent);
+  border-radius:2px;
+}
+
+/* 칠판 */
+.board-slot{
+  position:sticky;
+  top:0;
+  z-index:20;
+  margin:0 -16px 6px;
+  padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;
+  background-color:var(--paper);
+  background-image:radial-gradient(var(--grain) 1px, transparent 1.3px);
+  background-size:5px 5px;
+}
+.board{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  min-height:126px;
+  margin:0;
+  padding:20px 16px 16px;
+  border:10px solid var(--wood);
+  border-radius:10px;
+  background:var(--board);
+  color:var(--board-ink);
+  cursor:pointer;
+  text-align:center;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.05), 0 3px 0 var(--shadow);
+}
+.board:active{transform:translateY(1px)}
+.board-word{
+  font-family:"Jua",sans-serif;
+  font-size:clamp(42px,14vw,78px);
+  line-height:1.12;
+  color:var(--board-ink);
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-shadow:0 1px 0 rgba(255,255,255,.16);
+}
+.board-hint{
+  font-size:14px;
+  color:var(--board-ink);
+  opacity:.72;
+}
+.board.idle .board-word{
+  font-family:"Pretendard",sans-serif;
+  font-weight:700;
+  font-size:clamp(23px,6.4vw,28px);
+  line-height:1.35;
+  text-shadow:none;
+  opacity:.92;
+}
+
+/* 묶음 탭 */
+.tabs{
+  display:flex;
+  gap:2px;
+  min-width:0;
+  overflow-x:auto;
+  margin:0 0 12px;
+  padding:0;
+  border-bottom:2px solid var(--line);
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;
+  min-height:48px;
+  padding:10px 11px 9px;
+  border:1px solid transparent;
+  border-bottom:0;
+  border-radius:8px 8px 0 0;
+  background:transparent;
+  color:var(--ink-soft);
+  font-size:15.5px;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.tab[aria-selected="true"]{
+  background:var(--paper-2);
+  border-color:var(--line);
+  color:var(--ink);
+  box-shadow:inset 0 3px 0 var(--accent);
+  transform:translateY(2px);
+}
+
+/* 낱말 카드 */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+  gap:10px;
+}
+.card{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:98px;
+  padding:20px 10px 16px;
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  background:var(--paper-2);
+  color:var(--ink);
+  font-family:"Jua",sans-serif;
+  font-size:clamp(26px,8.2vw,34px);
+  line-height:1.15;
+  text-align:center;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  box-shadow:0 2px 0 var(--shadow);
+  cursor:pointer;
+  transition:transform .07s ease, box-shadow .07s ease, background .12s ease;
+}
+.card .num{
+  position:absolute;
+  top:6px;
+  left:9px;
+  font-family:"Pretendard",sans-serif;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-soft);
+  opacity:.38;
+}
+.card:active,
+.card.press{
+  transform:translateY(3px);
+  background:var(--paper-3);
+  box-shadow:0 0 0 var(--shadow);
+}
+.card:focus-visible,
+.tab:focus-visible,
+.btn:focus-visible,
+.board:focus-visible,
+input:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+}
+
+/* 직접 넣어 보기 */
+.typing{
+  margin:26px 0 0;
+  padding-top:18px;
+  border-top:1px dashed var(--line);
+}
+.typing h2{
+  font-family:"Jua",sans-serif;
+  font-weight:400;
+  font-size:22px;
+  margin:0 0 4px;
+}
+.typing p{
+  margin:0 0 12px;
+  font-size:15px;
+  color:var(--ink-soft);
+}
+.type-row{display:flex;gap:8px}
+.type-row input{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:56px;
+  padding:12px 12px;
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  background:var(--paper-2);
+  color:var(--ink);
+  font-family:"Jua",sans-serif;
+  font-size:23px;
+}
+.type-row input::placeholder{
+  color:var(--ink-soft);
+  opacity:.6;
+  font-family:"Pretendard",sans-serif;
+  font-size:17px;
+}
+.note{
+  margin:10px 0 0;
+  font-size:14px;
+  color:var(--accent);
+}
+.note[hidden]{display:none}
+
+/* 단추 */
+.btn{
+  min-height:56px;
+  padding:0 18px;
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  background:var(--paper-2);
+  color:var(--ink);
+  font-size:17px;
+  font-weight:700;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.btn:active{transform:translateY(2px)}
+.btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--on-accent);
+}
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:16px 0 0;
+}
+.actions .btn{width:100%}
+.play-open{margin:22px 0 0}
+.play-open .btn{
+  width:100%;
+  min-height:66px;
+  font-family:"Jua",sans-serif;
+  font-weight:400;
+  font-size:20px;
+}
+
+/* 놀이 */
+.game{margin:16px 0 0}
+.game[hidden]{display:none}
+.game-lead{
+  font-family:"Jua",sans-serif;
+  font-size:21px;
+  line-height:1.4;
+  margin:0 0 4px;
+  text-align:center;
+}
+.game-sub{
+  margin:0 0 14px;
+  text-align:center;
+  font-size:15px;
+  color:var(--ink-soft);
+}
+.ask-row{
+  display:flex;
+  justify-content:center;
+  margin:0 0 16px;
+}
+.ask-row .btn{
+  min-width:210px;
+  font-size:18px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.ask-row svg{width:26px;height:26px;flex:0 0 auto}
+.choices{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.choices .card{min-height:112px;font-size:clamp(28px,9vw,38px)}
+.card.wrong{
+  opacity:.28;
+  box-shadow:none;
+  transform:none;
+  cursor:default;
+}
+.card.right{
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 2px var(--accent);
+  background:var(--paper-3);
+}
+.score{
+  margin:22px 0 0;
+  padding-top:16px;
+  border-top:1px dashed var(--line);
+  text-align:center;
+}
+.stamps{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:8px;
+  max-width:420px;
+  margin:0 auto;
+}
+.stamp{
+  aspect-ratio:1 / 1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px dashed var(--line);
+  border-radius:50%;
+  color:transparent;
+}
+.stamp svg{width:58%;height:58%;display:block}
+.stamp.on{
+  border-style:solid;
+  border-color:var(--accent);
+  color:var(--accent);
+  background:rgba(184,64,42,.07);
+}
+.score-line{
+  margin:12px 0 0;
+  font-size:17px;
+  color:var(--ink-soft);
+}
+.score-line strong{
+  font-family:"Jua",sans-serif;
+  font-weight:400;
+  font-size:26px;
+  color:var(--ink);
+  margin:0 2px;
+}
+.sheet-line{
+  margin:6px 0 0;
+  font-size:14px;
+  color:var(--ink-soft);
+  min-height:1.4em;
+}
+.game-exit{
+  display:block;
+  width:100%;
+  margin:18px 0 0;
+}
+
+/* 도장이 찍히는 순간 */
+.stamp-fly{
+  position:fixed;
+  left:50%;
+  top:44%;
+  width:158px;
+  height:158px;
+  margin:-79px 0 0 -79px;
+  border:6px solid var(--accent);
+  border-radius:50%;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  z-index:60;
+  transform:rotate(-12deg);
+}
+.stamp-fly svg{width:74%;height:74%}
+.stamp-fly.go{animation:land .78s ease-out forwards}
+@keyframes land{
+  0%{opacity:0;transform:scale(1.65) rotate(-18deg)}
+  22%{opacity:1;transform:scale(.94) rotate(-12deg)}
+  38%{transform:scale(1.03) rotate(-12deg)}
+  50%{transform:scale(1) rotate(-12deg)}
+  78%{opacity:1;transform:scale(1) rotate(-12deg)}
+  100%{opacity:0;transform:scale(1.02) rotate(-12deg)}
+}
+
+/* 놀이 중에는 낱말판을 감춘다 */
+body.playing .mast p,
+body.playing .mast .rule{display:none}
+body.playing .board-slot,
+body.playing .tabs,
+body.playing #grid,
+body.playing .typing,
+body.playing .actions,
+body.playing .play-open{display:none}
+
+@media (prefers-reduced-motion: reduce){
+  .card{transition:none}
+  .stamp-fly.go{animation-duration:.01s}
+}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:28px 0 0;padding:16px 2px calc(26px + env(safe-area-inset-bottom));border-top:3px double var(--line);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:"Jua",sans-serif;font-size:24px;font-weight:400;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink-soft);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--on-accent);text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:8px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--paper-2);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--ink-soft);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--accent);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="낱말 카드 51개로 듣고 맞히는 놀이까지, 맞히면 도장이 찍힙니다.">
 <link rel="canonical" href="https://kimbcs.github.io/word-reading/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🗣️ 낱말 읽기 자판기">
-<meta property="og:description" content="카드를 한 장 누르면 또박또박 소리로 읽어 주는 자판기.">
+<meta property="og:title" content="🗣️ 낱말 읽기 자판기 — 카드를 누르면 또박또박 읽어 줍니다">
+<meta property="og:description" content="낱말 카드 51개로 듣고 맞히는 놀이까지, 맞히면 도장이 찍힙니다.">
 <meta property="og:url" content="https://kimbcs.github.io/word-reading/">
 <meta property="og:image" content="https://kimbcs.github.io/word-reading/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +492,496 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="낱말 읽기 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🗣️ 낱말 읽기 자판기">
-<meta name="twitter:description" content="카드를 한 장 누르면 또박또박 소리로 읽어 주는 자판기.">
+<meta name="twitter:title" content="🗣️ 낱말 읽기 자판기 — 카드를 누르면 또박또박 읽어 줍니다">
+<meta name="twitter:description" content="낱말 카드 51개로 듣고 맞히는 놀이까지, 맞히면 도장이 찍힙니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/word-reading/poster.png">
 <meta name="twitter:image:alt" content="낱말 읽기 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#6E2433;--em:#1B4E73;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="낱말 읽기 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🗣️</span> 낱말 읽기 자판기</h1>
-    <p class="lead">카드를 한 장 누르면 또박또박 소리로 읽어 주는 자판기. 낱말 카드 51개로 듣고 맞히는 놀이까지, 맞히면 도장이 찍힙니다.</p>
+<body>
+<audio id="player" preload="auto"></audio>
+
+<div class="wrap">
+  <header class="mast">
+    <h1>낱말 읽기 자판기</h1>
+    <p>낱말 카드를 누르면 소리로 읽어 줍니다</p>
+    <span class="rule"></span>
   </header>
-  <ul class="points">
-      <li>낱말 카드 51개 녹음</li>
-      <li>소리를 듣고 맞히기 놀이</li>
-      <li>맞힌 도장 모으기와 직접 넣어 보기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <div class="board-slot">
+    <button class="board" id="board" type="button" aria-label="지금 낱말을 다시 듣기">
+      <span class="board-word" id="boardWord">낱말을 골라 보세요</span>
+      <span class="board-hint" id="boardHint">카드를 누르면 소리로 읽어 줍니다</span>
+    </button>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="낱말 묶음"></nav>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="typing">
+    <h2>직접 넣어 보기</h2>
+    <p>읽고 싶은 낱말을 적고 단추를 누르면 소리로 읽어 줍니다.</p>
+    <form class="type-row" id="typeForm" autocomplete="off">
+      <input id="typeInput" type="text" maxlength="24" enterkeyhint="go"
+             placeholder="예: 할머니, 비행기" aria-label="읽어 줄 낱말" />
+      <button class="btn primary" type="submit">읽어 주기</button>
+    </form>
+    <p class="note" id="ttsNote" hidden>직접 적은 낱말은 이 화면에서 소리로 읽지 못합니다. 녹음된 낱말 카드는 소리가 납니다.</p>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <div class="actions">
+    <button class="btn" id="againBtn" type="button">다시 듣기</button>
+    <button class="btn" id="resetBtn" type="button">처음부터</button>
+  </div>
+
+  <div class="play-open">
+    <button class="btn primary" id="gameStart" type="button">소리를 듣고 맞히기 — 놀이</button>
+  </div>
+
+  <section class="game" id="game" hidden>
+    <p class="game-lead">소리를 듣고 알맞은 낱말을 골라 보세요</p>
+    <p class="game-sub">맞히면 도장이 하나씩 찍힙니다. 틀려도 벌은 없습니다.</p>
+
+    <div class="ask-row">
+      <button class="btn primary" id="gameReplay" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M4.6 9.3A8 8 0 1 1 4 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        다시 듣기
+      </button>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="score">
+      <div class="stamps" id="stamps"></div>
+      <p class="score-line">맞힌 도장 <strong id="scoreCount">0</strong> 개</p>
+      <p class="sheet-line" id="sheetLine"></p>
+    </div>
+
+    <button class="btn game-exit" id="gameExit" type="button">그만하기 — 낱말 목록으로</button>
+  </section>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<div class="stamp-fly" id="stampFly" aria-hidden="true">
+  <svg viewBox="0 0 24 24"><path d="M4 13l5 5 11-12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = {"title":"낱말 읽기 자판기","categories":[{"id":"veg","name":"채소·과일","words":["무","배","귤","사과","감자","당근","수박","오이","토마토","시금치"]},{"id":"animal","name":"동물","words":["곰","사슴","고양이","강아지","호랑이","코끼리","토끼","참새","다람쥐","거북이"]},{"id":"home","name":"집안살림","words":["냉장고","세탁기","부엌","밥솥","냄비","숟가락","젓가락","이불","베개","전등","된장"]},{"id":"nature","name":"자연·날씨","words":["하늘","구름","비","눈","바람","무지개","장마","단풍","바다","산"]},{"id":"school","name":"학교·생활","words":["학교","칠판","방학","연필","가방","지우개","급식","운동장","친구","선생님"]}]};
+
+  /* ---------- 낱말 목록 만들기 ---------- */
+  var words = [];
+  DATA.categories.forEach(function (cat, ci) {
+    cat.words.forEach(function (w) {
+      var n = words.length + 1;
+      words.push({
+        n: n,
+        w: w,
+        cat: ci,
+        catName: cat.name,
+        src: 'words/' + pad(n) + '.mp3'
+      });
+    });
+  });
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  /* ---------- 화면 요소 ---------- */
+  var boardEl = document.getElementById('board');
+  var boardWord = document.getElementById('boardWord');
+  var boardHint = document.getElementById('boardHint');
+  var tabsEl = document.getElementById('tabs');
+  var gridEl = document.getElementById('grid');
+  var typeForm = document.getElementById('typeForm');
+  var typeInput = document.getElementById('typeInput');
+  var ttsNote = document.getElementById('ttsNote');
+  var againBtn = document.getElementById('againBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var player = document.getElementById('player');
+
+  var gameEl = document.getElementById('game');
+  var choicesEl = document.getElementById('choices');
+  var stampsEl = document.getElementById('stamps');
+  var scoreCountEl = document.getElementById('scoreCount');
+  var sheetLineEl = document.getElementById('sheetLine');
+  var gameStart = document.getElementById('gameStart');
+  var gameExit = document.getElementById('gameExit');
+  var gameReplay = document.getElementById('gameReplay');
+  var stampFly = document.getElementById('stampFly');
+
+  /* ---------- 소리 ---------- */
+  var hasTTS = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
+  var koVoice = null;
+
+  function pickVoice() {
+    if (!hasTTS) return;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/^ko([-_]|$)/i.test(vs[i].lang || '')) { koVoice = vs[i]; return; }
+      }
+    } catch (e) {}
+  }
+  pickVoice();
+  if (hasTTS && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  if (!hasTTS) ttsNote.hidden = false;
+
+  var liveUtterance = null;   /* 크롬에서 발화가 중간에 사라지지 않게 붙들어 둔다 */
+
+  function doSpeak(text) {
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 0.82;
+      u.pitch = 1;
+      if (!koVoice) pickVoice();
+      if (koVoice) u.voice = koVoice;
+      liveUtterance = u;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      ttsNote.hidden = false;
+    }
+  }
+
+  function speak(text) {
+    if (!hasTTS) { ttsNote.hidden = false; return false; }
+    try {
+      var busy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if (busy) {
+        window.speechSynthesis.cancel();
+        window.setTimeout(function () { doSpeak(text); }, 90);
+      } else {
+        doSpeak(text);
+      }
+      return true;
+    } catch (e) {
+      ttsNote.hidden = false;
+      return false;
+    }
+  }
+
+  /* mp3 가 있으면 mp3 로, 없거나 실패하면 기기 음성으로 읽는다 */
+  function playFile(src, text) {
+    if (!src) { speak(text); return; }
+    player.dataset.text = text || '';
+    try { player.pause(); } catch (e) {}
+    try { player.currentTime = 0; } catch (e) {}
+    player.src = src;
+    var p = null;
+    try { p = player.play(); } catch (e) { p = null; }
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () { speak(text); });
+    }
+  }
+
+  player.addEventListener('error', function () {
+    if (player.getAttribute('src') && player.dataset.text) speak(player.dataset.text);
+  });
+
+  /* ---------- 칠판에 글자 띄우기 ---------- */
+  var curIdx = -1;
+  var curText = '';
+
+  function setBoard(word, hint, idle) {
+    boardWord.textContent = word;
+    boardHint.textContent = hint || '';
+    boardEl.classList.toggle('idle', !!idle);
+  }
+
+  function pulse(el) {
+    if (!el) return;
+    el.classList.add('press');
+    window.setTimeout(function () { el.classList.remove('press'); }, 190);
+  }
+
+  /* ---------- 묶음 탭과 카드 ---------- */
+  var activeCat = 0;
+  var cardEls = {};
+
+  function buildTabs() {
+    DATA.categories.forEach(function (cat, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === activeCat ? 'true' : 'false');
+      b.textContent = cat.name;
+      b.addEventListener('click', function () { selectCat(i); });
+      tabsEl.appendChild(b);
+    });
+  }
+
+  function selectCat(i) {
+    activeCat = i;
+    var tabs = tabsEl.querySelectorAll('.tab');
+    for (var k = 0; k < tabs.length; k++) {
+      tabs[k].setAttribute('aria-selected', k === i ? 'true' : 'false');
+    }
+    if (tabs[i] && tabs[i].scrollIntoView) {
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    renderGrid();
+    saveMemory('tab', String(i));
+  }
+
+  function renderGrid() {
+    gridEl.textContent = '';
+    cardEls = {};
+    words.forEach(function (o, idx) {
+      if (o.cat !== activeCat) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card';
+      b.dataset.i = String(idx);
+      b.setAttribute('aria-label', o.w + ', 소리로 읽기');
+
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = pad(o.n);
+
+      var t = document.createElement('span');
+      t.textContent = o.w;
+
+      b.appendChild(num);
+      b.appendChild(t);
+      b.addEventListener('click', function () { chooseWord(idx); });
+      gridEl.appendChild(b);
+      cardEls[idx] = b;
+    });
+  }
+
+  function chooseWord(idx) {
+    var o = words[idx];
+    if (!o) return;
+    curIdx = idx;
+    curText = o.w;
+    setBoard(o.w, '이 글자를 다시 누르면 또 읽어 줍니다', false);
+    pulse(cardEls[idx]);
+    playFile(o.src, o.w);
+  }
+
+  /* ---------- 직접 넣어 보기 ---------- */
+  typeForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = (typeInput.value || '').replace(/\s+/g, ' ').trim();
+    if (!t) {
+      setBoard('낱말을 적어 보세요', '아래 칸에 읽고 싶은 낱말을 적습니다', true);
+      typeInput.focus();
+      return;
+    }
+    curIdx = -1;
+    curText = t;
+    setBoard(t, '직접 넣은 낱말', false);
+    try { player.pause(); } catch (e2) {}
+    if (!speak(t)) ttsNote.hidden = false;
+    typeInput.blur();
+  });
+
+  /* ---------- 다시 듣기 / 처음부터 ---------- */
+  function repeat() {
+    if (curIdx >= 0 && words[curIdx]) {
+      playFile(words[curIdx].src, words[curIdx].w);
+      pulse(cardEls[curIdx]);
+      return;
+    }
+    if (curText) { speak(curText); return; }
+    setBoard('낱말을 골라 보세요', '카드를 누르면 소리로 읽어 줍니다', true);
+  }
+
+  boardEl.addEventListener('click', repeat);
+  againBtn.addEventListener('click', repeat);
+
+  resetBtn.addEventListener('click', function () {
+    curIdx = -1;
+    curText = '';
+    typeInput.value = '';
+    setBoard('낱말을 골라 보세요', '카드를 누르면 소리로 읽어 줍니다', true);
+    try { player.pause(); } catch (e) {}
+    if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e2) {} }
+    selectCat(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- 기억(이 기기에만) ---------- */
+  function saveMemory(key, value) {
+    try { window.sessionStorage.setItem('nr:' + key, value); } catch (e) {}
+  }
+  function readMemory(key) {
+    try { return window.sessionStorage.getItem('nr:' + key); } catch (e) { return null; }
+  }
+
+  /* ---------- 놀이: 소리 듣고 맞히기 ---------- */
+  var SHEET = 12;
+  var game = {
+    on: false,
+    target: null,
+    lastTarget: -1,
+    total: 0,
+    locked: false,
+    timer: null
+  };
+
+  function loadScore() {
+    var v = parseInt(readMemory('score'), 10);
+    game.total = (isFinite(v) && v > 0) ? v : 0;
+  }
+
+  function renderScore() {
+    stampsEl.textContent = '';
+    var doneSheets = Math.floor(game.total / SHEET);
+    var inSheet = game.total % SHEET;
+    var showFilled = (game.total > 0 && inSheet === 0) ? SHEET : inSheet;
+
+    for (var i = 0; i < SHEET; i++) {
+      var d = document.createElement('span');
+      d.className = 'stamp' + (i < showFilled ? ' on' : '');
+      if (i < showFilled) {
+        d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5 11-12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+      stampsEl.appendChild(d);
+    }
+    scoreCountEl.textContent = String(game.total);
+
+    if (game.total === 0) {
+      sheetLineEl.textContent = '';
+    } else if (game.total % SHEET === 0) {
+      sheetLineEl.textContent = '도장판을 한 장 다 채웠습니다 (' + (game.total / SHEET) + '장째)';
+    } else if (doneSheets > 0) {
+      sheetLineEl.textContent = '도장판 ' + doneSheets + '장을 채웠습니다';
+    } else {
+      sheetLineEl.textContent = '';
+    }
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function startGame() {
+    game.on = true;
+    document.body.classList.add('playing');
+    gameEl.hidden = false;
+    renderScore();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    nextRound();
+  }
+
+  function stopGame() {
+    game.on = false;
+    game.locked = true;
+    if (game.timer) { window.clearTimeout(game.timer); game.timer = null; }
+    document.body.classList.remove('playing');
+    gameEl.hidden = true;
+    try { player.pause(); } catch (e) {}
+    if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e2) {} }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextRound() {
+    game.locked = true;
+    var idx;
+    do { idx = Math.floor(Math.random() * words.length); }
+    while (words.length > 1 && idx === game.lastTarget);
+    game.lastTarget = idx;
+    game.target = words[idx];
+
+    var pool = [];
+    words.forEach(function (o, i) {
+      if (i !== idx && o.cat === game.target.cat) pool.push(i);
+    });
+    shuffle(pool);
+    var picks = pool.slice(0, 3);
+    var guard = 0;
+    while (picks.length < 3 && guard < 300) {
+      guard++;
+      var r = Math.floor(Math.random() * words.length);
+      if (r !== idx && picks.indexOf(r) < 0) picks.push(r);
+    }
+
+    var set = shuffle(picks.concat([idx]));
+    choicesEl.textContent = '';
+    set.forEach(function (i) {
+      var o = words[i];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card';
+      b.textContent = o.w;
+      b.setAttribute('aria-label', o.w + ' 고르기');
+      b.addEventListener('click', function () {
+        if (game.locked || b.disabled) return;
+        if (i === idx) {
+          win(b);
+        } else {
+          b.classList.add('wrong');
+          b.disabled = true;
+        }
+      });
+      choicesEl.appendChild(b);
+    });
+
+    game.locked = false;
+    playFile(game.target.src, game.target.w);
+  }
+
+  function win(btn) {
+    game.locked = true;
+    btn.classList.add('right');
+    game.total += 1;
+    saveMemory('score', String(game.total));
+    renderScore();
+    flyStamp();
+    game.timer = window.setTimeout(function () {
+      game.timer = null;
+      nextRound();
+    }, 1250);
+  }
+
+  function flyStamp() {
+    stampFly.classList.remove('go');
+    void stampFly.offsetWidth;
+    stampFly.classList.add('go');
+  }
+
+  gameStart.addEventListener('click', startGame);
+  gameExit.addEventListener('click', stopGame);
+  gameReplay.addEventListener('click', function () {
+    if (game.target) playFile(game.target.src, game.target.w);
+  });
+
+  /* 놀이 도중에 화면이 가려지면 소리를 멈춘다 */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      try { player.pause(); } catch (e) {}
+      if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e2) {} }
+    }
+  });
+
+  /* ---------- 시작 ---------- */
+  buildTabs();
+  var savedTab = parseInt(readMemory('tab'), 10);
+  activeCat = (isFinite(savedTab) && savedTab >= 0 && savedTab < DATA.categories.length) ? savedTab : 0;
+  loadScore();
+  renderScore();
+  selectCat(activeCat);
+  setBoard('낱말을 골라 보세요', '카드를 누르면 소리로 읽어 줍니다', true);
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>플로우 쇼츠 자판기</title>
+<style>
+  :root{
+    --bg:#F4F3EC; --paper:#FFFFFF; --ink:#14181C; --quiet:#565D65; --line:#1B2126;
+    --accent:#E8A400; --accent-soft:#FBEDC4; --num-bg:#14181C; --num-ink:#F7E7AE;
+    --done-bg:#1E6A3A; --done-ink:#FFFFFF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11151A; --paper:#1C2229; --ink:#F0EEE6; --quiet:#A9B1BA; --line:#5B6672;
+      --accent:#F2C244; --accent-soft:#3A3013; --num-bg:#F2C244; --num-ink:#1A1A14;
+      --done-bg:#3F9E63; --done-ink:#0E1A12;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    word-break:keep-all; overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;
+    font-size:18px; line-height:1.55;
+  }
+  button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; touch-action:manipulation}
+  a{color:inherit}
+  .wrap{max-width:720px; margin:0 auto; padding:calc(20px + env(safe-area-inset-top)) 16px calc(56px + env(safe-area-inset-bottom))}
+
+  /* 머리 */
+  .top h1{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:32px; line-height:1.2; margin:0}
+  .tagline{margin:6px 0 0; font-size:17px; color:var(--quiet)}
+  .bar{height:10px; margin:14px 0 0; border-top:6px solid var(--ink); border-bottom:4px solid var(--accent)}
+
+  /* 무료 한도 */
+  .free{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0}
+  .free span{border:1.5px solid var(--line); border-radius:6px; background:var(--paper); padding:6px 10px; font-size:16px; line-height:1.3}
+  .free span b{font-weight:800}
+
+  .speakMain{
+    display:flex; align-items:center; justify-content:center; width:100%;
+    min-height:52px; margin:14px 0 0; border:1.5px solid var(--line); border-radius:8px;
+    background:var(--paper); font-size:18px; font-weight:700;
+  }
+  .speakNote{margin:6px 0 0; font-size:15px; color:var(--quiet); text-align:center}
+
+  /* 오늘의 상품 */
+  .pick{display:flex; align-items:center; gap:12px; margin:16px 0 0; padding:10px; background:var(--paper); border:1.5px solid var(--line); border-radius:10px}
+  .pick img{flex:0 0 auto; width:76px; height:76px; object-fit:contain; background:#fff; border-radius:6px}
+  .pickText{min-width:0}
+  .pickLabel{display:block; font-size:14px; font-weight:700; color:var(--quiet)}
+  .pickName{display:block; font-size:18px; font-weight:800; line-height:1.3}
+  .pickPrice{display:block; font-size:16px; color:var(--quiet)}
+
+  .mode{display:flex; gap:8px; margin:12px 0 0}
+  .mode button{
+    flex:1; min-height:48px; padding:6px 8px; border:1.5px solid var(--line); border-radius:8px;
+    background:var(--paper); font-size:16px; font-weight:800; text-align:center;
+  }
+  .mode button.on{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+  /* 단계 */
+  section.steps{margin:22px 0 0}
+  .secLabel{font-size:16px; font-weight:700; color:var(--quiet); margin:0 0 10px}
+  .step{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:10px;
+    margin:0 0 10px; overflow:hidden;
+  }
+  .stepHead{display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; min-height:64px}
+  .stepHead:active{background:var(--accent-soft)}
+  .num{
+    flex:0 0 auto; width:44px; height:44px; border-radius:6px;
+    background:var(--num-bg); color:var(--num-ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Jua, Pretendard, sans-serif; font-size:24px; line-height:1;
+  }
+  .headText{min-width:0; flex:1}
+  .stepTitle{display:block; font-size:20px; font-weight:800; line-height:1.3}
+  .stepTool{display:block; font-size:16px; color:var(--quiet); margin-top:2px}
+  .chev{flex:0 0 auto; width:26px; text-align:center; font-size:18px; color:var(--quiet)}
+  .step.open .chev{transform:rotate(180deg)}
+  .stepBody{padding:0 14px 14px 14px; border-top:1.5px dashed var(--line)}
+  .what{margin:12px 0 0; font-size:18px}
+  .promptBox{margin:12px 0 0; border:1.5px solid var(--line); border-radius:8px; background:var(--bg); padding:12px 12px 8px}
+  .promptLabel{font-size:15px; font-weight:700; color:var(--quiet); margin:0 0 6px}
+  .promptText{margin:0; font-size:18px; line-height:1.55; white-space:pre-line}
+  .promptFoot{display:flex; align-items:center; gap:10px; margin:10px 0 0}
+  .copy{
+    min-height:48px; padding:0 18px; border-radius:8px; background:var(--ink); color:var(--bg);
+    font-size:17px; font-weight:800; display:flex; align-items:center;
+  }
+  .copy.said{background:var(--done-bg); color:var(--done-ink)}
+  .doneBtn{
+    min-height:48px; padding:0 16px; border-radius:8px; border:1.5px solid var(--line);
+    font-size:17px; font-weight:700; display:flex; align-items:center;
+  }
+  .doneBtn.on{background:var(--done-bg); color:var(--done-ink); border-color:var(--done-bg)}
+  .copyHint{margin:8px 0 0; font-size:15px; color:var(--quiet)}
+  .howto{margin:12px 0 0; font-size:15px; font-weight:700; color:var(--accent); line-height:1.4}
+  .promptText{-webkit-user-select:text; user-select:text}
+
+  /* 링크 */
+  section.links{margin:18px 0 0}
+  .linkList{display:flex; flex-direction:column; gap:8px}
+  .linkRow{
+    display:flex; align-items:center; gap:12px; min-height:58px; padding:10px 14px;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:10px; text-decoration:none;
+  }
+  .linkRow:active{background:var(--accent-soft)}
+  .linkRow .arrow{margin-left:auto; font-size:20px; color:var(--quiet)}
+  .linkMain{min-width:0}
+  .linkName{display:block; font-size:18px; font-weight:800}
+  .linkNote{display:block; font-size:15px; color:var(--quiet)}
+
+  .askMe{
+    display:flex; align-items:center; justify-content:center; min-height:54px; margin:16px 0 0;
+    padding:8px 14px; border-radius:8px; background:var(--accent); color:#1A1608;
+    font-size:18px; font-weight:800; text-decoration:none; text-align:center;
+  }
+  .warn{margin:14px 0 0; font-size:16px; color:var(--quiet)}
+
+  /* 세종 똑순이 */
+  footer.yt-promo{margin:32px 0 0; padding:20px 0 8px; border-top:3px double var(--line); text-align:center}
+  footer.yt-promo img.yt-mark{display:block; width:92px; height:92px; margin:0 auto 8px; border-radius:6px; object-fit:cover}
+  footer.yt-promo h2{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:24px; margin:0}
+  footer.yt-promo p{margin:4px 0 0; font-size:17px; color:var(--quiet)}
+  footer.yt-promo a.yt-promo-go{
+    display:flex; align-items:center; justify-content:center; min-height:56px; max-width:520px;
+    margin:12px auto 0; padding:8px 16px; font-size:19px; font-weight:800;
+    color:var(--bg); text-decoration:none; background:var(--ink); border-radius:8px;
+  }
+</style>
+<meta name="description" content="기획부터 이미지·영상·광고 노래·뮤직비디오까지 10단계, 누르면 프롬프트가 복사됩니다.">
+<link rel="canonical" href="https://kimbcs.github.io/flow-shorts/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세종 똑순이 자판기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="🎬 플로우 쇼츠 자판기 — 상품 하나로 쇼핑쇼츠 10단계">
+<meta property="og:description" content="기획부터 이미지·영상·광고 노래·뮤직비디오까지 10단계, 누르면 프롬프트가 복사됩니다.">
+<meta property="og:url" content="https://kimbcs.github.io/flow-shorts/">
+<meta property="og:image" content="https://kimbcs.github.io/flow-shorts/poster.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="플로우 쇼츠 자판기 공유 포스터">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎬 플로우 쇼츠 자판기 — 상품 하나로 쇼핑쇼츠 10단계">
+<meta name="twitter:description" content="기획부터 이미지·영상·광고 노래·뮤직비디오까지 10단계, 누르면 프롬프트가 복사됩니다.">
+<meta name="twitter:image" content="https://kimbcs.github.io/flow-shorts/poster.png">
+<meta name="twitter:image:alt" content="플로우 쇼츠 자판기 공유 포스터">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>플로우 쇼츠 자판기</h1>
+    <p class="tagline">쿠팡 상품 하나로 구글 플로우 쇼핑쇼츠 — 10단계, 누르면 프롬프트가 복사됩니다</p>
+    <div class="bar"></div>
+  </header>
+
+  <div class="free" aria-label="무료 한도">
+    <span>이미지 <b>0크레딧</b></span>
+    <span>영상 <b>하루 50크레딧</b></span>
+    <span>소셜 영상 <b>하루 10편</b></span>
+  </div>
+
+  <div class="pick">
+    <img src="주방저울_상품사진.jpg" alt="홈플래닛 디지털 주방저울">
+    <span class="pickText">
+      <span class="pickLabel">지금 채워 둔 상품</span>
+      <span class="pickName">홈플래닛 디지털 주방저울 1kg</span>
+      <span class="pickPrice">6,590원 · 쿠팡 주방용품 1위</span>
+    </span>
+  </div>
+
+  <div class="mode" role="group" aria-label="프롬프트 고르기">
+    <button type="button" id="modeFilled" class="on" aria-pressed="true">주방저울로 채운 것</button>
+    <button type="button" id="modePlain" aria-pressed="false">빈 양식</button>
+  </div>
+  <p class="howto">쓰는 법 : ① 단계를 눌러 연다 → ② <b>복사</b>를 누른다 → ③ 구글 플로우 프롬프트칸에 붙여 넣는다</p>
+
+  <button type="button" class="speakMain" id="speakBtn">10단계 말로 듣기</button>
+  <p class="speakNote">폰에서 소리가 안 나면 통화로 재롱이에게 읽어 달라고 하세요.</p>
+
+  <section class="links">
+    <p class="secLabel">먼저 열어 둘 링크</p>
+    <div class="linkList" id="linkList"></div>
+  </section>
+
+  <section class="steps">
+    <p class="secLabel">10단계 — 누르면 열립니다</p>
+    <div id="list"></div>
+  </section>
+
+  <a class="askMe" href="prompt:플로우 쇼츠 자판기로 다른 상품 쇼핑쇼츠 프롬프트를 만들어 줘.">다른 상품으로 채워 달라고 하기</a>
+
+  <p class="warn">크레딧과 메뉴 이름은 구글 쪽 사정으로 바뀔 수 있어요. 10번 뮤직비디오는 크레딧이 크니 실행 전에 확인하세요.</p>
+
+  <footer class="yt-promo" aria-label="세종 똑순이 유튜브 채널">
+    <img class="yt-mark" src="mark.jpg" alt="세종 똑순이 마크">
+    <h2>세종 똑순이 유튜브</h2>
+    <p>매일 아침 전기·생활 상식 쇼츠를 올리는 채널</p>
+    <a class="yt-promo-go" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener noreferrer">세종 똑순이 유튜브 보러 가기</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STEPS = [
+    { n:1, title:'기획 — 에이전트', tool:'Flow 에이전트 · 0크레딧',
+      what:'프롬프트칸 오른쪽 에이전트 스위치를 켜고 20초 쇼핑쇼츠 3장면을 기획만 시킵니다. 기획안을 받으면 스위치를 끕니다.',
+      prompt:'20초 세로형 쇼핑쇼츠를 3장면으로 기획해 줘. 상품은 [상품명].\n장면마다 화면 묘사, 추천 모델, 예상 크레딧을 표로 정리해 줘.\n영상은 아직 만들지 마.' },
+    { n:2, title:'상품 이미지 만들기', tool:'나노 바나나 3 · 0크레딧',
+      what:'상품 사진을 더하기(+)로 붙이고 세로 9:16 배경과 소품을 지정합니다. 상품 모양·색·로고를 그대로 유지하라고 꼭 씁니다.',
+      prompt:'첨부한 사진의 상품 모양·색상·로고를 정확히 그대로 유지해서, 세로 9:16 구도로 [배경·소품] 위에 놓인 상품 이미지를 만들어 줘.\n밝고 자연스러운 실내 조명.' },
+    { n:3, title:'이미지 고치기', tool:'에디터(Edit)',
+      what:'만든 이미지에 마우스를 올려 고칠 것만 집어서 Edit으로 바꿉니다.',
+      prompt:'상품을 모델 손에 쥐여 줘.\n상품의 모양·색상·로고는 그대로 두고, 얼굴·옷·배경은 바꾸지 마.' },
+    { n:4, title:'앵글 늘리기', tool:'샷 익스플로러',
+      what:'정면 사진 한 장으로 클로즈업·측면 등 여러 앵글을 뽑습니다.',
+      prompt:'이 상품 사진 한 장으로 정면·측면·클로즈업·손에 든 모습 등 여러 앵글 이미지를 만들어 줘.\n모든 컷에서 상품 생김새를 똑같이 유지해 줘.' },
+    { n:5, title:'움직이기', tool:'베오 3.1 라이트 · 10크레딧',
+      what:'사진을 열고 Animate. 행동 하나와 한국어 한 줄 대사를 함께 씁니다.',
+      prompt:'이 사진을 8초 영상으로 움직여 줘. 행동은 한 가지: [행동].\n대사는 한국어로 한 줄: "[대사]"' },
+    { n:6, title:'옴니로 한 컷', tool:'옴니 1.2 플래시 · 720p 8초 24크레딧',
+      what:'크레딧을 아끼려고 먼저 360p로 시험해 보고, 괜찮으면 720p로 다시 뽑습니다.',
+      prompt:'먼저 360p로 시험 삼아 만들어 줘.\n[상품]이 [행동]하는 8초 영상. 자연스러운 한국어 대사 한 줄: "[대사]"' },
+    { n:7, title:'소재 넣기 영상', tool:'Ingredients to Video · 베오 3.1 라이트 · 10크레딧',
+      what:'모델 사진과 상품 사진 두 장을 붙이고 2초마다 행동 하나씩 순서를 정합니다. 끝에서 상품 모양이 변하면 앞부분만 잘라 씁니다.',
+      prompt:'모델 사진과 상품 사진 2장을 참조해서 8초 영상을 만들어 줘.\n0~2초: [행동1]\n2~4초: [행동2]\n4~6초: [행동3]\n6~8초: [행동4]\n상품 모양·색상은 처음부터 끝까지 그대로 유지해 줘.' },
+    { n:8, title:'광고 노래', tool:'플로우 뮤직',
+      what:'같은 구글 계정으로 들어가 가수·주제·장르·후렴 한 줄을 대화하듯 적으면 1분 뒤 2곡이 나옵니다.',
+      prompt:'광고 노래를 만들어 줘.\n가수: 20대 여성, 밝고 통통 튀는 목소리\n주제: [상품]\n장르: 신나는 K-pop 광고\n후렴: "[한 줄]"' },
+    { n:9, title:'음원 나누기·소셜 영상', tool:'Split Stems · 소셜 영상 하루 10편 무료',
+      what:'Split Stems로 드럼·베이스·악기·보컬 4개로 나눠 보컬만 뺀 배경음악으로 씁니다. 내 상품이 나오는 애니 광고는 원본 사진을 애니 광고풍으로 고친 뒤 Animate의 시작 칸(실사)·끝 칸(애니)으로 만듭니다.',
+      prompt:'Split Stems로 드럼·베이스·악기·보컬 4개로 나눠 줘.\n보컬을 뺀 배경음악만 남겨 줘.' },
+    { n:10, title:'뮤직비디오', tool:'15초 188크레딧 · 30초 375크레딧 (유료 주의)',
+      what:'상품을 든 모델 사진을 붙이고, 모든 장면에서 상품을 크게 보여 달라고 씁니다. 크레딧이 크니 하기 전에 꼭 확인하세요.',
+      prompt:'상품을 든 모델 사진을 참고해 뮤직비디오를 만들어 줘.\n모든 장면에서 상품의 모양과 색상을 그대로, 크게 보여 줘.' }
+  ];
+
+  var FILLED = {
+    1:'20초 세로형 쇼핑쇼츠를 3장면으로 기획해 줘. 상품은 홈플래닛 스테인리스 디지털 백라이팅 주방저울 1kg, 6,590원이야.\n장면마다 화면 묘사, 추천 모델, 예상 크레딧을 표로 정리해 줘.\n영상은 아직 만들지 마.',
+    2:'첨부한 사진의 주방저울 모양·색상·숫자 표시를 정확히 그대로 유지해서, 세로 9:16 구도로 밝은 주방 조리대 위에 놓인 이미지를 만들어 줘.\n옆에 밀가루가 담긴 유리볼과 계량컵을 소품으로 두고, 밝고 자연스러운 아침 햇살.',
+    3:'주방저울에 밀가루를 담은 유리볼을 올려놓은 모습으로 바꿔 줘.\n주방저울의 모양·버튼·숫자 표시는 그대로 두고, 주방 배경은 바꾸지 마.',
+    4:'이 주방저울 사진 한 장으로 정면·측면·위에서 내려다본 각도·손으로 든 모습·숫자 표시 클로즈업을 만들어 줘.\n모든 컷에서 주방저울의 생김새와 숫자 표시를 똑같이 유지해 줘.',
+    5:'이 사진을 8초 영상으로 움직여 줘. 행동은 한 가지: 주방저울 위 유리볼에 밀가루를 조금 더 부어 숫자가 올라간다.\n대사는 한국어로 한 줄: "계량이 이렇게 정확해도 되나요?"',
+    6:'먼저 360p로 시험 삼아 만들어 줘.\n주방저울 위에 반죽 볼이 올라가 있고, 손이 버튼을 눌러 영점을 맞추는 8초 영상. 자연스러운 한국어 대사 한 줄: "영점만 누르면 끝이에요."',
+    7:'첨부한 모델 사진과 주방저울 사진 2장을 참조해서 8초 영상을 만들어 줘.\n0~2초: 모델이 주방저울을 조리대에 올려놓는다\n2~4초: 손가락으로 전원 버튼을 누른다\n4~6초: 유리볼에 밀가루를 담아 올린다\n6~8초: 숫자가 올라가는 화면을 보며 고개를 끄덕인다\n모든 장면에서 주방저울의 모양·색상·숫자 표시는 그대로 유지해 줘.',
+    8:'광고 노래를 만들어 줘.\n가수: 40대 여성, 따뜻하고 경쾌한 목소리\n주제: 홈플래닛 디지털 주방저울, 6,590원\n장르: 신나는 K-pop 광고\n후렴: "이제 눈대중은 그만, 숫자로 딱 맞춰요"',
+    9:'Split Stems로 드럼·베이스·악기·보컬 4개로 나눠 줘.\n보컬을 뺀 배경음악만 남겨 줘.',
+    10:'상품을 든 모델 사진을 참고해 15초 뮤직비디오를 만들어 줘.\n모든 장면에서 주방저울의 모양과 색상, 숫자 표시를 그대로, 크게 보여 줘.'
+  };
+  var mode = 'filled';
+  function promptOf(n){ return (mode === 'filled' && FILLED[n]) ? FILLED[n] : STEPS[n - 1].prompt; }
+
+  var LINKS = [
+    { href:'https://www.coupang.com/vp/products/1541104559', name:'오늘 상품 — 주방저울 쿠팡 페이지', note:'사진·상품 정보 보기' },
+    { href:'https://flow.google.com/', name:'구글 플로우 열기', note:'flow.google.com' },
+    { href:'https://flowmusic.app/', name:'구글 플로우 뮤직 열기 (8단계 광고 노래)', note:'flowmusic.app · 같은 구글 계정으로' },
+    { href:'https://youtu.be/3SROl0M70mA', name:'원본 유튜브 영상 보기', note:'유교수의 AI 캠퍼스 · 10가지 도구 설명' },
+    { href:'https://www.youtube.com/results?search_query=' + encodeURIComponent('쿠팡 쇼핑쇼츠'), name:'유튜브에서 쇼핑쇼츠 예시 보기', note:'유튜브 검색' },
+    { href:'https://search.naver.com/search.naver?query=' + encodeURIComponent('구글 플로우 쇼핑쇼츠'), name:'블로그 후기 보기', note:'네이버 검색' }
+  ];
+
+  var store = (function(){
+    try{ var s = window.localStorage; s.setItem('__t__','1'); s.removeItem('__t__'); return s; }
+    catch(e){ var mem = {}; return { getItem:function(k){return (k in mem)?mem[k]:null;}, setItem:function(k,v){mem[k]=String(v);}, removeItem:function(k){delete mem[k];} }; }
+  })();
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function el(id){ return document.getElementById(id); }
+
+  var opened = {};
+  var DONE_KEY = function(n){ return 'gfs:done:' + n; };
+
+  function selectNode(node){
+    try{
+      var r = document.createRange(); r.selectNodeContents(node);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      return true;
+    }catch(e){ return false; }
+  }
+  function copyText(text, btn, textNode){
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.width = '1px'; ta.style.height = '1px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try{ ta.setSelectionRange(0, text.length); }catch(e){}
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    if(ok){
+      var old = btn.textContent;
+      btn.classList.add('said'); btn.textContent = '복사됨 ✓';
+      setTimeout(function(){ btn.classList.remove('said'); btn.textContent = old; }, 1500);
+      return;
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent;
+        btn.classList.add('said'); btn.textContent = '복사됨 ✓';
+        setTimeout(function(){ btn.classList.remove('said'); btn.textContent = old; }, 1500);
+      }, function(){ manual(); });
+      return;
+    }
+    manual();
+    function manual(){
+      if(textNode) selectNode(textNode);
+      btn.textContent = '길게 눌러 복사';
+      setTimeout(function(){ btn.textContent = '복사'; }, 2600);
+    }
+  }
+
+  function renderSteps(){
+    var h = '';
+    STEPS.forEach(function(st){
+      var done = store.getItem(DONE_KEY(st.n)) === '1';
+      h += '<article class="step' + (opened[st.n] ? ' open' : '') + '" data-n="' + st.n + '">';
+      h += '<button type="button" class="stepHead" data-act="toggle" data-n="' + st.n + '" aria-expanded="' + (!!opened[st.n]) + '">';
+      h += '<span class="num">' + st.n + '</span>';
+      h += '<span class="headText"><span class="stepTitle">' + esc(st.title) + (done ? ' ✓' : '') + '</span><span class="stepTool">' + esc(st.tool) + '</span></span>';
+      h += '<span class="chev">' + (opened[st.n] ? '▲' : '▼') + '</span>';
+      h += '</button>';
+      h += '<div class="stepBody"' + (opened[st.n] ? '' : ' hidden') + '>';
+      h += '<p class="howto">① 이 단계 열기 → ② 복사 누르기 → ③ 구글 플로우 프롬프트칸에 붙여넣기</p>';
+      h += '<p class="what">' + esc(st.what) + '</p>';
+      h += '<div class="promptBox"><p class="promptLabel">' + (mode === 'filled' ? '주방저울로 채운 말 — 복사해서 붙여 넣으세요' : '복사해서 붙여 넣을 말') + '</p><p class="promptText">' + esc(promptOf(st.n)) + '</p>';
+      h += '<div class="promptFoot">';
+      h += '<button type="button" class="copy" data-act="copy" data-n="' + st.n + '">복사</button>';
+      h += '<button type="button" class="doneBtn' + (done ? ' on' : '') + '" data-act="done" data-n="' + st.n + '" aria-pressed="' + done + '">' + (done ? '✓ 해 봤어요' : '해 봤어요') + '</button>';
+      h += '</div></div><p class="copyHint">복사가 안 되면 위 글을 길게 눌러 직접 복사하세요.</p></div></article>';
+    });
+    el('list').innerHTML = h;
+  }
+
+  function renderLinks(){
+    var h = '';
+    LINKS.forEach(function(l){
+      h += '<a class="linkRow" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">';
+      h += '<span class="linkMain"><span class="linkName">' + esc(l.name) + '</span><span class="linkNote">' + esc(l.note) + '</span></span>';
+      h += '<span class="arrow">→</span></a>';
+    });
+    el('linkList').innerHTML = h;
+  }
+
+  el('list').addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== this && !(t.getAttribute && t.getAttribute('data-act'))){ t = t.parentNode; }
+    if(!t || t === this) return;
+    var act = t.getAttribute('data-act');
+    var n = Number(t.getAttribute('data-n'));
+    if(act === 'toggle'){
+      opened[n] = !opened[n];
+      renderSteps();
+      return;
+    }
+    if(act === 'copy' || act === 'tap'){
+      var st = STEPS[n - 1];
+      if(st) {
+        var box = document.querySelector('.step[data-n="' + n + '"]');
+        var btn = t.getAttribute('data-act') === 'tap' ? (box ? box.querySelector('.copy') : t) : t;
+        var node = box ? box.querySelector('.promptText') : null;
+        copyText(promptOf(n), btn, node);
+      }
+      return;
+    }
+    if(act === 'done'){
+      var cur = store.getItem(DONE_KEY(n)) === '1';
+      if(cur){ store.removeItem(DONE_KEY(n)); } else { store.setItem(DONE_KEY(n), '1'); }
+      renderSteps();
+      return;
+    }
+  });
+
+  /* 말로 듣기 */
+  var hasTTS = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
+  var speaking = false;
+  function stopSpeak(){
+    try{ if(hasTTS) window.speechSynthesis.cancel(); }catch(e){}
+    speaking = false;
+    el('speakBtn').textContent = '10단계 말로 듣기';
+  }
+  function speakAll(){
+    if(!hasTTS){ el('speakBtn').textContent = '이 폰에서는 말로 듣기가 안 돼요'; return; }
+    if(speaking){ stopSpeak(); return; }
+    var lines = ['플로우 쇼츠 자판기, 열 단계입니다.'];
+    STEPS.forEach(function(st){
+      lines.push(st.n + '단계, ' + st.title + '. ' + st.what + ' ' + st.tool + '.');
+    });
+    var u = new SpeechSynthesisUtterance(lines.join(' '));
+    u.lang = 'ko-KR'; u.rate = 1.05;
+    var vs = window.speechSynthesis.getVoices() || [];
+    for(var i = 0; i < vs.length; i++){
+      if(/^ko(-|_)/i.test(vs[i].lang)){ u.voice = vs[i]; break; }
+    }
+    u.onend = stopSpeak; u.onerror = stopSpeak;
+    speaking = true;
+    el('speakBtn').textContent = '멈추기';
+    try{ window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }
+    catch(e){ stopSpeak(); }
+  }
+  el('speakBtn').addEventListener('click', speakAll);
+
+  el('modeFilled').addEventListener('click', function(){
+    mode = 'filled';
+    el('modeFilled').classList.add('on'); el('modeFilled').setAttribute('aria-pressed','true');
+    el('modePlain').classList.remove('on'); el('modePlain').setAttribute('aria-pressed','false');
+    renderSteps();
+  });
+  el('modePlain').addEventListener('click', function(){
+    mode = 'plain';
+    el('modePlain').classList.add('on'); el('modePlain').setAttribute('aria-pressed','true');
+    el('modeFilled').classList.remove('on'); el('modeFilled').setAttribute('aria-pressed','false');
+    renderSteps();
+  });
+
+  renderSteps();
+  renderLinks();
+})();
+</script>
+</body>
+</html>

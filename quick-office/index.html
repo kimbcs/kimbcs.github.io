@@ -1,17 +1,366 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>만능 간편 오피스 — 세종 똑순이</title>
-<meta name="description" content="견적서 한 장 뽑자고 컴퓨터를 켜지 않아도 됩니다.">
+<meta name="color-scheme" content="light dark">
+<title>만능 간편 오피스</title>
+<style>
+:root{
+  --ground:#F6F7F9;
+  --card:#FFFFFF;
+  --fill:#F3F4F6;
+  --fill-2:#E8EAEE;
+  --text:#111214;
+  --quiet:#5F646D;
+  --faint:#9AA0A8;
+  --key:#111214;
+  --on-key:#FFFFFF;
+  --on-key-soft:rgb(255 255 255 / .16);
+  --danger:#B3261E;
+  --danger-soft:#FBEAE8;
+  --danger-on:#FFFFFF;
+  --rule:#E3E5EA;
+  --col:820px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#101114;
+    --card:#1B1D22;
+    --fill:rgb(255 255 255 / .07);
+    --fill-2:rgb(255 255 255 / .13);
+    --text:#F4F5F7;
+    --quiet:#B6BAC4;
+    --faint:#7E8490;
+    --key:#F4F5F7;
+    --on-key:#111214;
+    --on-key-soft:rgb(0 0 0 / .09);
+    --danger:#FF8A80;
+    --danger-soft:rgb(255 138 128 / .16);
+    --danger-on:#2A0B07;
+    --rule:rgb(255 255 255 / .11);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--text);
+  font-family:Pretendard, system-ui, -apple-system, "Noto Sans KR", sans-serif;
+  font-size:18px;
+  line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea{font-family:inherit}
+#app{
+  width:min(100% - 32px, var(--col));
+  margin:0 auto;
+  padding:18px 0 calc(48px + env(safe-area-inset-bottom));
+}
+body.has-bar #app{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+
+/* 상단 */
+.top{padding:6px 4px 12px}
+.top h1{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.top .sub{margin:6px 0 0;font-size:15px;color:var(--quiet)}
+
+/* 탭 */
+.tabbar{position:sticky;top:0;z-index:20;background:var(--ground);padding:8px 0 10px;margin:0 0 8px}
+.tabs{display:flex;gap:4px;padding:5px;background:var(--fill);border-radius:999px}
+.tab{
+  flex:1;min-width:0;min-height:52px;padding:0 4px;border:0;border-radius:999px;
+  background:transparent;color:var(--text);font-size:17px;font-weight:600;line-height:1.15;
+  cursor:pointer;transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+}
+.tab:active{transform:scale(.97)}
+.tab[aria-selected="true"]{background:var(--key);color:var(--on-key)}
+
+/* 카드 */
+.card{background:var(--card);border-radius:20px;padding:16px;margin:0 0 14px}
+.sec{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.meta{margin:0;font-size:15px;line-height:1.5;color:var(--quiet)}
+
+/* 버튼 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:52px;padding:0 18px;border:0;border-radius:12px;
+  background:var(--fill);color:var(--text);
+  font-size:18px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;
+  cursor:pointer;transition:transform .12s ease-out, background-color .15s ease-out;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--key);color:var(--on-key)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.solid-danger{background:var(--danger);color:var(--danger-on)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{flex:1 1 auto}
+
+/* 입력 칸 */
+.field{
+  width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;
+  background:var(--fill);color:var(--text);font-size:18px;line-height:1.4;outline:none;
+  transition:box-shadow .12s ease-out;
+}
+.field::placeholder{color:var(--faint)}
+.field:focus{box-shadow:0 0 0 2px var(--key)}
+
+/* 1. 문서·메모 */
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.toolbar .btn{flex:1;background:var(--card);font-size:17px}
+.toolbar .btn.primary{background:var(--key);color:var(--on-key)}
+.caret{font-size:14px;color:var(--quiet)}
+.toolbar .btn.primary .caret{color:var(--on-key)}
+.doc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.doc-item{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+  min-height:60px;padding:10px 16px;border:0;border-radius:20px;
+  background:var(--card);color:var(--text);text-align:left;cursor:pointer;
+  transition:transform .12s ease-out;
+}
+.doc-item:active{transform:scale(.98)}
+.doc-item.is-current{box-shadow:inset 0 0 0 2px var(--key)}
+.doc-item .t{display:block;max-width:100%;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-item .m{display:block;font-size:14px;color:var(--quiet)}
+.editor{display:flex;flex-direction:column;gap:10px}
+.doc-title{
+  width:100%;min-height:52px;padding:0 14px;border:0;border-radius:12px;
+  background:var(--fill);color:var(--text);font-size:21px;font-weight:700;letter-spacing:-.01em;outline:none;
+  transition:box-shadow .12s ease-out;
+}
+.doc-title::placeholder{color:var(--faint)}
+.doc-title:focus{box-shadow:0 0 0 2px var(--key)}
+.memo-body{
+  display:block;width:100%;min-height:204px;height:204px;
+  margin:0;padding:0 14px 18px;border:0;border-radius:12px;resize:none;overflow:hidden;
+  background-color:var(--fill);
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 33px, var(--rule) 33px, var(--rule) 34px);
+  background-origin:padding-box;
+  background-attachment:local;
+  color:var(--text);font-size:18px;line-height:34px;outline:none;
+  transition:box-shadow .12s ease-out;
+}
+.memo-body::placeholder{color:var(--faint)}
+.memo-body:focus{box-shadow:0 0 0 2px var(--key)}
+.editor-foot{display:flex;justify-content:space-between;gap:10px;padding:0 4px;font-size:15px;color:var(--quiet)}
+.editor .actions{margin-top:2px}
+.editor .actions .btn.danger{flex:0 0 auto}
+
+/* 2. 표·계산기 */
+.sheet-card{padding:12px 16px 16px}
+.sheet-head{display:none;gap:8px;padding:2px 0 6px;font-size:15px;color:var(--quiet)}
+.sheet-head .num{text-align:right}
+.row{
+  display:grid;gap:8px;align-items:center;padding:14px 0;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"name del" "formula formula" "note note";
+}
+.row + .row{padding-top:2px}
+.row:first-child{padding-top:4px}
+.in-name{grid-area:name;font-weight:600}
+.in-note{grid-area:note;font-size:17px}
+.row-del{
+  grid-area:del;width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:12px;
+  background:var(--fill);color:var(--quiet);font-size:22px;line-height:1;cursor:pointer;
+  transition:transform .12s ease-out;
+}
+.row-del:active{transform:scale(.94)}
+.formula{grid-area:formula;display:flex;align-items:center;gap:5px;min-width:0}
+.formula .op{flex:0 0 auto;color:var(--quiet);font-size:18px;font-weight:600}
+.in-qty{grid-area:qty;flex:0 0 auto;width:54px;padding:0 4px;text-align:center}
+.in-price{grid-area:price;flex:0 0 auto;width:92px;padding:0 8px;text-align:right}
+.amt{grid-area:amt;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:18px;font-weight:700;white-space:nowrap}
+.add-row{width:100%;margin-top:10px;background:var(--fill)}
+
+.vat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vat-label{font-weight:700;font-size:18px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--fill);border-radius:999px}
+.seg-btn{
+  min-height:48px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--text);
+  font-size:18px;font-weight:600;cursor:pointer;transition:transform .12s ease-out, background-color .15s ease-out;
+}
+.seg-btn:active{transform:scale(.96)}
+.seg-btn[aria-checked="true"]{background:var(--key);color:var(--on-key)}
+.calc .meta{margin-top:10px}
+.totals{margin:8px 0 0}
+.t-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;font-size:18px}
+.t-line dt{color:var(--quiet);font-weight:500;min-width:0}
+.t-line dd{margin:0;font-weight:600;white-space:nowrap}
+.t-line.grand{margin-top:4px;align-items:baseline}
+.t-line.grand dt{color:var(--text);font-weight:700;font-size:20px}
+.t-line.grand dd{font-size:clamp(26px, 8vw, 34px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+
+/* 3. 인쇄·NAS */
+.print-actions .actions .btn.primary{flex:1 1 100%}
+.print-sheet{padding:22px 20px}
+.ps-title{margin:0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.01em;white-space:pre-wrap}
+.ps-meta{margin:4px 0 0;font-size:15px;color:var(--quiet)}
+.ps-body{margin:14px 0 0;font-size:18px;line-height:1.7;white-space:pre-wrap}
+.ps-empty{margin:12px 0 0;font-size:17px;color:var(--quiet)}
+.ps-sep{margin:22px 0 14px;border:0;border-top:1px solid var(--rule)}
+.ps-sub{margin:0 0 8px;font-size:17px;font-weight:700}
+.ps-scroll{overflow:visible}
+.ps-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}
+.ps-table th{padding:6px 6px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--quiet);text-align:left}
+.ps-table td{padding:9px 6px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+.ps-table .num{text-align:right;white-space:nowrap}
+
+/* 좁은 화면: 견적 표를 줄줄이 읽기 좋게 세로로 펼친다 */
+@media (max-width:599px){
+  .ps-table{display:block}
+  .ps-table thead{display:none}
+  .ps-table tbody{display:block}
+  .ps-table tr{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"name amt" "qty price" "note note";
+    gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule);
+  }
+  .ps-table td{display:block;min-width:0;padding:0;border:0}
+  .ps-table td.td-name{grid-area:name;font-weight:600}
+  .ps-table td.td-amt{grid-area:amt;font-weight:700;text-align:right;white-space:nowrap}
+  .ps-table td.td-qty{grid-area:qty;font-size:15px;color:var(--quiet);white-space:nowrap}
+  .ps-table td.td-qty::before{content:"수량 "}
+  .ps-table td.td-price{grid-area:price;font-size:15px;color:var(--quiet);text-align:right;white-space:nowrap}
+  .ps-table td.td-price::before{content:"단가 "}
+  .ps-table td.td-note{grid-area:note;font-size:15px;color:var(--quiet)}
+  .ps-table td.td-note:empty{display:none}
+}
+@media (min-width:600px){
+  .ps-table th.c-name{width:36%}
+  .ps-table th.c-qty{width:10%}
+  .ps-table th.c-price{width:17%}
+  .ps-table th.c-amt{width:19%}
+  .ps-table th.c-note{width:18%}
+}
+.ps-totals{margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
+.ps-totals > div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px}
+.ps-totals > div > span:first-child{color:var(--quiet)}
+.ps-totals > div > span:last-child{font-weight:600;white-space:nowrap}
+.ps-totals > div.g{margin-top:4px;font-size:22px;font-weight:800}
+.ps-totals > div.g > span:first-child{color:var(--text)}
+.ps-totals > div.g > span:last-child{font-weight:800}
+
+.nas-list{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.nas-list li{font-size:17px;line-height:1.5}
+.nas-list b{font-weight:700}
+.nas-warn{margin-top:12px}
+.link-row{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.link-row .btn{justify-content:flex-start;text-align:left;font-size:17px;background:var(--fill);padding:10px 16px}
+.wide-btn{width:100%;margin-top:10px;background:var(--fill);font-size:17px}
+.guide-box{
+  margin-top:10px;min-height:220px;height:220px;padding:12px;border:0;border-radius:12px;
+  background:var(--fill);color:var(--text);font-size:16px;line-height:1.55;white-space:pre;overflow:auto;resize:vertical;outline:none;
+}
+
+/* 확인 바 · 알림 */
+.confirm-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:var(--key);color:var(--on-key);
+}
+.confirm-bar[hidden]{display:none}
+.confirm-bar .msg{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.35}
+.confirm-bar .btn{min-height:48px;padding:0 16px;font-size:17px;flex:0 0 auto}
+.confirm-bar .btn.cancel{background:var(--on-key-soft);color:var(--on-key)}
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;
+  max-width:calc(100% - 32px);padding:12px 20px;border-radius:20px;
+  background:var(--text);color:var(--ground);
+  font-size:16px;font-weight:600;line-height:1.4;text-align:center;
+  opacity:0;pointer-events:none;transform:translate(-50%, 10px);
+  transition:opacity .18s ease-out, transform .18s ease-out;
+}
+.toast.show{opacity:1;transform:translate(-50%, 0)}
+body.has-bar .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+
+/* 넓은 화면 */
+@media (min-width:760px){
+  #app{padding-top:28px}
+  .top h1{font-size:30px}
+  .tab{font-size:18px}
+  .sheet-card{padding:14px 20px 20px}
+  .sheet-head{display:grid;grid-template-columns:minmax(0,1.5fr) 76px 120px 132px minmax(0,1fr) 48px}
+  .row{
+    grid-template-columns:minmax(0,1.5fr) 76px 120px 132px minmax(0,1fr) 48px;
+    grid-template-areas:"name qty price amt note del";
+    gap:8px;padding:6px 0;
+  }
+  .row + .row{padding-top:0}
+  .formula{display:contents}
+  .formula .op{display:none}
+  .in-qty{width:100%}
+  .in-price{width:100%}
+  .amt{text-align:right}
+  .link-row{flex-direction:row;flex-wrap:wrap}
+  .link-row .btn{flex:1 1 200px}
+}
+
+/* 인쇄 */
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff !important}
+  body{color:#000 !important;font-size:12pt}
+  #app > .top, #app > .tabbar{display:none !important}
+  #panel-doc, #panel-sheet{display:none !important}
+  #panel-print{display:block !important}
+  #panel-print > .card:not(#printWrap){display:none !important}
+  #printWrap{
+    display:block !important;background:#fff !important;color:#000 !important;
+    padding:0 !important;margin:0 !important;border-radius:0 !important;width:auto !important;
+  }
+  .ps-meta, .ps-table th, .ps-empty, .ps-totals > div > span:first-child{color:#444 !important}
+  .ps-title{font-size:18pt}
+  .ps-body{font-size:12pt;line-height:1.7}
+  .ps-sep{border-top-color:#aaa !important}
+  .ps-table{display:table !important;width:100% !important;min-width:0 !important;border-collapse:collapse !important;table-layout:fixed !important;font-size:10.5pt !important}
+  .ps-table thead{display:table-header-group !important}
+  .ps-table tbody{display:table-row-group !important}
+  .ps-table tr{display:table-row !important;padding:0 !important;border:0 !important}
+  .ps-table th, .ps-table td{display:table-cell !important;padding:7px 6px !important;border-bottom:1px solid #aaa !important}
+  .ps-table th.c-name{width:36% !important}
+  .ps-table th.c-qty{width:10% !important}
+  .ps-table th.c-price{width:17% !important}
+  .ps-table th.c-amt{width:19% !important}
+  .ps-table th.c-note{width:18% !important}
+  .ps-table td.td-qty, .ps-table td.td-price{font-size:10.5pt !important;color:#000 !important;text-align:right !important}
+  .ps-table td.td-note{font-size:10.5pt !important;color:#000 !important}
+  .ps-table td.td-qty::before, .ps-table td.td-price::before{content:none !important}
+  .ps-totals > div.g{font-size:15pt}
+  .toast, .confirm-bar{display:none !important}
+}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:26px 0 0;padding:18px 2px 4px;border-top:3px double var(--rule);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--text)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:inherit;font-size:23px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--text);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--quiet);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--on-key);text-decoration:none;background:var(--key);border:2px solid var(--key);border-radius:12px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--text);border:0;border-radius:20px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--danger);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--text);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--quiet);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--key);border-radius:12px;background:transparent;color:var(--key);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--key);color:var(--on-key);border-color:var(--key)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--danger);outline-offset:2px}
+</style>
+<meta name="description" content="메모, 부가세까지 계산되는 견적 표, PDF 인쇄까지 폰 한 화면에서 끝내요.">
 <link rel="canonical" href="https://kimbcs.github.io/quick-office/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="📝 만능 간편 오피스">
-<meta property="og:description" content="견적서 한 장 뽑자고 컴퓨터를 켜지 않아도 됩니다.">
+<meta property="og:title" content="📝 만능 간편 오피스 — 견적서 한 장, 컴퓨터 없이 폰으로">
+<meta property="og:description" content="메모, 부가세까지 계산되는 견적 표, PDF 인쇄까지 폰 한 화면에서 끝내요.">
 <meta property="og:url" content="https://kimbcs.github.io/quick-office/">
 <meta property="og:image" content="https://kimbcs.github.io/quick-office/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +368,947 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="만능 간편 오피스 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="📝 만능 간편 오피스">
-<meta name="twitter:description" content="견적서 한 장 뽑자고 컴퓨터를 켜지 않아도 됩니다.">
+<meta name="twitter:title" content="📝 만능 간편 오피스 — 견적서 한 장, 컴퓨터 없이 폰으로">
+<meta name="twitter:description" content="메모, 부가세까지 계산되는 견적 표, PDF 인쇄까지 폰 한 화면에서 끝내요.">
 <meta name="twitter:image" content="https://kimbcs.github.io/quick-office/poster.png">
 <meta name="twitter:image:alt" content="만능 간편 오피스 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1B3F73;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="만능 간편 오피스 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">📝</span> 만능 간편 오피스</h1>
-    <p class="lead">견적서 한 장 뽑자고 컴퓨터를 켜지 않아도 됩니다. 메모, 부가세까지 계산되는 견적 표, PDF 인쇄까지 폰 한 화면에서 끝내요.</p>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>만능 간편 오피스</h1>
+    <p class="sub">메모 · 견적 표 · 파일 저장을 한 곳에서</p>
   </header>
-  <ul class="points">
-      <li>항목명·수량·단가로 견적 표 자동 계산</li>
-      <li>.txt·.csv 내려받기와 자동 저장</li>
-      <li>인쇄 미리보기와 PDF 저장</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
-  </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="오피스 기능">
+      <button class="tab" type="button" role="tab" id="tab-doc" aria-controls="panel-doc" aria-selected="true">문서·메모</button>
+      <button class="tab" type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet" aria-selected="false" tabindex="-1">표·계산기</button>
+      <button class="tab" type="button" role="tab" id="tab-print" aria-controls="panel-print" aria-selected="false" tabindex="-1">인쇄·NAS</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- 1. 문서·메모 -->
+    <section class="panel" id="panel-doc" role="tabpanel" aria-labelledby="tab-doc">
+      <div class="toolbar">
+        <button id="docPick" class="btn" type="button" aria-expanded="false" aria-controls="docList">
+          <span id="docPickLabel">문서 목록</span><span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <button id="docNew" class="btn primary" type="button">+ 새 문서</button>
+      </div>
+      <div id="docList" class="doc-list" hidden></div>
+      <div class="card editor">
+        <input id="docTitle" class="doc-title" type="text" placeholder="제목 없음" aria-label="문서 제목" autocomplete="off">
+        <textarea id="docBody" class="memo-body" placeholder="여기에 적으세요. 적는 대로 자동 저장됩니다." aria-label="문서 본문" spellcheck="false"></textarea>
+        <div class="editor-foot">
+          <span id="docCount">0자</span>
+          <span id="docSaved">자동 저장</span>
+        </div>
+        <div class="actions">
+          <button id="docCopy" class="btn" type="button">복사</button>
+          <button id="docSave" class="btn" type="button">.txt 저장</button>
+          <button id="docDelete" class="btn danger" type="button">문서 삭제</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 표·계산기 -->
+    <section class="panel" id="panel-sheet" role="tabpanel" aria-labelledby="tab-sheet" hidden>
+      <div class="card sheet-card">
+        <div class="sheet-head" aria-hidden="true">
+          <span>항목명</span><span class="num">수량</span><span class="num">단가</span><span class="num">금액</span><span>비고</span><span></span>
+        </div>
+        <div id="rows"></div>
+        <button id="rowAdd" class="btn add-row" type="button">+ 행 추가</button>
+      </div>
+      <div class="card calc">
+        <div class="vat-row">
+          <span class="vat-label">부가세 기준</span>
+          <div class="seg" role="radiogroup" aria-label="부가세 기준">
+            <button class="seg-btn" type="button" role="radio" data-vat="excl" aria-checked="true">별도</button>
+            <button class="seg-btn" type="button" role="radio" data-vat="incl" aria-checked="false" tabindex="-1">포함</button>
+            <button class="seg-btn" type="button" role="radio" data-vat="none" aria-checked="false" tabindex="-1">면세</button>
+          </div>
+        </div>
+        <p id="vatNote" class="meta"></p>
+        <dl class="totals">
+          <div class="t-line"><dt id="lblSupply">소계 (공급가액)</dt><dd id="tSupply">0원</dd></div>
+          <div class="t-line"><dt id="lblVat">부가세 10% (별도)</dt><dd id="tVat">0원</dd></div>
+          <div class="t-line grand"><dt>총합계</dt><dd id="tTotal">0원</dd></div>
+        </dl>
+        <div class="actions">
+          <button id="csvSave" class="btn" type="button">.csv 저장</button>
+          <button id="txtSave" class="btn" type="button">.txt 요약 저장</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 인쇄·공유 & NAS 안내 -->
+    <section class="panel" id="panel-print" role="tabpanel" aria-labelledby="tab-print" hidden>
+      <div class="card print-actions">
+        <h2 class="sec">인쇄·공유</h2>
+        <p class="meta">아래 미리보기 그대로 종이로 인쇄하거나 PDF로 저장할 수 있어요. 인쇄 창이 안 뜨면 .txt / .csv 저장을 써 주세요.</p>
+        <div class="actions">
+          <button id="printBtn" class="btn primary" type="button">인쇄하기 (PDF 저장)</button>
+          <button id="printTxt" class="btn" type="button">문서 .txt</button>
+          <button id="printCsv" class="btn" type="button">표 .csv</button>
+        </div>
+      </div>
+      <div id="printWrap" class="card print-sheet" aria-label="인쇄 미리보기"></div>
+      <div class="card nas">
+        <h2 class="sec">NAS 오픈소스 오피스</h2>
+        <p class="meta">시놀로지 NAS · Container Manager 기준</p>
+        <ul class="nas-list">
+          <li><b>Stirling-PDF</b> — PDF 합치기·나누기·회전·변환·압축. 가볍고 설치가 쉬워 첫 번째로 추천해요.</li>
+          <li><b>ONLYOFFICE DocumentServer</b> — 워드·엑셀·PPT(.docx/.xlsx/.pptx) 편집. 램을 많이 써서 필요할 때만 켜 두세요.</li>
+          <li><b>Collabora Office (안드로이드 폰 앱)</b> — 플레이 스토어에서 무료 설치. 폰에서 바로 문서를 열고 고칩니다.</li>
+        </ul>
+        <p class="meta nas-warn">외부 포트는 열지 말고 집 안 와이파이(내부망)나 Tailscale로만 들어가세요. 기본 비밀번호는 꼭 바꿔 주세요.</p>
+        <div class="link-row">
+          <a class="btn" href="https://github.com/Stirling-Tools/Stirling-PDF" target="_blank" rel="noopener noreferrer">Stirling-PDF GitHub</a>
+          <a class="btn" href="https://github.com/ONLYOFFICE/DocumentServer" target="_blank" rel="noopener noreferrer">ONLYOFFICE DocumentServer GitHub</a>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.collabora.libreoffice" target="_blank" rel="noopener noreferrer">Collabora Office · 플레이 스토어</a>
+        </div>
+        <button id="copyGuide" class="btn wide-btn" type="button">설치 안내 글 복사하기</button>
+        <textarea id="guideBox" class="guide-box" readonly hidden aria-label="설치 안내 글 (길게 눌러 복사)"></textarea>
+      </div>
+    </section>
+  </main>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<div id="confirmBar" class="confirm-bar" role="alertdialog" aria-modal="false" aria-labelledby="confirmMsg" hidden>
+  <span id="confirmMsg" class="msg"></span>
+  <button id="confirmCancel" class="btn cancel" type="button">취소</button>
+  <button id="confirmOk" class="btn solid-danger" type="button">지우기</button>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LS = window.localStorage;
+  var SS = window.sessionStorage;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var SAMPLE_TITLE = '12월 28일 업무 메모';
+  var SAMPLE_BODY = [
+    '[공사명] ○○빌딩 전기 증설 현장',
+    '',
+    '· 08:10 현장 도착, 안전모·안전벨트 착용 확인',
+    '· 배전반 1호 차단기 교체 범위 사진 촬영',
+    '· 소방 연동 배선 재시험은 내일 오전 10시',
+    '· 자재: 전선 2.5SQ 3C 120m, 분전함 1대 입고 확인',
+    '· 14:00 현장 점검 — 도면 출력본 2부 준비',
+    '',
+    '※ 다음 현장은 12월 30일 오전 예정'
+  ].join('\n');
+
+  var GUIDE_TEXT = [
+    '[시놀로지 NAS — 오픈소스 오피스 설치 메모]',
+    '대상: 시놀로지 NAS · Container Manager',
+    '',
+    '1) Stirling-PDF (PDF 합치기·나누기·회전·변환) — 첫 번째 추천',
+    '   · Container Manager → 프로젝트 → 생성 → 프로젝트 이름 stirling-pdf',
+    '   · 경로 /volume1/docker/stirling-pdf, docker-compose.yml 에 아래 내용',
+    '     services:',
+    '       stirling-pdf:',
+    '         image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest-ultra-lite',
+    '         container_name: stirling-pdf',
+    '         ports: ["8080:8080"]',
+    '         volumes:',
+    '           - ./stirling-data/configs:/configs',
+    '           - ./stirling-data/logs:/logs',
+    '           - ./stirling-data/storage:/storage',
+    '           - ./stirling-data/tessdata:/usr/share/tessdata',
+    '         environment:',
+    '           - SYSTEM_DEFAULTLOCALE=ko-KR',
+    '         restart: unless-stopped',
+    '   · 접속: http://NAS주소:8080  (기본 계정 admin / stirling → 바로 비밀번호 변경)',
+    '',
+    '2) ONLYOFFICE DocumentServer (워드·엑셀·PPT 편집) — 램 4GB 주의',
+    '   · 공식 최소 사양 램 4GB 이상 + 스왑 2GB. Stirling-PDF는 잠시 멈춰 두기',
+    '     services:',
+    '       onlyoffice:',
+    '         image: onlyoffice/documentserver:latest',
+    '         container_name: onlyoffice',
+    '         ports: ["8081:80"]',
+    '         volumes:',
+    '           - ./onlyoffice/logs:/var/log/onlyoffice',
+    '           - ./onlyoffice/data:/var/www/onlyoffice/Data',
+    '           - ./onlyoffice/lib:/var/lib/onlyoffice',
+    '         environment:',
+    '           - JWT_ENABLED=true',
+    '           - JWT_SECRET=길고_복잡한_비밀문자열로_바꾸기',
+    '         restart: unless-stopped',
+    '   · 접속: http://NAS주소:8081/example/ 에서 docx·xlsx·pptx 열어 편집',
+    '',
+    '3) Collabora Office (안드로이드 폰 앱)',
+    '   · 플레이 스토어에서 Collabora Office 검색 → 무료 설치',
+    '   · docx·xlsx·pptx 를 폰에서 바로 열고 고치기',
+    '',
+    '보안: 공유기에서 8080/8081 포트를 외부로 열지 마세요.',
+    '      집 안 와이파이 또는 Tailscale로만 들어가고, 밖에서 꼭 써야 하면',
+    '      역방향 프록시 + HTTPS로 감싸세요.'
+  ].join('\n');
+
+  var docIds = [];
+  var curDoc = null;
+  var rowIds = [];
+  var vat = 'excl';
+  var tab = 'doc';
+  var confirmCb = null;
+  var toastTimer = null;
+
+  var elTitle = $('docTitle');
+  var elBody = $('docBody');
+  var elCount = $('docCount');
+  var elSaved = $('docSaved');
+  var elDocList = $('docList');
+  var elDocPick = $('docPick');
+  var elDocPickLabel = $('docPickLabel');
+  var elRows = $('rows');
+  var elPrint = $('printWrap');
+  var elConfirm = $('confirmBar');
+  var elToast = $('toast');
+
+  /* ---------- 저장 도우미 ---------- */
+  function lsGet(k) { return LS.getItem(k); }
+  function lsSet(k, v) { try { LS.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { LS.removeItem(k); } catch (e) {} }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function trunc(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function ymd(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+  function dateKo(ts) {
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' (' + ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + ')';
+  }
+  function fmtDate(ts) {
+    if (!ts) return '날짜 없음';
+    var d = new Date(ts);
+    return pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function toast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2800);
+  }
+  function safeName(s) {
+    return String(s || '').replace(/[\\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+
+  /* ---------- 샘플 초기값 (localStorage가 완전히 비었을 때만) ---------- */
+  function seedIfEmpty() {
+    if (LS.length > 0) return;
+
+    var did = 'dsample1';
+    lsSet('doc.' + did + '.title', SAMPLE_TITLE);
+    lsSet('doc.' + did + '.body', SAMPLE_BODY);
+    lsSet('doc.' + did + '.ts', String(Date.now()));
+    lsSet('doc.index', did);
+
+    var rows = [
+      ['CV 케이블 2.5SQ×3C', '120', '1850', '120m 한 롤'],
+      ['분전함 150A', '1', '380000', '철거품 반납'],
+      ['차단기 50A 3P', '4', '28000', ''],
+      ['전선관 28mm (후렉시블)', '30', '2400', '']
+    ];
+    var rids = [];
+    for (var i = 0; i < rows.length; i++) {
+      var rid = 'rsample' + (i + 1);
+      lsSet('row.' + rid + '.name', rows[i][0]);
+      lsSet('row.' + rid + '.qty', rows[i][1]);
+      lsSet('row.' + rid + '.price', rows[i][2]);
+      lsSet('row.' + rid + '.note', rows[i][3]);
+      rids.push(rid);
+    }
+    lsSet('row.index', rids.join(','));
+    lsSet('sheet.vat', 'excl');
+  }
+
+  /* ---------- 문서 ---------- */
+  function scanIds(kind) {
+    var seen = {};
+    var out = [];
+    var re = new RegExp('^' + kind + '\\.([^\\.]+)\\.(title|body|ts|name|qty|price|note)$');
+    for (var i = 0; i < LS.length; i++) {
+      var k = LS.key(i);
+      var m = re.exec(k);
+      if (m && !seen[m[1]]) { seen[m[1]] = 1; out.push(m[1]); }
+    }
+    return out;
+  }
+  function loadIndex(kind) {
+    var raw = lsGet(kind + '.index');
+    var ids = raw !== null ? raw.split(',').filter(Boolean) : scanIds(kind);
+    return ids.filter(function (id) {
+      if (kind === 'doc') {
+        return lsGet('doc.' + id + '.title') !== null || lsGet('doc.' + id + '.body') !== null || lsGet('doc.' + id + '.ts') !== null;
+      }
+      return lsGet('row.' + id + '.name') !== null || lsGet('row.' + id + '.qty') !== null || lsGet('row.' + id + '.price') !== null;
+    });
+  }
+  function getDocTitle(id) { return lsGet('doc.' + id + '.title') || ''; }
+  function getDocBody(id) { return lsGet('doc.' + id + '.body') || ''; }
+  function getDocTs(id) { return Number(lsGet('doc.' + id + '.ts')) || 0; }
+
+  function createDoc(title, body) {
+    var id = newId('d');
+    lsSet('doc.' + id + '.title', title || '');
+    lsSet('doc.' + id + '.body', body || '');
+    lsSet('doc.' + id + '.ts', String(Date.now()));
+    return id;
+  }
+
+  function updateCount() {
+    var v = elBody.value;
+    elCount.textContent = v.length + '자 (공백 빼고 ' + v.replace(/\s/g, '').length + '자)';
+  }
+  function autoGrow() {
+    elBody.style.height = 'auto';
+    var h = elBody.scrollHeight;
+    elBody.style.height = Math.max(h, 204) + 'px';
+  }
+  function markSaved(ts) {
+    var d = new Date(ts || Date.now());
+    elSaved.textContent = '자동 저장 · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function renderDocList() {
+    elDocList.textContent = '';
+    docIds.forEach(function (id) {
+      var title = getDocTitle(id);
+      var body = getDocBody(id);
+      var ts = getDocTs(id);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'doc-item' + (id === curDoc ? ' is-current' : '');
+      b.setAttribute('aria-current', id === curDoc ? 'true' : 'false');
+      var t = document.createElement('span');
+      t.className = 't';
+      t.textContent = title.trim() || '제목 없음';
+      var m = document.createElement('span');
+      m.className = 'm';
+      m.textContent = fmtDate(ts) + ' · ' + body.replace(/\s/g, '').length + '자' + (id === curDoc ? ' · 지금 보는 문서' : '');
+      b.appendChild(t);
+      b.appendChild(m);
+      b.addEventListener('click', function () {
+        openDoc(id);
+        toast('문서를 열었어요');
+      });
+      elDocList.appendChild(b);
+    });
+    elDocPickLabel.textContent = '문서 목록 · ' + docIds.length + '개';
+  }
+
+  function closeDocList() {
+    elDocList.hidden = true;
+    elDocPick.setAttribute('aria-expanded', 'false');
+  }
+
+  function openDoc(id) {
+    curDoc = id;
+    SS.setItem('office.docId', id);
+    elTitle.value = getDocTitle(id);
+    elBody.value = getDocBody(id);
+    updateCount();
+    autoGrow();
+    markSaved(getDocTs(id));
+    renderDocList();
+    closeDocList();
+  }
+
+  function onDocEdit() {
+    if (!curDoc) return;
+    lsSet('doc.' + curDoc + '.title', elTitle.value);
+    lsSet('doc.' + curDoc + '.body', elBody.value);
+    var now = Date.now();
+    lsSet('doc.' + curDoc + '.ts', String(now));
+    updateCount();
+    autoGrow();
+    markSaved(now);
+    renderDocList();
+    renderPrint();
+  }
+
+  elTitle.addEventListener('input', onDocEdit);
+  elBody.addEventListener('input', onDocEdit);
+
+  elDocPick.addEventListener('click', function () {
+    var open = elDocList.hidden;
+    elDocList.hidden = !open;
+    elDocPick.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  $('docNew').addEventListener('click', function () {
+    var id = createDoc('', '');
+    docIds.unshift(id);
+    lsSet('doc.index', docIds.join(','));
+    openDoc(id);
+    elTitle.focus();
+    toast('새 문서를 열었어요');
+  });
+
+  $('docDelete').addEventListener('click', function () {
+    if (!curDoc) return;
+    var title = getDocTitle(curDoc).trim() || '제목 없음';
+    askConfirm('「' + trunc(title, 18) + '」 문서를 지울까요? 되돌릴 수 없어요.', '지우기', function () {
+      var id = curDoc;
+      lsDel('doc.' + id + '.title');
+      lsDel('doc.' + id + '.body');
+      lsDel('doc.' + id + '.ts');
+      docIds = docIds.filter(function (x) { return x !== id; });
+      if (!docIds.length) {
+        var nid = createDoc('', '');
+        docIds.push(nid);
+      }
+      lsSet('doc.index', docIds.join(','));
+      openDoc(docIds[0]);
+      toast('문서를 지웠어요');
+    });
+  });
+
+  /* ---------- 복사·다운로드 ---------- */
+  function execCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e3) { return false; }
+  }
+  function copyText(text, onFailSelect) {
+    function step3() {
+      if (onFailSelect) onFailSelect();
+      toast('자동 복사가 안 돼요. 글자가 선택됐으니 길게 눌러 복사를 눌러 주세요');
+    }
+    function step2() {
+      if (execCopy(text)) toast('복사했어요');
+      else step3();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('복사했어요'); }, step2);
+    } else {
+      step2();
+    }
+  }
+  function docText() {
+    var title = getDocTitle(curDoc).trim() || '제목 없음';
+    var body = getDocBody(curDoc);
+    return title + '\n' + dateKo(getDocTs(curDoc) || Date.now()) + '\n────────────────────────\n\n' + body + '\n';
+  }
+  function docHasContent() {
+    return !!(getDocTitle(curDoc).trim() || getDocBody(curDoc).trim());
+  }
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 4000);
+  }
+  function saveDocTxt() {
+    if (!curDoc) return;
+    if (!docHasContent()) { toast('빈 문서예요. 먼저 내용을 적어 주세요'); return; }
+    var t = safeName(getDocTitle(curDoc)).replace(/\s+/g, '_');
+    var name = '메모_' + (t || '제목없음') + '_' + ymd(new Date()) + '.txt';
+    download(name, docText(), 'text/plain;charset=utf-8');
+    toast('메모를 ' + name + '(으)로 내보냈어요');
+  }
+  $('docCopy').addEventListener('click', function () {
+    if (!curDoc) return;
+    if (!docHasContent()) { toast('복사할 내용이 없어요'); return; }
+    var title = getDocTitle(curDoc).trim();
+    var body = getDocBody(curDoc);
+    copyText((title ? title + '\n\n' : '') + body, function () {
+      elBody.focus();
+      try { elBody.select(); } catch (e) {}
+    });
+  });
+  $('docSave').addEventListener('click', saveDocTxt);
+
+  /* ---------- 표 ---------- */
+  function num(v) {
+    var s = String(v == null ? '' : v).replace(/,/g, '').replace(/\s/g, '').trim();
+    if (!s) return 0;
+    var n = Number(s);
+    if (!isFinite(n) || n < 0) return 0;
+    return n;
+  }
+  function fmtNum(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function won(n) { return fmtNum(n) + '원'; }
+  function fmtQt(v) {
+    var n = num(v);
+    return Number.isInteger(n) ? fmtNum(n) : String(n);
+  }
+  function getRow(id) {
+    return {
+      id: id,
+      name: lsGet('row.' + id + '.name') || '',
+      qty: lsGet('row.' + id + '.qty') || '',
+      price: lsGet('row.' + id + '.price') || '',
+      note: lsGet('row.' + id + '.note') || ''
+    };
+  }
+  function rowAmt(r) { return Math.round(num(r.qty) * num(r.price)); }
+
+  function renderRows() {
+    elRows.textContent = '';
+    rowIds.forEach(function (id) {
+      var r = getRow(id);
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.id = id;
+
+      var name = document.createElement('input');
+      name.className = 'field in-name';
+      name.type = 'text';
+      name.value = r.name;
+      name.placeholder = '항목명';
+      name.autocomplete = 'off';
+      name.setAttribute('aria-label', '항목명');
+      name.dataset.field = 'name';
+
+      var formula = document.createElement('div');
+      formula.className = 'formula';
+
+      var qty = document.createElement('input');
+      qty.className = 'field in-qty';
+      qty.type = 'text';
+      qty.value = r.qty;
+      qty.inputMode = 'decimal';
+      qty.placeholder = '수량';
+      qty.autocomplete = 'off';
+      qty.setAttribute('aria-label', '수량');
+      qty.dataset.field = 'qty';
+
+      var op1 = document.createElement('span');
+      op1.className = 'op';
+      op1.textContent = '×';
+      op1.setAttribute('aria-hidden', 'true');
+
+      var price = document.createElement('input');
+      price.className = 'field in-price';
+      price.type = 'text';
+      price.value = r.price;
+      price.inputMode = 'numeric';
+      price.placeholder = '단가';
+      price.autocomplete = 'off';
+      price.setAttribute('aria-label', '단가');
+      price.dataset.field = 'price';
+
+      var op2 = document.createElement('span');
+      op2.className = 'op';
+      op2.textContent = '=';
+      op2.setAttribute('aria-hidden', 'true');
+
+      var amt = document.createElement('output');
+      amt.className = 'amt';
+      amt.textContent = won(rowAmt(r));
+
+      formula.appendChild(qty);
+      formula.appendChild(op1);
+      formula.appendChild(price);
+      formula.appendChild(op2);
+      formula.appendChild(amt);
+
+      var note = document.createElement('input');
+      note.className = 'field in-note';
+      note.type = 'text';
+      note.value = r.note;
+      note.placeholder = '비고';
+      note.autocomplete = 'off';
+      note.setAttribute('aria-label', '비고');
+      note.dataset.field = 'note';
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'row-del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', '이 행 지우기');
+
+      row.appendChild(name);
+      row.appendChild(formula);
+      row.appendChild(note);
+      row.appendChild(del);
+      elRows.appendChild(row);
+    });
+  }
+
+  elRows.addEventListener('input', function (e) {
+    var inp = e.target;
+    if (!inp.dataset || !inp.dataset.field) return;
+    var row = inp.closest('.row');
+    if (!row) return;
+    var id = row.dataset.id;
+    var f = inp.dataset.field;
+    lsSet('row.' + id + '.' + f, inp.value);
+    if (f === 'qty' || f === 'price') {
+      row.querySelector('.amt').textContent = won(rowAmt(getRow(id)));
+      updateTotals();
+    }
+    renderPrint();
+  });
+
+  elRows.addEventListener('change', function (e) {
+    var inp = e.target;
+    if (!inp.dataset || !inp.dataset.field) return;
+    var f = inp.dataset.field;
+    if (f !== 'qty' && f !== 'price') return;
+    if (inp.value.trim() === '' || !/^[\d,.\s]+$/.test(inp.value)) return;
+    var row = inp.closest('.row');
+    var id = row.dataset.id;
+    var n = num(inp.value);
+    var out = (f === 'price') ? (Number.isInteger(n) ? fmtNum(n) : String(n)) : (Number.isInteger(n) ? String(n) : String(n));
+    inp.value = out;
+    lsSet('row.' + id + '.' + f, out);
+    row.querySelector('.amt').textContent = won(rowAmt(getRow(id)));
+    updateTotals();
+    renderPrint();
+  });
+
+  elRows.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.row-del') : null;
+    if (!btn) return;
+    var row = btn.closest('.row');
+    var id = row.dataset.id;
+    var nm = (lsGet('row.' + id + '.name') || '').trim();
+    askConfirm((nm ? '「' + trunc(nm, 14) + '」 ' : '') + '행을 지울까요?', '지우기', function () {
+      lsDel('row.' + id + '.name');
+      lsDel('row.' + id + '.qty');
+      lsDel('row.' + id + '.price');
+      lsDel('row.' + id + '.note');
+      rowIds = rowIds.filter(function (x) { return x !== id; });
+      lsSet('row.index', rowIds.join(','));
+      renderRows();
+      updateTotals();
+      renderPrint();
+      toast('행을 지웠어요');
+    });
+  });
+
+  $('rowAdd').addEventListener('click', function () {
+    var id = newId('r');
+    lsSet('row.' + id + '.name', '');
+    lsSet('row.' + id + '.qty', '');
+    lsSet('row.' + id + '.price', '');
+    lsSet('row.' + id + '.note', '');
+    rowIds.push(id);
+    lsSet('row.index', rowIds.join(','));
+    renderRows();
+    updateTotals();
+    renderPrint();
+    var inp = elRows.querySelector('.row[data-id="' + id + '"] .in-name');
+    if (inp) inp.focus();
+  });
+
+  function calc() {
+    var sum = 0;
+    var rows = [];
+    rowIds.forEach(function (id) {
+      var r = getRow(id);
+      var a = rowAmt(r);
+      sum += a;
+      rows.push({ name: r.name, qty: r.qty, price: r.price, note: r.note, amt: a });
+    });
+    var supply, vatAmt, total;
+    if (vat === 'excl') { supply = sum; vatAmt = Math.round(sum * 0.1); total = sum + vatAmt; }
+    else if (vat === 'incl') { total = sum; supply = Math.round(sum / 1.1); vatAmt = total - supply; }
+    else { supply = sum; vatAmt = 0; total = sum; }
+    return { rows: rows, sum: sum, supply: supply, vatAmt: vatAmt, total: total };
+  }
+  function vatLabel(v, short) {
+    if (v === 'excl') return short ? '부가세 10% (별도)' : '부가세 10% (별도)';
+    if (v === 'incl') return '부가세 10% (포함)';
+    return short ? '부가세 (면세)' : '부가세 (면세)';
+  }
+  function supplyLabel(v) {
+    return v === 'incl' ? '공급가액 (소계 ÷ 1.1)' : '소계 (공급가액)';
+  }
+  function updateTotals() {
+    var c = calc();
+    $('tSupply').textContent = won(c.supply);
+    $('tVat').textContent = won(c.vatAmt);
+    $('tTotal').textContent = won(c.total);
+    $('lblSupply').textContent = supplyLabel(vat);
+    $('lblVat').textContent = vatLabel(vat);
+  }
+
+  function renderVat() {
+    var btns = document.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].dataset.vat === vat;
+      btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      btns[i].tabIndex = on ? 0 : -1;
+    }
+    var note = $('vatNote');
+    if (vat === 'excl') note.textContent = '별도 — 단가 합계(소계)에 부가세 10%를 더해요.';
+    else if (vat === 'incl') note.textContent = '포함 — 단가에 부가세가 들어 있어요. 총합계의 1/11이 부가세예요.';
+    else note.textContent = '면세 — 부가세를 붙이지 않아요.';
+  }
+  function setVat(v) {
+    if (v !== 'excl' && v !== 'incl' && v !== 'none') return;
+    vat = v;
+    lsSet('sheet.vat', v);
+    renderVat();
+    updateTotals();
+    renderPrint();
+  }
+  (function () {
+    var seg = document.querySelector('.seg');
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.seg-btn') : null;
+      if (b) setVat(b.dataset.vat);
+    });
+    seg.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var order = ['excl', 'incl', 'none'];
+      var i = order.indexOf(vat);
+      i = e.key === 'ArrowRight' ? (i + 1) % 3 : (i + 2) % 3;
+      setVat(order[i]);
+      var on = seg.querySelector('.seg-btn[aria-checked="true"]');
+      if (on) on.focus();
+      e.preventDefault();
+    });
+  })();
+
+  /* ---------- 내보내기 (CSV / TXT) ---------- */
+  function csvCell(s) {
+    s = String(s == null ? '' : s);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function sheetCsv() {
+    var c = calc();
+    var L = [];
+    L.push(['간편 견적표', ymd(new Date())].map(csvCell).join(','));
+    L.push(['항목명', '수량', '단가', '금액', '비고'].map(csvCell).join(','));
+    c.rows.forEach(function (r) {
+      L.push([r.name, num(r.qty), num(r.price), r.amt, r.note].map(csvCell).join(','));
+    });
+    L.push('');
+    L.push(['구분', '금액'].map(csvCell).join(','));
+    L.push(['공급가액', c.supply].map(csvCell).join(','));
+    L.push(['부가세', c.vatAmt].map(csvCell).join(','));
+    L.push(['총합계', c.total].map(csvCell).join(','));
+    L.push(['부가세 기준', vat === 'excl' ? '별도' : (vat === 'incl' ? '포함' : '면세')].map(csvCell).join(','));
+    return '\uFEFF' + L.join('\r\n') + '\r\n';
+  }
+  function sheetTxt() {
+    var c = calc();
+    var out = [];
+    out.push('[간편 견적 요약]');
+    out.push('작성일: ' + dateKo(Date.now()));
+    out.push('부가세 기준: ' + (vat === 'excl' ? '별도 (10% 가산)' : (vat === 'incl' ? '포함 (단가에 포함)' : '면세')));
+    out.push('────────────────────────');
+    if (!c.rows.length) out.push('(적은 항목이 없습니다)');
+    c.rows.forEach(function (r, i) {
+      out.push((i + 1) + '. ' + (r.name.trim() || '(항목명 없음)'));
+      out.push('   ' + fmtQt(r.qty) + ' × ' + won(num(r.price)) + ' = ' + won(r.amt));
+      if (r.note.trim()) out.push('   비고: ' + r.note.trim());
+      out.push('');
+    });
+    out.push('────────────────────────');
+    out.push((vat === 'incl' ? '공급가액: ' : '소계(공급가액): ') + won(c.supply));
+    out.push('부가세: ' + won(c.vatAmt));
+    out.push('총합계: ' + won(c.total));
+    return out.join('\n') + '\n';
+  }
+  function saveCsv() {
+    var name = '견적표_' + ymd(new Date()) + '.csv';
+    download(name, sheetCsv(), 'text/csv;charset=utf-8');
+    toast('견적표를 .csv로 내보냈어요. 엑셀에서 한글이 그대로 열려요');
+  }
+  function saveTxt() {
+    var name = '견적요약_' + ymd(new Date()) + '.txt';
+    download(name, sheetTxt(), 'text/plain;charset=utf-8');
+    toast('견적 요약을 .txt로 내보냈어요');
+  }
+  $('csvSave').addEventListener('click', saveCsv);
+  $('txtSave').addEventListener('click', saveTxt);
+
+  /* ---------- 인쇄 미리보기 ---------- */
+  function renderPrint() {
+    if (!curDoc) return;
+    var c = calc();
+    var title = getDocTitle(curDoc).trim() || '제목 없음';
+    var body = getDocBody(curDoc) || '';
+    var ts = getDocTs(curDoc) || Date.now();
+    var h = '';
+
+    h += '<div class="ps-doc">';
+    h += '<h2 class="ps-title">' + esc(title) + '</h2>';
+    h += '<p class="ps-meta">' + esc(dateKo(ts)) + ' · ' + body.replace(/\s/g, '').length + '자</p>';
+    if (body.trim()) h += '<div class="ps-body">' + esc(body) + '</div>';
+    else h += '<p class="ps-empty">본문이 비어 있습니다.</p>';
+    h += '</div>';
+
+    h += '<hr class="ps-sep">';
+    h += '<p class="ps-sub">간편 견적 표 · ' + esc(dateKo(Date.now())) + '</p>';
+
+    if (c.rows.length) {
+      h += '<div class="ps-scroll"><table class="ps-table"><thead><tr>';
+      h += '<th class="c-name">항목명</th><th class="num c-qty">수량</th><th class="num c-price">단가</th><th class="num c-amt">금액</th><th class="c-note">비고</th>';
+      h += '</tr></thead><tbody>';
+      c.rows.forEach(function (r) {
+        h += '<tr>';
+        h += '<td class="td-name">' + esc(r.name.trim() || '(항목명 없음)') + '</td>';
+        h += '<td class="num td-qty">' + esc(fmtQt(r.qty)) + '</td>';
+        h += '<td class="num td-price">' + esc(won(num(r.price))) + '</td>';
+        h += '<td class="num td-amt">' + esc(won(r.amt)) + '</td>';
+        h += '<td class="td-note">' + esc(r.note) + '</td>';
+        h += '</tr>';
+      });
+      h += '</tbody></table></div>';
+      h += '<div class="ps-totals">';
+      h += '<div><span>' + esc(supplyLabel(vat)) + '</span><span>' + esc(won(c.supply)) + '</span></div>';
+      h += '<div><span>' + esc(vatLabel(vat)) + '</span><span>' + esc(won(c.vatAmt)) + '</span></div>';
+      h += '<div class="g"><span>총합계</span><span>' + esc(won(c.total)) + '</span></div>';
+      h += '</div>';
+    } else {
+      h += '<p class="ps-empty">표에 적은 항목이 없습니다.</p>';
+    }
+
+    elPrint.innerHTML = h;
+  }
+
+  $('printBtn').addEventListener('click', function () {
+    renderPrint();
+    try { window.print(); }
+    catch (e) { toast('인쇄 창을 열 수 없어요. .txt / .csv 저장을 써 주세요'); }
+  });
+  $('printTxt').addEventListener('click', saveDocTxt);
+  $('printCsv').addEventListener('click', saveCsv);
+
+  $('copyGuide').addEventListener('click', function () {
+    var box = $('guideBox');
+    copyText(GUIDE_TEXT, function () {
+      box.hidden = false;
+      box.value = GUIDE_TEXT;
+      box.focus();
+      try { box.select(); } catch (e) {}
+    });
+  });
+
+  /* ---------- 확인 바 ---------- */
+  function askConfirm(msg, okLabel, cb) {
+    confirmCb = cb;
+    $('confirmMsg').textContent = msg;
+    $('confirmOk').textContent = okLabel;
+    elConfirm.hidden = false;
+    document.body.classList.add('has-bar');
+  }
+  function closeConfirm() {
+    confirmCb = null;
+    elConfirm.hidden = true;
+    document.body.classList.remove('has-bar');
+  }
+  $('confirmOk').addEventListener('click', function () {
+    var cb = confirmCb;
+    closeConfirm();
+    if (cb) cb();
+  });
+  $('confirmCancel').addEventListener('click', closeConfirm);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !elConfirm.hidden) closeConfirm();
+  });
+
+  /* ---------- 탭 ---------- */
+  function setTab(t, initial) {
+    tab = t;
+    SS.setItem('office.tab', t);
+    ['doc', 'sheet', 'print'].forEach(function (name) {
+      var btn = $('tab-' + name);
+      var panel = $('panel-' + name);
+      var on = name === t;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+    if (t === 'doc') autoGrow();
+    if (t === 'print') renderPrint();
+    if (!initial) window.scrollTo(0, 0);
+  }
+  var tabOrder = ['doc', 'sheet', 'print'];
+  tabOrder.forEach(function (name) {
+    $('tab-' + name).addEventListener('click', function () { setTab(name); });
+  });
+  document.querySelector('.tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var i = tabOrder.indexOf(tab);
+    i = e.key === 'ArrowRight' ? (i + 1) % 3 : (i + 2) % 3;
+    setTab(tabOrder[i]);
+    $('tab-' + tabOrder[i]).focus();
+    e.preventDefault();
+  });
+
+  /* ---------- 시작 ---------- */
+  function init() {
+    seedIfEmpty();
+
+    docIds = loadIndex('doc');
+    if (!docIds.length) {
+      var id = createDoc('', '');
+      docIds = [id];
+      lsSet('doc.index', id);
+    }
+    rowIds = loadIndex('row');
+
+    var v = lsGet('sheet.vat');
+    vat = (v === 'excl' || v === 'incl' || v === 'none') ? v : 'excl';
+
+    var savedTab = SS.getItem('office.tab');
+    tab = (savedTab === 'doc' || savedTab === 'sheet' || savedTab === 'print') ? savedTab : 'doc';
+
+    var savedDoc = SS.getItem('office.docId');
+    curDoc = (savedDoc && docIds.indexOf(savedDoc) >= 0) ? savedDoc : docIds[0];
+
+    renderRows();
+    renderVat();
+    updateTotals();
+    openDoc(curDoc);
+    renderPrint();
+    setTab(tab, true);
+  }
+
+  init();
+})();
+</script>
 </body>
 </html>

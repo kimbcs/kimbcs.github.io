@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 교실</title>
+<style>
+:root{--ground:#F6F7F9;--card:#FFFFFF;--fill:#F3F4F6;--text:#111214;--quiet:#6B7078;--faint:#9AA0A8;--key:#000000;--on-key:#FFFFFF;--red:#D93A3A;--green:#1E8E4E;
+--sat:#F6F7F9}
+@media (prefers-color-scheme: dark){:root{--ground:#101114;--card:#1B1D22;--fill:rgb(255 255 255 / .07);--text:#F4F5F7;--quiet:#B6BAC4;--faint:#7E8490;--key:#F4F5F7;--on-key:#111214;--red:#FF7B7B;--green:#6FD99A;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font-family:Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;padding:0 16px env(safe-area-inset-bottom);}
+main{max-width:640px;margin:0 auto;padding:20px 0 40px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--quiet);font-size:13px;margin:0 0 16px}
+#next{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:16px}
+#next .t{flex:1;min-width:0}
+#next .lab{font-size:12px;color:var(--quiet);margin-bottom:2px}
+#next .tt{font-size:17px;font-weight:700;line-height:1.3}
+#next .go{flex:none;background:var(--key);color:var(--on-key);border:0;border-radius:12px;padding:0 16px;height:44px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.part{margin:0 0 6px;font-size:15px;font-weight:700;padding:14px 2px 6px}
+.part small{color:var(--quiet);font-weight:400;font-size:13px;margin-left:6px}
+.rows{background:var(--card);border-radius:20px;padding:4px 0;overflow:hidden}
+.row{min-height:48px}
+.head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:10px 14px;cursor:pointer;transition:transform .12s ease-out}
+.head:active{transform:scale(.985)}
+.no{flex:none;min-width:34px;font-size:13px;color:var(--quiet)}
+.ttl{flex:1;min-width:0;font-size:15px;line-height:1.35}
+.done .ttl{color:var(--quiet);text-decoration:line-through}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--faint);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;--hit:44px}
+.tick::after{content:"";position:absolute;inset:-9px}
+.tick{position:relative}
+.done .tick{background:var(--green);border-color:var(--green)}
+.done .tick svg{display:block}
+.tick svg{display:none;width:16px;height:16px}
+.body{padding:0 14px 14px 58px;display:none}
+.row.open .body{display:block}
+.body p{margin:0 0 10px;font-size:14px;color:var(--quiet);line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--fill);color:var(--text);text-decoration:none;font:inherit;font-size:14px;font-weight:600;border:0;cursor:pointer;transition:transform .12s ease-out}
+.acts a:active,.acts button:active{transform:scale(.96)}
+.links{margin:0 0 10px;padding:0;list-style:none}
+.links li{margin:0 0 4px}
+.links a{color:var(--text);font-size:14px;text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:44px;line-height:44px}
+.links span{font-size:12px;color:var(--quiet);margin-right:6px}
+#prog{font-size:13px;color:var(--quiet);margin:0 0 6px}
+.empty{color:var(--faint)}
+</style>
+<meta name="description" content="재롱이 교수의 AI 교실 12부 48강. 부별로 펼쳐 요약 노트를 읽고, 들어 본 강의를 체크합니다.">
+<link rel="canonical" href="https://kimbcs.github.io/ai-class/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세종 똑순이 자판기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="🎓 AI 교실 — 인공지능, 어디서부터 배워야 할까요?">
+<meta property="og:description" content="재롱이 교수의 AI 교실 12부 48강. 부별로 펼쳐 요약 노트를 읽고, 들어 본 강의를 체크합니다.">
+<meta property="og:url" content="https://kimbcs.github.io/ai-class/">
+<meta property="og:image" content="https://kimbcs.github.io/ai-class/poster.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 교실 공유 포스터">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎓 AI 교실 — 인공지능, 어디서부터 배워야 할까요?">
+<meta name="twitter:description" content="재롱이 교수의 AI 교실 12부 48강. 부별로 펼쳐 요약 노트를 읽고, 들어 본 강의를 체크합니다.">
+<meta name="twitter:image" content="https://kimbcs.github.io/ai-class/poster.png">
+<meta name="twitter:image:alt" content="AI 교실 공유 포스터">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<h1>AI 교실</h1>
+<p class="sub">재롱이 교수의 인공지능 교실 · 12부 48강 · 전자책 겸용</p>
+<p id="prog"></p>
+<div id="next">
+  <div class="t"><div class="lab">이어서 들을 강의</div><div class="tt" id="nextT"></div></div>
+  <button class="go" id="nextB">시작</button>
+</div>
+<div id="list"></div>
+</main>
+<script>
+const DATA = {"lectures": [{"id": "1-1", "part": 1, "no": 1, "title": "인공지능·머신러닝·딥러닝 — 같은 말이 아니라는 것", "status": "완료", "summary": "AI ⊃ 머신러닝 ⊃ 딥러닝 — 큰 상자·한 칸·또 한 칸. 규칙을 사람이 쓰느냐, 데이터가 규칙을 만들게 하느냐가 갈림길. 딥러닝은 인식·생성에 강하고, 규칙이 분명한 일엔 옛 프로그램이 낫다."}, {"id": "1-2", "part": 1, "no": 2, "title": "\"학습\"의 정체 — 데이터와 정답, 가중치", "status": "완료", "summary": "학습은 외우기가 아니라 오차를 보고 숫자 나사(가중치)를 조금씩 돌리는 일. 데이터·정답의 질이 상한을 정하고, 학습이 끝난 가중치는 굳어서 어제 일은 모른다."}, {"id": "1-3", "part": 1, "no": 3, "title": "답을 고르는 방식 — 확률, 손실함수, 역전파를 비유로", "status": "완료", "summary": "AI는 답을 정하지 않고 확률로 점수를 매기고, 손실함수가 무엇을 틀렸다 볼지 정해 공부 방향을 정하며, 역전파가 벌점을 거꾸로 나누어 나사를 돌린다. 문턱값은 사람이 정한다."}, {"id": "1-4", "part": 1, "no": 4, "title": "70년의 계단 — 규칙 → 통계 → 딥러닝 → 생성형", "status": "완료", "summary": "AI는 규칙→통계→딥러닝→생성형 네 계단으로 올라왔다. 계단마다 사람이 적어 주는 것이 줄고 기계가 스스로 찾고 만드는 것이 늘었으며, 생성형은 딥러닝 위에 선 한 갈래다."}, {"id": "2-1", "part": 2, "no": 1, "title": "토큰과 문맥 — 왜 글자 수가 돈이 되나", "status": "완료", "summary": "AI는 글을 토큰 조각으로 잘라 읽고 그 수가 곧 요금이다. 문맥 창이 기억의 한도라 넘으면 앞은 잊고, 짧게 묻고 요약해 이어 가는 것이 오래 쓰는 길이다."}, {"id": "2-2", "part": 2, "no": 2, "title": "어텐션(Transformer) — 앞말과 뒷말을 견주는 눈", "status": "완료", "summary": "어텐션은 문장 안의 말들을 서로 견주어 관계 점수를 매기는 눈이다. Transformer는 어텐션과 병렬 처리로 큰 모델과 생성형 AI의 토대가 됐다."}, {"id": "2-3", "part": 2, "no": 3, "title": "사전학습과 미세조정·RAG — 지식을 넣는 법", "status": "완료", "summary": "사전학습은 언어와 상식을, 미세조정은 말투·형식을, RAG는 내 자료와 최신 사실을 맡는다. 실무는 지시→RAG→미세조정 순으로 싸고 되돌리기 쉬운 것부터."}, {"id": "2-4", "part": 2, "no": 4, "title": "그럴싸한 거짓(환각) — 왜 자신 있게 틀리나", "status": "완료", "summary": "환각은 AI가 정답 조회기가 아니라 이어 쓰기 기계라서 생긴다. 숫자·날짜·이름·출처에 잘 생기고 모델을 키워도 사라지지 않는다. 출처 요구·모른다 허용·문서 주기·원문 대조·다시 묻기로 막는다."}, {"id": "2-5", "part": 2, "no": 5, "title": "모델 크기와 성능 — 작은 모델이 이기는 자리", "status": "완료", "summary": "모델 크기는 지식의 넓이보다 사고의 깊이를 정한다. 요약·분류·서식 같은 반복 작업은 작은 모델이 싸고 빠르며, 쉬운 일은 작게 어려운 일만 크게 보내는 나눔이 비용을 줄인다."}, {"id": "3-1", "part": 3, "no": 1, "title": "지시는 일의뢰서다 — 맥락·역할·형식·예시", "status": "완료", "summary": "지시는 주문이 아니라 일의뢰서다. 맥락·역할·형식·예시 네 기둥을 갖추면 답의 수준이 달라지고, 예시 하나가 설명 열 줄을 이긴다."}, {"id": "3-2", "part": 3, "no": 2, "title": "한 문장 지시와 사슬 지시 — 단계를 나눠 시키기", "status": "완료", "summary": "긴 일은 한 번에 몰아 시키지 말고 단계로 나눠 이어 시킨다. 질문하게 하고 멈추게 하고 중간 보고를 받으면 앞에서 잡아 싸게 고친다."}, {"id": "3-3", "part": 3, "no": 3, "title": "예시를 주는 법(퓨샷)과 기준을 주는 법(루브릭)", "status": "완료", "summary": "예시(퓨샷)는 결과의 견본, 기준(루브릭)은 잘한 것의 자다. 좋은 예시 둘과 나쁜 예시 하나를 주고, 셀 수 있는 기준으로 스스로 채점하게 한다."}, {"id": "3-4", "part": 3, "no": 4, "title": "지시를 저장하고 재사용 하는 법 — 지침·스킬·템플릿", "status": "완료", "summary": "잘 쓴 지시는 저장해 다시 쓴다. 지침은 늘 지킬 것만 짧게, 템플릿은 빈칸 있는 지시, 스킬은 부르는 이름이 붙은 도구."}, {"id": "4-1", "part": 4, "no": 1, "title": "챗봇과 에이전트의 차이 — 도구를 쥐여 주기", "status": "예정", "summary": null}, {"id": "4-2", "part": 4, "no": 2, "title": "연결(MCP)·계정·비번 지키기 — 권한을 어디까지 주나", "status": "예정", "summary": null}, {"id": "4-3", "part": 4, "no": 3, "title": "예약·반복·알림 — 정해진 시간에 일 시키기", "status": "예정", "summary": null}, {"id": "4-4", "part": 4, "no": 4, "title": "여러 AI에게 나눠 일 주기 — 대리 에이전트와 검수", "status": "예정", "summary": null}, {"id": "5-1", "part": 5, "no": 1, "title": "그림은 어떻게 그려지나 — 확산(diffusion) 모델", "status": "예정", "summary": null}, {"id": "5-2", "part": 5, "no": 2, "title": "목소리 합성과 복제 — 윤리와 동의의 선", "status": "예정", "summary": null}, {"id": "5-3", "part": 5, "no": 3, "title": "영상 생성 — 컷·움직임·일관성 유지", "status": "예정", "summary": null}, {"id": "5-4", "part": 5, "no": 4, "title": "사람이 만든 것처럼 — AI 티 지우기 (김프로님 원칙)", "status": "예정", "summary": null}, {"id": "6-1", "part": 6, "no": 1, "title": "내 자료를 AI에게 읽히는 법 — 문서·도면·표", "status": "예정", "summary": null}, {"id": "6-2", "part": 6, "no": 2, "title": "벡터 검색과 지식 창고(RAG)", "status": "예정", "summary": null}, {"id": "6-3", "part": 6, "no": 3, "title": "기록이 곧 자산 — 대화 기록을 남기는 법", "status": "예정", "summary": null}, {"id": "6-4", "part": 6, "no": 4, "title": "데이터 주권 — 어디에 내 글이 저장되나", "status": "예정", "summary": null}, {"id": "7-1", "part": 7, "no": 1, "title": "도면과 결선도를 AI에게 읽히는 법", "status": "예정", "summary": null}, {"id": "7-2", "part": 7, "no": 2, "title": "현장 서류·시방서·내역서에 쓰기", "status": "예정", "summary": null}, {"id": "7-3", "part": 7, "no": 3, "title": "수변전·단선결선도 강의 자료 만들기", "status": "예정", "summary": null}, {"id": "7-4", "part": 7, "no": 4, "title": "안전 수칙과 AI — 사람의 확인은 어디까지", "status": "예정", "summary": null}, {"id": "8-1", "part": 8, "no": 1, "title": "「세종 똑순이」처럼 방송 하나 돌리기", "status": "예정", "summary": null}, {"id": "8-2", "part": 8, "no": 2, "title": "쇼츠 자동화 — 소재·대본·자막·업로드", "status": "예정", "summary": null}, {"id": "8-3", "part": 8, "no": 3, "title": "미니앱·자판기로 수입 만들기", "status": "예정", "summary": null}, {"id": "8-4", "part": 8, "no": 4, "title": "전자책과 강의 판매 — 내 경험을 상품으로", "status": "예정", "summary": null}, {"id": "9-1", "part": 9, "no": 1, "title": "저비용 스마트팜 설계에 AI 쓰기", "status": "예정", "summary": null}, {"id": "9-2", "part": 9, "no": 2, "title": "특허·정부과제 서류 준비", "status": "예정", "summary": null}, {"id": "9-3", "part": 9, "no": 3, "title": "회사 운영 — AI 비서로 여럿 일하는 구조", "status": "예정", "summary": null}, {"id": "10-1", "part": 10, "no": 1, "title": "AI가 못하는 것·속는 것", "status": "예정", "summary": null}, {"id": "10-2", "part": 10, "no": 2, "title": "돈·사생활·보안 — 지켜야 할 선", "status": "예정", "summary": null}, {"id": "10-3", "part": 10, "no": 3, "title": "사칸·피싱 — 보이스피싱과 AI 복제", "status": "예정", "summary": null}, {"id": "10-4", "part": 10, "no": 4, "title": "저작권과 표절 — 남의 글을 어디까지", "status": "예정", "summary": null}, {"id": "11-1", "part": 11, "no": 1, "title": "한 강을 15분으로 설계하는 법", "status": "예정", "summary": null}, {"id": "11-2", "part": 11, "no": 2, "title": "비유와 예시 고르기 — 듣는 사람의 일에서", "status": "예정", "summary": null}, {"id": "11-3", "part": 11, "no": 3, "title": "실습 과제와 보충 점검 — 무엇을 보았으니 합격인가", "status": "예정", "summary": null}, {"id": "11-4", "part": 11, "no": 4, "title": "강의를 영상·전자책·앱으로 세 갈래 내보내기", "status": "예정", "summary": null}, {"id": "12-1", "part": 12, "no": 1, "title": "내 업무 비서 하나 만들기", "status": "예정", "summary": null}, {"id": "12-2", "part": 12, "no": 2, "title": "전기 강의 소책자 한 권 만들기", "status": "예정", "summary": null}, {"id": "12-3", "part": 12, "no": 3, "title": "「AI 교실」 전자책 최종 원고 만들기", "status": "예정", "summary": null}, {"id": "12-4", "part": 12, "no": 4, "title": "마무리 — 강사에서 교수로", "status": "예정", "summary": null}], "links": {}};
+const done = k => localStorage.getItem('ai-class:done:'+k)==='1';
+const list = document.getElementById('list');
+const parts = {};
+DATA.lectures.forEach(l=>{(parts[l.part]=parts[l.part]||[]).push(l)});
+const partName = {"1": "인공지능의 뼈대", "2": "말하는 인공지능(LLM)의 속살", "3": "좋은 지시(프롬프트) 쓰는 법", "4": "일하는 인공지능 — 에이전트와 자동화", "5": "그림·소리·영상 인공지능", "6": "데이터와 지식 — 내 것을 쌓기", "7": "현장의 AI — 전기·소방·도면", "8": "콘텐츠와 돈 — 유튜브·쇼츠·자판기", "9": "사업의 AI — 스마트팜과 특허", "10": "한계와 안전 — 지켜야 할 선", "11": "가르치는 법 — 이 강의를 남에게 넘기기", "12": "실전 프로젝트 — 같이 만들기"};
+DATA.lectures.forEach(l=>{});
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  list.innerHTML='';
+  let heard=0;
+  Object.keys(parts).sort((a,b)=>a-b).forEach(p=>{
+    const ps=document.createElement('div');
+    ps.className='part'; ps.textContent=p+'부 · '+partName[p];
+    list.appendChild(ps);
+    const box=document.createElement('div'); box.className='rows';
+    parts[p].forEach(l=>{
+      const r=document.createElement('div');
+      r.className='row'+(done(l.id)?' done':''); r.dataset.id=l.id;
+      const ls=DATA.links[l.id]||[];
+      const sum = l.summary ? esc(l.summary) : '<span class="empty">아직 강의 노트가 없어요. 교수에게 물어보세요.</span>';
+      const linkHtml = ls.length ? '<ul class="links">'+ls.map(x=>'<li><span>'+esc(x.kind||'')+'</span><a href="'+esc(x.url)+'">'+esc(x.title)+'</a></li>').join('')+'</ul>' : '';
+      r.innerHTML='<div class="head"><span class="no">'+l.id+'</span><span class="ttl">'+esc(l.title.split(' — ')[0])+'</span>'+
+        '<button class="tick" aria-label="들었음"><svg viewBox="0 0 24 24" fill="none" stroke="%23fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>'+
+        '<div class="body"><p>'+sum+'</p>'+linkHtml+
+        '<div class="acts"><a href="prompt:'+esc(l.id+'강 「'+l.title.split(' — ')[0]+'」 AI 교실에서 질문할게: ')+'">교수님께 질문</a></div></div>';
+      r.querySelector('.head').addEventListener('click',e=>{
+        if(e.target.closest('.tick')) return;
+        r.classList.toggle('open');
+      });
+      r.querySelector('.tick').addEventListener('click',e=>{
+        e.stopPropagation();
+        const k='ai-class:done:'+l.id;
+        if(done(l.id)) localStorage.removeItem(k); else localStorage.setItem(k,'1');
+        r.classList.toggle('done',done(l.id));
+        updateProg();
+      });
+      box.appendChild(r);
+      if(done(l.id)) heard++;
+    });
+    list.appendChild(box);
+  });
+  updateProg(heard);
+}
+function updateProg(heard){
+  if(heard===undefined){heard=DATA.lectures.filter(l=>done(l.id)).length}
+  document.getElementById('prog').textContent='들어 본 강의 '+heard+' / '+DATA.lectures.length+'강';
+  const next=DATA.lectures.find(l=>!done(l.id));
+  const t=document.getElementById('nextT'), b=document.getElementById('nextB');
+  if(next){t.textContent=next.id+' · '+next.title.split(' — ')[0]; b.disabled=false;
+    b.onclick=()=>{const el=list.querySelector('.row[data-id="'+next.id+'"]'); el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'center'});};
+  }else{t.textContent='모든 강의를 들었어요!';b.disabled=true;}
+}
+render();
+</script>
+</body>
+</html>

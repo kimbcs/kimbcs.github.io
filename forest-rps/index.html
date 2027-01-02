@@ -1,17 +1,247 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>숲속 가위바위보 대회 — 세종 똑순이</title>
-<meta name="description" content="가위바위보 한 판, 오늘 하루 웃고 가세요.">
+<title>숲속 가위바위보 대회</title>
+<style>
+/* 이 페이지가 무엇인가: ① 밤 숲의 나무 팻말이 세워진 오솔길 ② 등불 켜진 나무꾼 오두막의 원형 탁자 ③ 이끼 낀 숲 바닥에 그려진 금 긋기(모래판)
+   고른 것: 밤 숲 오솔길의 나무 팻말 — 깊은 솔잎색 바닥 위에 나무결 팻말, 등불빛 하나가 비춘다. */
+
+:root{
+  --ink:#f4f7ea;
+  --dim:#a8bfa6;
+  --wood:#b57f45;
+  --wood-dark:#6b4523;
+  --wood-light:#d8a86b;
+  --moss:#2c5440;
+  --gold:#f3c96f;
+  --win:#8fdcae;
+  --lose:#ea9a86;
+  --skin:#ffdfb8;
+  --line:#3a2416;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(120% 70% at 50% -10%, #2f5a44 0%, #1b3428 42%, #101d16 100%);
+  color:var(--ink);
+  font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  display:flex;
+  justify-content:center;
+  overflow-x:hidden;
+  min-height:100%;
+}
+body::before,body::after{
+  content:"";position:fixed;top:0;bottom:0;width:78px;pointer-events:none;
+  background:linear-gradient(to right,#0a1410 0%,rgba(10,20,16,0) 100%);
+}
+body::before{left:0}
+body::after{right:0;transform:scaleX(-1)}
+#app{
+  width:100%;max-width:520px;
+  padding:calc(22px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));
+  position:relative;z-index:1;
+}
+@media (min-width:820px){
+  #app{max-width:700px}
+}
+
+/* 팻말 */
+.board{
+  background:linear-gradient(180deg,var(--wood-light),var(--wood) 55%,var(--wood-dark));
+  border-radius:14px;
+  box-shadow:0 10px 0 #4a2d15, 0 18px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  padding:22px 20px 20px;
+  text-align:center;
+  position:relative;
+  margin-bottom:26px;
+}
+.board::before,.board::after{
+  content:"";position:absolute;top:12px;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#e6d7bd,#8d7a5c 70%,#5c4a32);
+  box-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+.board::before{left:14px}
+.board::after{right:14px}
+.board h1{
+  font-family:Jua,sans-serif;margin:0;font-size:34px;letter-spacing:.02em;
+  color:#2a1b0c;text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+.board p{
+  margin:8px 0 0;font-size:15px;color:#3d2a14;font-weight:600;
+}
+.board .rule{
+  margin-top:10px;font-size:13px;color:#5a3f22;font-weight:600;line-height:1.5;
+}
+
+/* 인트로 */
+.roster{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 24px;
+}
+@media (max-width:380px){.roster{grid-template-columns:repeat(4,1fr);gap:8px}}
+.roster figure{
+  margin:0;text-align:center;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 3px 7px;
+}
+.roster .face{font-size:26px;line-height:1.1;display:block}
+.roster figcaption{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.25}
+
+.big-btn{
+  display:block;width:100%;border:none;cursor:pointer;
+  font-family:Jua,sans-serif;font-size:26px;letter-spacing:.02em;
+  color:#2a1b0c;background:linear-gradient(180deg,#f9df9e,var(--gold) 60%,#d9a836);
+  border-radius:16px;padding:20px 18px;
+  box-shadow:0 6px 0 #96702a, 0 14px 24px rgba(0,0,0,.4);
+  transition:transform .06s ease, box-shadow .06s ease;
+}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #96702a,0 6px 14px rgba(0,0,0,.4)}
+.big-btn.ghost{
+  background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.3);
+  box-shadow:none;font-size:20px;padding:15px;margin-top:12px;
+}
+.big-btn.ghost:active{transform:translateY(2px)}
+
+/* 진행 */
+.progress{
+  display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;color:var(--dim);
+}
+.dots{display:flex;gap:5px;flex:1}
+.dot{width:100%;height:7px;border-radius:4px;background:rgba(255,255,255,.13)}
+.dot.done{background:var(--moss)}
+.dot.won{background:var(--win)}
+.dot.lost{background:var(--lose)}
+.dot.now{background:var(--gold);box-shadow:0 0 10px rgba(243,201,111,.7)}
+
+/* 상대 */
+.foe{text-align:center;margin-bottom:6px}
+.foe .avatar{
+  font-size:62px;line-height:1;display:inline-block;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));
+  transition:transform .18s ease;
+}
+.foe .avatar.jump{transform:translateY(-10px) scale(1.08)}
+.foe .name{font-family:Jua,sans-serif;font-size:21px;margin-top:2px}
+.foe .role{font-size:13px;color:var(--dim)}
+.bubble{
+  margin:10px auto 0;max-width:400px;background:#f4f7ea;color:#20301f;
+  border-radius:16px;padding:12px 16px;font-size:16px;font-weight:600;position:relative;
+  min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.bubble::after{
+  content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
+  border:9px solid transparent;border-top-color:#f4f7ea;border-bottom:0;
+}
+
+/* 대결판 */
+.arena{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+  background:radial-gradient(circle at 50% 60%,rgba(44,84,64,.75),rgba(16,29,22,.2) 70%);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:16px 8px;margin:14px 0 6px;
+}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.slot .hand{width:88px;height:88px;color:var(--ink)}
+.slot .hand svg,.pick .hand svg{width:100%;height:100%;display:block}
+.skin{fill:#ffe1bd}
+.slot .who{font-size:12px;color:var(--dim);letter-spacing:.06em}
+.slot.opp .hand{transform:rotate(180deg)}
+.versus{
+  font-family:Jua,sans-serif;font-size:19px;color:var(--gold);
+  padding:0 6px;min-width:58px;text-align:center;
+}
+.shake{animation:sh .12s linear infinite}
+@keyframes sh{
+  0%{transform:rotate(180deg) translateY(0)}
+  25%{transform:rotate(180deg) translateY(-6px)}
+  50%{transform:rotate(180deg) translateY(0)}
+  75%{transform:rotate(180deg) translateY(6px)}
+  100%{transform:rotate(180deg) translateY(0)}
+}
+.slot.mine .hand.shake{animation:shm .12s linear infinite}
+@keyframes shm{
+  0%{transform:translateY(0)}25%{transform:translateY(-6px)}
+  50%{transform:translateY(0)}75%{transform:translateY(6px)}100%{transform:translateY(0)}
+}
+
+#verdict{
+  text-align:center;font-family:Jua,sans-serif;font-size:26px;min-height:40px;
+  margin:6px 0 4px;letter-spacing:.02em;
+}
+#verdict.win{color:var(--win)}
+#verdict.lose{color:var(--lose)}
+#verdict.draw{color:var(--gold)}
+
+/* 선택 버튼 */
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pick{
+  border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
+  border-radius:18px;padding:12px 4px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:var(--ink);transition:transform .07s ease,background .15s ease,border-color .15s ease;
+  min-height:120px;justify-content:center;
+}
+.pick:active{transform:scale(.95);background:rgba(255,255,255,.13)}
+.pick:disabled{opacity:.35}
+.pick .hand{width:46px;height:46px}
+.pick .hand svg{width:100%;height:100%;display:block}
+.pick .label{font-family:Jua,sans-serif;font-size:19px}
+.pick.chosen{border-color:var(--gold);background:rgba(243,201,111,.16)}
+
+.hint{text-align:center;font-size:13px;color:var(--dim);margin-top:14px;min-height:22px}
+
+/* 결과 */
+.result-card{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+  border-radius:20px;padding:24px 20px;text-align:center;margin-bottom:18px;
+}
+.result-card .trophy{font-size:64px;line-height:1}
+.result-card h2{font-family:Jua,sans-serif;font-size:28px;margin:10px 0 6px}
+.result-card p{margin:0;color:var(--dim);font-size:15px}
+.stat-row{display:flex;justify-content:center;gap:26px;margin-top:18px}
+.stat-row div{text-align:center}
+.stat-row b{display:block;font-family:Jua,sans-serif;font-size:26px;color:var(--gold)}
+
+footer{
+  text-align:center;margin-top:34px;font-size:12px;color:#7f9a83;line-height:1.7;
+}
+footer .mark{font-family:Jua,sans-serif;font-size:14px;color:#9dbb9f}
+.hidden{display:none !important}
+
+/* 소리 버튼 */
+.sound-btn{
+  position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;
+  width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(16,29,22,.72);color:var(--ink);font-size:22px;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.sound-btn.off{opacity:.55}
+.sound-btn:active{transform:scale(.93)}
+</style>
+<style id="promo-css">
+.promo{margin:26px 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;width:calc(100% - 40px);max-width:520px;padding:20px 18px 22px;background:#1b3428;color:#f4f7ea;border:2px solid rgba(243,201,111,.55);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:#f3c96f;text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:#f4f7ea;text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:#c6d4c2;word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid rgba(255,255,255,.4);border-radius:12px;background:transparent;color:#f4f7ea;font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:#f3c96f;color:#2a1b0c;border-color:#f3c96f}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid #f3c96f;outline-offset:2px}
+body{flex-wrap:wrap}
+</style>
+<meta name="description" content="도토리·밤솔·뾰족·노루·물방울·너굴·살랑이·눈곰, 숲속 도전자 여덟을 차례로 이기면 숲의 왕입니다.">
 <link rel="canonical" href="https://kimbcs.github.io/forest-rps/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="✌️ 숲속 가위바위보 대회">
-<meta property="og:description" content="가위바위보 한 판, 오늘 하루 웃고 가세요.">
+<meta property="og:title" content="✌️ 숲속 가위바위보 대회 — 지금 바로 한 판, 여덟을 다 이기면 숲의 왕">
+<meta property="og:description" content="도토리·밤솔·뾰족·노루·물방울·너굴·살랑이·눈곰, 숲속 도전자 여덟을 차례로 이기면 숲의 왕입니다.">
 <meta property="og:url" content="https://kimbcs.github.io/forest-rps/">
 <meta property="og:image" content="https://kimbcs.github.io/forest-rps/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +249,402 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="숲속 가위바위보 대회 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="✌️ 숲속 가위바위보 대회">
-<meta name="twitter:description" content="가위바위보 한 판, 오늘 하루 웃고 가세요.">
+<meta name="twitter:title" content="✌️ 숲속 가위바위보 대회 — 지금 바로 한 판, 여덟을 다 이기면 숲의 왕">
+<meta name="twitter:description" content="도토리·밤솔·뾰족·노루·물방울·너굴·살랑이·눈곰, 숲속 도전자 여덟을 차례로 이기면 숲의 왕입니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/forest-rps/poster.png">
 <meta name="twitter:image:alt" content="숲속 가위바위보 대회 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#2E4A22;--em:#A8402A;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="숲속 가위바위보 대회 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">✌️</span> 숲속 가위바위보 대회</h1>
-    <p class="lead">가위바위보 한 판, 오늘 하루 웃고 가세요. 도토리·밤솔·뾰족·노루·물방울·너굴·살랑이·눈곰, 숲속 도전자 여덟을 차례로 이기면 숲의 왕입니다.</p>
-  </header>
-  <ul class="points">
-      <li>숲속 도전자 여덟</li>
-      <li>한 번 지면 처음부터, 이기면 다음 상대</li>
-      <li>이긴 판과 최고 연승 기록</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+<body>
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<button class="sound-btn off" id="soundBtn" aria-label="배경음악 켜고 끄기">🔇</button>
+<div id="app">
+
+  <section id="intro">
+    <div class="board">
+      <h1>숲속 가위바위보 대회</h1>
+      <p>오코리아 비서실 · 도전자 여덟</p>
+      <div class="rule">가위는 보를, 바위는 가위를, 보는 바위를 이깁니다.<br>한 번 지면 처음부터. 여덟을 다 이기면 숲의 왕.</div>
+    </div>
+    <div class="roster" id="roster"></div>
+    <button class="big-btn" id="startBtn">숲으로 들어가기</button>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <section id="game" class="hidden">
+    <div class="progress">
+      <span id="pText">1 / 8</span>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="foe">
+      <span class="avatar" id="foeFace">🐿️</span>
+      <div class="name" id="foeName"></div>
+      <div class="role" id="foeRole"></div>
+    </div>
+    <div class="bubble" id="bubble"></div>
+
+    <div class="arena">
+      <div class="slot mine">
+        <div class="hand" id="myHand"></div>
+        <div class="who">나</div>
+      </div>
+      <div class="versus" id="versus">VS</div>
+      <div class="slot opp">
+        <div class="hand" id="foeHand"></div>
+        <div class="who" id="foeWho">상대</div>
+      </div>
+    </div>
+
+    <div id="verdict"></div>
+
+    <div class="picks" id="picks">
+      <button class="pick" data-hand="scissors"><span class="hand" data-icon="scissors"></span><span class="label">가위</span></button>
+      <button class="pick" data-hand="rock"><span class="hand" data-icon="rock"></span><span class="label">바위</span></button>
+      <button class="pick" data-hand="paper"><span class="hand" data-icon="paper"></span><span class="label">보</span></button>
+    </div>
+    <div class="hint" id="hint">낼 손을 고르세요</div>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="result-card">
+      <div class="trophy" id="endIcon">🏆</div>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <div class="stat-row">
+        <div><b id="statWin">0</b>이긴 판</div>
+        <div><b id="statBest">0</b>최고 연승</div>
+      </div>
+    </div>
+    <button class="big-btn" id="againBtn">다시 도전하기</button>
+  </section>
+
+  <footer>
+    <div class="mark">세종 똑순이 · 오코리아 비서실</div>
+    가위바위보 한 판, 오늘 하루 웃고 가세요.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SVG = {
+    scissors: '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<g class="skin"><rect x="40" y="10" width="15" height="48" rx="7.5" transform="rotate(-26 47.5 58)"/>'
+      + '<rect x="45" y="10" width="15" height="48" rx="7.5" transform="rotate(26 52.5 58)"/>'
+      + '<circle cx="50" cy="72" r="18"/></g></svg>',
+    rock: '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<g class="skin"><circle cx="50" cy="62" r="27"/>'
+      + '<path d="M30 48 q20 -14 40 0" fill="none" stroke="#3a2416" stroke-width="4.5" stroke-linecap="round"/></g></svg>',
+    paper: '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<g class="skin"><rect x="46" y="8" width="13" height="34" rx="6.5"/>'
+      + '<rect x="31" y="16" width="12" height="30" rx="6" transform="rotate(-16 37 31)"/>'
+      + '<rect x="59" y="16" width="12" height="30" rx="6" transform="rotate(16 65 31)"/>'
+      + '<rect x="19" y="30" width="11" height="26" rx="5.5" transform="rotate(-40 24.5 43)"/>'
+      + '<rect x="70" y="30" width="11" height="26" rx="5.5" transform="rotate(40 75.5 43)"/>'
+      + '<circle cx="50" cy="68" r="19"/></g></svg>'
+  };
+  var NAME = {scissors:'가위', rock:'바위', paper:'보'};
+  var BEAT = {scissors:'paper', rock:'scissors', paper:'rock'};
+
+  var FOES = [
+    {emoji:'🐿️', nick:'도토리', role:'리서치팀장', w:{scissors:.5, rock:.2, paper:.3},
+     greet:'자료는 다 모아 뒀어. 손부터 내 봐.',
+     win:'이번 건 내 조사가 맞았네.', lose:'이런, 자료에 없던 손이야.'},
+    {emoji:'🦉', nick:'밤솔', role:'문서기획팀장', w:{scissors:.2, rock:.55, paper:.25},
+     greet:'목차부터 짜자. 자, 한 장 넘겨 봐.',
+     win:'문서대로 흘러갔군.', lose:'한 줄도 못 썼네.'},
+    {emoji:'🦔', nick:'뾰족', role:'검수팀장', w:null,
+     greet:'가짜는 못 지나간다. 각오해.',
+     win:'검수 통과 못 했어.', lose:'…여긴 못 잡았네.'},
+    {emoji:'🦌', nick:'노루', role:'디자이너', w:{scissors:.25, rock:.2, paper:.55},
+     greet:'손 모양도 예쁘게 나와야 해.',
+     win:'색이 안 맞았어.', lose:'오, 이건 예쁜데.'},
+    {emoji:'🐸', nick:'물방울', role:'웹마스터', w:{scissors:.35, rock:.3, paper:.35},
+     greet:'새벽에 서버 점검하고 왔어.',
+     win:'접속 차단이야.', lose:'페이지가 안 열리네.'},
+    {emoji:'🦝', nick:'너굴', role:'프로그래머', w:{scissors:.4, rock:.3, paper:.3}, adaptive:.35,
+     greet:'경우의 수는 다 짜 놨어.',
+     win:'버그 하나 잡았지.', lose:'내 코드가 지네.'},
+    {emoji:'🦊', nick:'살랑이', role:'데이터마스터', w:{scissors:.3, rock:.35, paper:.35}, adaptive:.6,
+     greet:'네 지난 손, 다 세고 있어.',
+     win:'통계는 안 거짓말해.', lose:'표본이 부족했나.'},
+    {emoji:'🐻', nick:'눈곰', role:'전담선생님', w:{scissors:.34, rock:.33, paper:.33}, adaptive:.85,
+     greet:'자, 마지막이야. 천천히 해도 돼.',
+     win:'여기까지 하자.', lose:'잘했어. 정말로.'}
+  ];
+
+  var state = {idx:0, wins:0, streak:0, best:0, locked:false, history:[], ties:0};
+
+  var $ = function(id){return document.getElementById(id);};
+  var myHandEl = $('myHand'), foeHandEl = $('foeHand'), picksEl = $('picks');
+
+  function loadBest(){
+    try{
+      var v = parseInt(localStorage.getItem('forest_rps_best') || '0', 10);
+      return isNaN(v) ? 0 : v;
+    }catch(e){return 0;}
+  }
+  function saveBest(v){
+    try{localStorage.setItem('forest_rps_best', String(v));}catch(e){}
+  }
+
+  function buildRoster(){
+    var html = '';
+    FOES.forEach(function(f){
+      html += '<figure><span class="face">' + f.emoji + '</span>'
+        + '<figcaption>' + f.nick + '<br>' + f.role + '</figcaption></figure>';
+    });
+    $('roster').innerHTML = html;
+  }
+
+  function paintIcons(){
+    var nodes = document.querySelectorAll('.hand[data-icon]');
+    for(var i=0;i<nodes.length;i++){
+      nodes[i].innerHTML = SVG[nodes[i].getAttribute('data-icon')];
+    }
+  }
+
+  function paintDots(){
+    var html = '';
+    for(var i=0;i<FOES.length;i++){
+      var cls = 'dot';
+      if(i < state.idx) cls += ' won';
+      else if(i === state.idx) cls += ' now';
+      html += '<span class="' + cls + '"></span>';
+    }
+    $('dots').innerHTML = html;
+    $('pText').textContent = Math.min(state.idx+1, FOES.length) + ' / ' + FOES.length;
+  }
+
+  function emptyHand(){
+    return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="26" fill="none" '
+      + 'stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-dasharray="7 8"/></svg>';
+  }
+
+  function showFoe(){
+    var f = FOES[state.idx];
+    $('foeFace').textContent = f.emoji;
+    $('foeName').textContent = f.nick;
+    $('foeRole').textContent = f.role;
+    $('foeWho').textContent = f.nick;
+    $('bubble').textContent = f.greet;
+    $('verdict').textContent = '';
+    $('verdict').className = '';
+    $('hint').textContent = '낼 손을 고르세요';
+    myHandEl.innerHTML = emptyHand();
+    foeHandEl.innerHTML = emptyHand();
+    state.locked = false;
+    var btns = picksEl.querySelectorAll('.pick');
+    for(var i=0;i<btns.length;i++){btns[i].disabled = false; btns[i].classList.remove('chosen');}
+    paintDots();
+  }
+
+  function chooseFoeHand(){
+    var f = FOES[state.idx];
+    if(f.w){
+      // 상대 성향 + 학습
+      var w = {scissors:f.w.scissors, rock:f.w.rock, paper:f.w.paper};
+      if(f.adaptive && state.history.length){
+        var counts = {scissors:0, rock:0, paper:0};
+        state.history.forEach(function(h){counts[h]++;});
+        var top = 'rock';
+        Object.keys(counts).forEach(function(k){ if(counts[k] > counts[top]) top = k; });
+        w[BEAT[top]] += f.adaptive;
+      }
+      var r = Math.random() * (w.scissors + w.rock + w.paper);
+      if(r < w.scissors) return 'scissors';
+      if(r < w.scissors + w.rock) return 'rock';
+      return 'paper';
+    }
+    var all = ['scissors','rock','paper'];
+    return all[Math.floor(Math.random()*3)];
+  }
+
+  function play(mine){
+    if(state.locked) return;
+    state.locked = true;
+    var btns = picksEl.querySelectorAll('.pick');
+    for(var i=0;i<btns.length;i++){
+      btns[i].disabled = true;
+      if(btns[i].getAttribute('data-hand') === mine) btns[i].classList.add('chosen');
+    }
+    $('hint').textContent = '';
+    $('verdict').textContent = '';
+    $('verdict').className = '';
+
+    myHandEl.innerHTML = SVG[mine];
+    myHandEl.classList.add('shake');
+    foeHandEl.classList.add('shake');
+    $('foeFace').classList.add('jump');
+
+    var foe = chooseFoeHand();
+    var foeFrames = ['scissors','rock','paper'];
+    var count = 0;
+    var tick = setInterval(function(){
+      foeHandEl.innerHTML = SVG[foeFrames[count % 3]];
+      count++;
+    }, 110);
+
+    var steps = ['가위', '바위', '보!'];
+    var si = 0;
+    $('versus').textContent = steps[0];
+
+    var seq = setInterval(function(){
+      si++;
+      if(si < steps.length){
+        $('versus').textContent = steps[si];
+      }
+    }, 320);
+
+    setTimeout(function(){
+      clearInterval(tick);
+      clearInterval(seq);
+      $('versus').textContent = 'VS';
+      $('foeFace').classList.remove('jump');
+      myHandEl.classList.remove('shake');
+      foeHandEl.classList.remove('shake');
+      foeHandEl.innerHTML = SVG[foe];
+      state.history.push(mine);
+      if(state.history.length > 6) state.history.shift();
+      resolve(mine, foe);
+    }, 1000);
+  }
+
+  function beep(freqs){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = new AC();
+      freqs.forEach(function(f, i){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.value = 0.06;
+        o.connect(g); g.connect(ctx.destination);
+        var t = ctx.currentTime + i * 0.1;
+        o.start(t); o.stop(t + 0.09);
+      });
+      setTimeout(function(){ try{ ctx.close(); }catch(e){} }, 700);
+    }catch(e){}
+  }
+
+  function resolve(mine, foe){
+    var v = $('verdict');
+    var f = FOES[state.idx];
+    if(mine === foe){
+      state.ties++;
+      v.textContent = '비겼어요! 한 번 더';
+      v.className = 'draw';
+      state.locked = false;
+      var btns = picksEl.querySelectorAll('.pick');
+      for(var i=0;i<btns.length;i++){btns[i].disabled = false; btns[i].classList.remove('chosen');}
+      $('hint').textContent = '같은 손이 나왔어요. 다시 고르세요';
+      beep([520]);
+      return;
+    }
+    if(BEAT[mine] === foe){
+      state.wins++;
+      state.streak++;
+      if(state.streak > state.best) state.best = state.streak;
+      saveBest(state.best);
+      v.textContent = '이겼다!';
+      v.className = 'win';
+      $('bubble').textContent = f.lose;
+      beep([620, 820]);
+      setTimeout(function(){
+        state.idx++;
+        if(state.idx >= FOES.length){ finish(true); }
+        else { showFoe(); }
+      }, 1150);
+    } else {
+      state.streak = 0;
+      v.textContent = '졌어요…';
+      v.className = 'lose';
+      $('bubble').textContent = f.win;
+      beep([300, 220]);
+      setTimeout(function(){ finish(false); }, 1150);
+    }
+  }
+
+  function finish(isWin){
+    $('game').classList.add('hidden');
+    $('end').classList.remove('hidden');
+    $('statWin').textContent = state.wins;
+    $('statBest').textContent = state.best;
+    if(isWin){
+      $('endIcon').textContent = '🏆';
+      $('endTitle').textContent = '숲의 왕이 되셨어요';
+      $('endText').textContent = '여덟을 모두 이겼습니다. 숲이 조용히 박수를 치네요.';
+    } else {
+      $('endIcon').textContent = FOES[Math.min(state.idx, FOES.length-1)].emoji;
+      $('endTitle').textContent = FOES[Math.min(state.idx, FOES.length-1)].nick + '에게 한 판 졌습니다';
+      $('endText').textContent = state.idx + '명을 이기고 여기서 멈췄어요. 다시 오면 그때 또 붙어 줍니다.';
+    }
+  }
+
+  function reset(){
+    state = {idx:0, wins:0, streak:0, best:loadBest(), locked:false, history:[], ties:0};
+  }
+
+  $('startBtn').addEventListener('click', function(){
+    reset();
+    $('intro').classList.add('hidden');
+    $('end').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    showFoe();
+  });
+
+  $('againBtn').addEventListener('click', function(){
+    reset();
+    $('end').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    showFoe();
+  });
+
+  picksEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.pick') : null;
+    if(!b || b.disabled) return;
+    play(b.getAttribute('data-hand'));
+  });
+
+  buildRoster();
+  paintIcons();
+  state.best = loadBest();
+
+  // 배경음악: 첫 터(시작 버튼)에 시작해 계속 반복
+  var bgm = $('bgm');
+  var soundBtn = $('soundBtn');
+  var musicOn = false;
+  function paintSound(){
+    soundBtn.textContent = musicOn ? '🔊' : '🔇';
+    soundBtn.classList.toggle('off', !musicOn);
+    soundBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+  }
+  function startMusic(){
+    try{
+      bgm.volume = 0.55;
+      var p = bgm.play();
+      if(p && p.catch) p.catch(function(){});
+      musicOn = true;
+    }catch(e){ musicOn = false; }
+    paintSound();
+  }
+  soundBtn.addEventListener('click', function(){
+    if(musicOn){ try{ bgm.pause(); }catch(e){} musicOn = false; }
+    else { startMusic(); }
+    paintSound();
+  });
+  var firstStart = $('startBtn');
+  firstStart.addEventListener('click', function(){ if(!musicOn) startMusic(); });
+  paintSound();
+})();
+</script>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
 </body>
 </html>

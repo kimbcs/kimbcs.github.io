@@ -1,17 +1,169 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>만능 당근 무료나눔 — 세종 똑순이</title>
-<meta name="description" content="세종 무료나눔, 제일 먼저 받아 보시겠어요?">
+<meta name="color-scheme" content="light dark">
+<title>만능 당근 무료나눔</title>
+<style>
+  /* 이 화면은 셋 중 하나일 수 있었다.
+     (1) 동네 슈퍼 앞 '가져가세요' 종이 상자 — 노란 골판지에 검은 매직 딱지, 주황 테이프 한 줄
+     (2) 당근 밭 이랑 — 흙갈색과 잎초록
+     (3) 시장 벽보와 뜯어 가는 쪽지 — 누런 종이와 빨간 매직
+     고른 것: (1) 현관 앞 나눔 상자. 바탕은 골판지 색(#E8D4AC), 글씨는 검정 매직(#2B2118),
+     포인트는 당근 오렌지(#B9470F) 하나만. 버튼은 상자에 붙인 흰 종이 딱지이고, 제목에는 테이프를 붙였다.
+     어두운 모드에서는 같은 상자에 불을 끈 것 — 짙은 판지 바탕에 당근색만 밝아진다. */
+  :root{
+    --bg:#E8D4AC; --paper:#FFF9EC; --ink:#2B2118; --quiet:#5A4628; --line:#2B2118;
+    --accent:#B9470F; --on-accent:#FFF9EC; --leaf:#2E5B33;
+    --hard:0 3px 0 rgba(43,33,24,.9);
+    --tape:rgba(226,146,44,.62);
+    --soft:rgba(43,33,24,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1B1610; --paper:#282119; --ink:#F3EAD6; --quiet:#C9BBA0; --line:#8A7B60;
+      --accent:#F59A4B; --on-accent:#1B1610; --leaf:#8CC08A;
+      --hard:0 3px 0 #6E6450;
+      --tape:rgba(245,154,75,.34);
+      --soft:rgba(243,234,214,.10);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    word-break:keep-all; overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;
+    font-size:19px; line-height:1.5;
+  }
+  /* 골판지 결: 아주 옅은 가로 줄 */
+  body:before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:repeating-linear-gradient(0deg, var(--soft) 0 1px, transparent 1px 26px);
+    opacity:.45;
+  }
+  a{color:inherit}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;touch-action:manipulation}
+  .wrap{position:relative; z-index:1; max-width:720px; margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom))}
+
+  /* ── 머리 ── */
+  .head{display:flex; align-items:center; gap:10px}
+  .titleSticker{
+    position:relative; flex:1 1 auto; min-width:0;
+    background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:12px 14px 11px; box-shadow:var(--hard); transform:rotate(-.8deg);
+  }
+  .titleSticker:before{
+    content:""; position:absolute; left:14px; top:-11px; width:70px; height:20px;
+    background:var(--tape); border-radius:2px; transform:rotate(-6deg);
+  }
+  h1{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:27px; line-height:1.2;
+     margin:0; letter-spacing:-.01em; white-space:nowrap}
+  .carrot{flex:0 0 auto; width:76px; height:76px; margin:-4px -2px 0 0}
+  .tagline{margin:12px 2px 0; font-size:18px; color:var(--quiet)}
+
+  /* ── 딱지 버튼 ── */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    width:100%; min-height:58px; padding:10px 12px;
+    background:var(--paper); color:var(--ink);
+    border:2px solid var(--line); border-radius:12px; box-shadow:var(--hard);
+    font-size:19px; font-weight:700; line-height:1.25; text-align:center;
+    text-decoration:none;
+  }
+  .btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(43,33,24,.9)}
+  .btn.primary{
+    min-height:82px; font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:28px;
+    background:var(--accent); color:var(--on-accent); border-color:var(--line); border-radius:14px;
+  }
+  .btn.big{min-height:64px; font-size:20px}
+  .btn.ask{background:var(--paper)}
+  .sec{
+    font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:23px; line-height:1.3;
+    margin:30px 2px 10px; padding-bottom:5px; border-bottom:3px solid var(--accent);
+  }
+  .sec:first-child{margin-top:0}
+  .note{margin:9px 2px 0; font-size:16.5px; line-height:1.5; color:var(--quiet)}
+  .note b{color:var(--ink)}
+  .stack{display:flex; flex-direction:column; gap:10px}
+
+  /* ── 동네 ── */
+  .towns{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .towns .btn{min-height:60px; padding:8px 6px; font-size:19px}
+
+  /* ── 품목 ── */
+  .itemBox{background:var(--paper); border:2px solid var(--line); border-radius:12px;
+    padding:14px 13px 13px; box-shadow:var(--hard)}
+  .lbl{display:block; font-size:17px; font-weight:700; margin:0 0 6px}
+  input#itemInput{
+    display:block; width:100%; min-height:56px; padding:8px 12px;
+    background:var(--bg); color:var(--ink);
+    border:2px solid var(--line); border-radius:10px; font-size:21px;
+    -webkit-appearance:none; appearance:none;
+  }
+  input#itemInput::placeholder{color:var(--quiet); opacity:.85}
+  input#itemInput:focus{outline:3px solid var(--accent); outline-offset:2px}
+  #itemGo{margin-top:10px; min-height:62px; font-family:Jua, Pretendard, sans-serif; font-weight:400;
+    font-size:22px; background:var(--accent); color:var(--on-accent)}
+  .chipsLbl{margin:13px 0 7px; font-size:16px; font-weight:700; color:var(--quiet)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:4px 14px;
+    background:var(--bg); border:1.5px solid var(--line); border-radius:999px;
+    font-size:18px; font-weight:700; text-decoration:none;
+  }
+  .chip:active{transform:translateY(1px)}
+  .savedRow{display:flex; gap:8px; margin-top:8px}
+  .savedGo{flex:1 1 auto; min-width:0; min-height:54px; font-size:19px; justify-content:flex-start; padding:8px 14px}
+  .del{
+    flex:0 0 auto; width:54px; min-height:54px; background:var(--bg); border:2px solid var(--line);
+    border-radius:10px; font-size:20px; font-weight:700; color:var(--quiet); text-align:center;
+  }
+  .del:active{transform:translateY(1px)}
+
+  /* ── 키워드 알림 ── */
+  .kwCard{background:var(--paper); border:2px solid var(--line); border-radius:12px;
+    padding:14px 15px 14px; box-shadow:var(--hard); margin-top:10px}
+  .steps{margin:0; padding:0 0 0 26px; font-size:19px}
+  .steps li{margin:0 0 8px; padding-left:2px}
+  .steps li:last-child{margin-bottom:0}
+  .steps b{font-weight:800}
+  .kwChips{display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 0}
+  .kwChips span{
+    display:inline-flex; align-items:center; min-height:40px; padding:2px 12px;
+    background:var(--bg); border:1.5px dashed var(--line); border-radius:8px;
+    font-size:18px; font-weight:700;
+  }
+  .kwCard .note{margin-top:12px}
+
+  /* ── 꼬리말 · 세종 똑순이 ── */
+  .fine{margin:26px 2px 0; font-size:16px; color:var(--quiet)}
+  footer.yt-promo{margin:26px 0 0; padding:20px 0 8px; border-top:3px double var(--line); text-align:center}
+  footer.yt-promo img.yt-mark{display:block; width:96px; height:96px; margin:0 auto 8px; border-radius:8px;
+    border:2px solid var(--line); object-fit:cover}
+  footer.yt-promo h2{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:24px; margin:0}
+  footer.yt-promo p{margin:4px 0 0; font-size:17px; color:var(--quiet)}
+  footer.yt-promo a.yt-promo-go{
+    display:flex; align-items:center; justify-content:center; min-height:58px; max-width:520px;
+    margin:12px auto 0; padding:8px 16px; font-size:19px; font-weight:800; text-decoration:none;
+    background:var(--accent); color:var(--on-accent); border:2px solid var(--line);
+    border-radius:12px; box-shadow:var(--hard);
+  }
+  footer.yt-promo a.yt-promo-go:active{transform:translateY(2px)}
+</style>
+<meta name="description" content="동네와 품목을 골라 누르면 당근 검색이 바로 열리고, 새 글 알림 거는 법도 세 줄로 담았습니다.">
 <link rel="canonical" href="https://kimbcs.github.io/danggeun-free/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🥕 만능 당근 무료나눔">
-<meta property="og:description" content="세종 무료나눔, 제일 먼저 받아 보시겠어요?">
+<meta property="og:title" content="🥕 만능 당근 무료나눔 — 세종 무료나눔, 제일 먼저 받아 보세요">
+<meta property="og:description" content="동네와 품목을 골라 누르면 당근 검색이 바로 열리고, 새 글 알림 거는 법도 세 줄로 담았습니다.">
 <meta property="og:url" content="https://kimbcs.github.io/danggeun-free/">
 <meta property="og:image" content="https://kimbcs.github.io/danggeun-free/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +171,227 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="만능 당근 무료나눔 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🥕 만능 당근 무료나눔">
-<meta name="twitter:description" content="세종 무료나눔, 제일 먼저 받아 보시겠어요?">
+<meta name="twitter:title" content="🥕 만능 당근 무료나눔 — 세종 무료나눔, 제일 먼저 받아 보세요">
+<meta name="twitter:description" content="동네와 품목을 골라 누르면 당근 검색이 바로 열리고, 새 글 알림 거는 법도 세 줄로 담았습니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/danggeun-free/poster.png">
 <meta name="twitter:image:alt" content="만능 당근 무료나눔 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#9C370A;--em:#9A3A0C;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="만능 당근 무료나눔 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🥕</span> 만능 당근 무료나눔</h1>
-    <p class="lead">세종 무료나눔, 제일 먼저 받아 보시겠어요? 동네와 품목을 골라 누르면 당근 검색이 바로 열리고, 새 글 알림 거는 법도 세 줄로 담았습니다.</p>
-  </header>
-  <ul class="points">
-      <li>세종·동네 8곳·품목 원클릭 링크</li>
-      <li>당근 앱 키워드 알림 3단계</li>
-      <li>재롱이에게 「당근 무료나눔 보여줘」 한 번에</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
-  </section>
+<body>
+<div class="wrap">
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <header class="head">
+    <div class="titleSticker">
+      <h1>만능 당근 무료나눔</h1>
+    </div>
+    <svg class="carrot" viewBox="0 0 120 120" role="img" aria-label="손그림 당근">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M41 45 C35 63 46 85 56 104 C60 111 66 111 70 103 C82 82 89 62 82 45 C75 36 49 36 41 45 Z" fill="#C2511A" stroke="#2B2118" stroke-width="5"/>
+        <path d="M55 42 C50 31 44 25 36 21" stroke="#2E5B33" stroke-width="7"/>
+        <path d="M61 41 C61 29 65 21 72 13" stroke="#2E5B33" stroke-width="7"/>
+        <path d="M66 43 C75 33 84 28 94 25" stroke="#2E5B33" stroke-width="7"/>
+        <path d="M48 62 l11 3 M53 76 l10 3 M59 90 l8 2" stroke="#7A3208" stroke-width="3.5"/>
+      </g>
+    </svg>
+  </header>
+  <p class="tagline">세종 무료 나눔, 한 번 눌러 바로 열기</p>
+
+  <div class="stack" style="margin-top:18px">
+    <a class="btn primary" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+무료나눔" target="_blank" rel="noopener noreferrer">🥕 세종 무료나눔 열기</a>
+    <a class="btn big" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+나눔" target="_blank" rel="noopener noreferrer">세종 「나눔」 넓게 보기</a>
+  </div>
+  <p class="note">최신순 정렬은 당근이 주는 대로예요. (당근 웹에 정렬 단추가 없어서 당근이 보여 주는 차례 그대로 열립니다.)</p>
+
+  <div class="stack" style="margin-top:14px">
+    <a class="btn ask" href="prompt:당근 무료나눔 보여줘">💬 재롱이에게 「당근 무료나눔 보여줘」</a>
+  </div>
+  <p class="note">누르면 채팅으로 말이 가요. 그때 제가 세종 기준으로 한 번 찾아서 정리해 드려요.</p>
+
+  <h2 class="sec">동네로 골라 열기</h2>
+  <div class="towns">
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=종촌동+무료나눔" target="_blank" rel="noopener noreferrer">종촌동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=해밀동+무료나눔" target="_blank" rel="noopener noreferrer">해밀동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=아름동+무료나눔" target="_blank" rel="noopener noreferrer">아름동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=반곡동+무료나눔" target="_blank" rel="noopener noreferrer">반곡동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=한솔동+무료나눔" target="_blank" rel="noopener noreferrer">한솔동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=보람동+무료나눔" target="_blank" rel="noopener noreferrer">보람동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=고운동+무료나눔" target="_blank" rel="noopener noreferrer">고운동 무료나눔</a>
+    <a class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=다정동+무료나눔" target="_blank" rel="noopener noreferrer">다정동 무료나눔</a>
+  </div>
+
+  <h2 class="sec">품목으로 찾기</h2>
+  <div class="itemBox">
+    <label class="lbl" for="itemInput">찾는 물건 이름</label>
+    <input id="itemInput" type="text" maxlength="20" placeholder="예: 전동드릴" autocomplete="off" enterkeyhint="search">
+    <a id="itemGo" class="btn" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+나눔" target="_blank" rel="noopener noreferrer"><span id="itemGoLabel">세종 나눔 열기</span></a>
+    <p class="chipsLbl">자주 찾는 것</p>
+    <div class="chips">
+      <a class="chip" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+전동드릴+나눔" target="_blank" rel="noopener noreferrer">전동드릴</a>
+      <a class="chip" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+공구+나눔" target="_blank" rel="noopener noreferrer">공구</a>
+      <a class="chip" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+화분+나눔" target="_blank" rel="noopener noreferrer">화분</a>
+      <a class="chip" href="https://www.daangn.com/kr/search/buy-sell/?q=세종+옷걸이+나눔" target="_blank" rel="noopener noreferrer">옷걸이</a>
+    </div>
+    <div id="savedWrap" hidden>
+      <p class="chipsLbl">적어 둔 품목</p>
+      <div id="saved"></div>
+    </div>
+    <p class="note">찾은 물건은 여기에 적혀 다음에도 한 번에 열려요. 지우려면 옆의 ✕를 누르세요.</p>
+  </div>
+
+  <h2 class="sec">당근 앱으로 열기</h2>
+  <a class="btn big" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer"> 당근 앱 열기</a>
+  <p class="note">당근 첫 화면을 열어요. 폰에 당근 앱이 깔려 있으면 글 주소나 이 버튼을 누를 때 당근 앱이 바로 열려요. 안 열리면 당근 화면 아래의 <b>「당근 앱에서 보기」</b>를 누르세요.</p>
+
+  <h2 class="sec">🔔 새 글 알림 받기 — 가장 빠른 길</h2>
+  <div class="kwCard">
+    <ol class="steps">
+      <li>당근 앱 홈 오른쪽 위 <b>종 모양(🔔)</b>을 누르고 <b>「키워드 알림」</b>을 골라요.</li>
+      <li><b>「키워드 등록」</b>을 누르고 아래 낱말을 하나씩 넣어요. (최대 30개)</li>
+      <li><b>나눔 · 무료나눔 · 무료 나눔</b> — 띄어쓰기도 따로 넣어요.</li>
+    </ol>
+    <p class="chipsLbl">꼭 넣을 낱말</p>
+    <div class="kwChips"><span>나눔</span><span>무료나눔</span><span>무료 나눔</span><span>급처</span><span>드려요</span></div>
+    <p class="chipsLbl">같이 넣을 물건 이름</p>
+    <div class="kwChips"><span>전동드릴</span><span>공구</span><span>책상</span><span>선반</span><span>의자</span><span>화분</span></div>
+    <p class="note">제목에 그 낱말이 꼭 든 <b>새 글</b>만 알림이 와요.(끌어올린 글은 안 와요.) 알림 받을 동네는 2곳까지예요 — 예: 종촌동·해밀동.<br>조건에서 최대 금액을 1원으로 두면 0원 나눔만 걸러 받을 수 있어요(쓰시는 분들 팁).</p>
+  </div>
+
+  <p class="fine">이 앱은 당근을 긁어오지 않아요. 눌러 주신 링크를 당근 페이지로 열어 줄 뿐이에요.</p>
+
+  <footer class="yt-promo" aria-label="세종 똑순이 유튜브 채널">
+    <img class="yt-mark" src="mark.jpg" alt="세종 똑순이 마크">
+    <h2>세종 똑순이 유튜브</h2>
+    <p>매일 아침 전기·생활 상식 쇼츠를 올리는 채널</p>
+    <a class="yt-promo-go" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener noreferrer">세종 똑순이 유튜브 보러 가기</a>
+  </footer>
+
+</div>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 저장소 (localStorage가 막히면 메모리로) ---------- */
+  var store = (function(){
+    try{
+      var s = window.localStorage;
+      s.setItem('__t__','1'); s.removeItem('__t__');
+      return s;
+    }catch(e){ return null; }
+  })();
+  var mem = {};
+  function kget(k){
+    try{ if(store) return store.getItem(k); }catch(e){}
+    return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null;
+  }
+  function kset(k,v){
+    try{ if(store){ store.setItem(k,v); return; } }catch(e){}
+    mem[k] = v;
+  }
+  function kdel(k){
+    try{ if(store){ store.removeItem(k); return; } }catch(e){}
+    delete mem[k];
+  }
+  function kkeys(){
+    var out = [], i, k;
+    if(store){
+      try{
+        for(i = 0; i < store.length; i++){ k = store.key(i); if(k) out.push(k); }
+        return out;
+      }catch(e){}
+    }
+    for(k in mem){ if(Object.prototype.hasOwnProperty.call(mem,k)) out.push(k); }
+    return out;
+  }
+
+  var P = 'dg:item:';
+  var BASE = 'https://www.daangn.com/kr/search/buy-sell/?q=';
+  function q(str){
+    return BASE + encodeURIComponent(str).replace(/%20/g, '+');
+  }
+  function itemQuery(name){ return '세종 ' + name + ' 나눔'; }
+  function clean(s){ return String(s || '').replace(/\s+/g,' ').trim().slice(0,20); }
+
+  var input = document.getElementById('itemInput');
+  var go = document.getElementById('itemGo');
+  var goLabel = document.getElementById('itemGoLabel');
+  var savedWrap = document.getElementById('savedWrap');
+  var savedBox = document.getElementById('saved');
+
+  function updateGo(){
+    var name = clean(input.value);
+    if(name){
+      go.href = q(itemQuery(name));
+      goLabel.textContent = '세종 「' + name + '」 나눔 열기';
+    }else{
+      go.href = q('세종 나눔');
+      goLabel.textContent = '세종 나눔 열기';
+    }
+  }
+
+  function listing(){
+    var out = [], ks = kkeys().sort(), i, v;
+    for(i = 0; i < ks.length; i++){
+      if(ks[i].indexOf(P) === 0){
+        v = kget(ks[i]);
+        if(v) out.push(v);
+      }
+    }
+    return out;
+  }
+
+  function saveItem(name){
+    name = clean(name);
+    if(!name) return;
+    kset(P + encodeURIComponent(name), name);
+    renderSaved();
+  }
+
+  function renderSaved(){
+    var items = listing(), i, name, row, a, del;
+    savedBox.innerHTML = '';
+    savedWrap.hidden = (items.length === 0);
+    for(i = 0; i < items.length; i++){
+      name = items[i];
+      row = document.createElement('div'); row.className = 'savedRow';
+      a = document.createElement('a');
+      a.className = 'btn savedGo'; a.href = q(itemQuery(name));
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = name;
+      del = document.createElement('button');
+      del.type = 'button'; del.className = 'del'; del.textContent = '✕';
+      del.setAttribute('data-name', name);
+      del.setAttribute('aria-label', name + ' 지우기');
+      row.appendChild(a); row.appendChild(del);
+      savedBox.appendChild(row);
+    }
+  }
+
+  savedBox.addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== savedBox && !(t.classList && t.classList.contains('del'))) t = t.parentNode;
+    if(t && t !== savedBox && t.classList && t.classList.contains('del')){
+      kdel(P + encodeURIComponent(t.getAttribute('data-name') || ''));
+      renderSaved();
+    }
+  });
+
+  input.addEventListener('input', function(){
+    updateGo();
+    try{ window.sessionStorage.setItem('dg:draft', input.value); }catch(e){}
+  });
+  input.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); go.click(); }
+  });
+  go.addEventListener('click', function(){ saveItem(input.value); });
+
+  try{
+    var d = window.sessionStorage.getItem('dg:draft');
+    if(d) input.value = d;
+  }catch(e){}
+
+  updateGo();
+  renderSaved();
+})();
+</script>
 </body>
 </html>

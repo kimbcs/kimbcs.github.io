@@ -1,17 +1,394 @@
-<!DOCTYPE html>
-<html lang="ko">
+<!doctype html>
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>고압의 물과 얼음 — 세종 똑순이</title>
-<meta name="description" content="물은 압력이 세지면 얼음이 스물여섯 가지로 갈아탑니다.">
+<title>고압의 물과 얼음</title>
+<style>
+/* ─────────────────────────────────────────────
+   《고압의 물과 얼음》
+   빙하 코어 · 실험 노트.
+   종이 결 위에 남색 하나, 압력이 오를수록 진해지는 계단색.
+   ───────────────────────────────────────────── */
+:root{
+  --ui:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --serif:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;
+  --mono:"JetBrains Mono","D2Coding",ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --bg:#f2f5f6; --bg2:#e9eff1; --sheet:#fbfcfc; --sheet2:#ffffff;
+  --ink:#152630; --dim:#4b5e68; --faint:#75858d;
+  --accent:#1c4e6e; --accent2:#2f6f92; --ice:#6f95a9;
+  --line:#d0dbe0; --hair:#e0e7ea;
+  --ok:#3f6b4c; --warn:#8a5316;
+
+  --t-liq:#cfe2ec;  --d-liq:#2c5f7a;
+  --t-ih:#ccd7e0;   --d-ih:#3a5566;
+  --t-iii:#e0d5a6;  --d-iii:#6d5a12;
+  --t-v:#e6ccd4;    --d-v:#7a3d4d;
+  --t-vi:#c9dfd2;   --d-vi:#2c5c45;
+  --t-vii:#efcabf;  --d-vii:#8a3b25;
+  --t-viii:#d6d0e5; --d-viii:#4a3f74;
+  --t-x:#ecd39b;    --d-x:#7a5410;
+  --t-xxii:#ecb98c; --d-xxii:#8a4515;
+
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d171d; --bg2:#132029; --sheet:#16242c; --sheet2:#1b2b34;
+    --ink:#e8eef0; --dim:#a2b2b9; --faint:#7c8e96;
+    --accent:#8fc0d8; --accent2:#6ea6c2; --ice:#6b93a6;
+    --line:#27363e; --hair:#1f2d35;
+    --ok:#8dc39c; --warn:#d6a35f;
+
+    --t-liq:#1e3a4a;  --d-liq:#8fc4dc;
+    --t-ih:#27363f;   --d-ih:#a8c0cf;
+    --t-iii:#3a3520;  --d-iii:#d6c187;
+    --t-v:#3a2a31;    --d-v:#d9a7b6;
+    --t-vi:#1f3a2c;   --d-vi:#96caae;
+    --t-vii:#3d2a23;  --d-vii:#e0a794;
+    --t-viii:#2f2a3f; --d-viii:#b8aede;
+    --t-x:#3a3220;    --d-x:#e2c98a;
+    --t-xxii:#3f2a1c; --d-xxii:#e6ab7c;
+
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  }
+}
+[data-tone="liq"]{--ph:var(--t-liq);--phd:var(--d-liq)}
+[data-tone="ih"]{--ph:var(--t-ih);--phd:var(--d-ih)}
+[data-tone="iii"]{--ph:var(--t-iii);--phd:var(--d-iii)}
+[data-tone="v"]{--ph:var(--t-v);--phd:var(--d-v)}
+[data-tone="vi"]{--ph:var(--t-vi);--phd:var(--d-vi)}
+[data-tone="vii"]{--ph:var(--t-vii);--phd:var(--d-vii)}
+[data-tone="viii"]{--ph:var(--t-viii);--phd:var(--d-viii)}
+[data-tone="x"]{--ph:var(--t-x);--phd:var(--d-x)}
+[data-tone="xxii"]{--ph:var(--t-xxii);--phd:var(--d-xxii)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--ui);font-size:18px;line-height:1.6;color:var(--ink);
+  background-color:var(--bg);background-image:var(--grain);background-size:170px 170px;
+  padding-bottom:calc(42px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.app{max-width:780px;margin:0 auto;padding:0}
+button{font:inherit;color:inherit}
+
+/* ── 머리 ── */
+header{padding:calc(15px + env(safe-area-inset-top)) 18px 12px}
+.kick{margin:0 0 6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ice)}
+h1{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.22;margin:0;letter-spacing:-.6px}
+.sub{margin:7px 0 0;font-size:14.5px;line-height:1.5;color:var(--dim)}
+.vbar{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:11px 0 0;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--faint)}
+.vbar b{color:var(--accent);font-weight:600}
+
+/* ── 탭 ── */
+.tabs{position:sticky;top:0;z-index:40;display:flex;gap:1px;padding:0 10px;
+  background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:54px;padding:0 11px;border:0;border-bottom:2px solid transparent;
+  background:none;color:var(--dim);font-size:15px;font-weight:500;letter-spacing:-.3px;
+  white-space:nowrap;cursor:pointer}
+.tab[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+main{padding:0 16px}
+.scr{display:none}
+.scr[data-on]{display:block}
+
+/* ── 구역 머리 ── */
+.sh{padding:20px 0 0}
+.kick2{margin:0 0 5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--ice)}
+.sh h2{font-family:var(--serif);font-weight:600;font-size:23px;margin:0;letter-spacing:-.5px;line-height:1.3}
+.lede{margin:7px 0 0;font-size:15.5px;line-height:1.6;color:var(--dim);word-break:keep-all}
+
+/* ── 온도 고르기 ── */
+.tempbox{margin:16px 0 0;padding:12px;border:1px solid var(--hair);border-radius:12px;background:var(--sheet)}
+.tlbl{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--faint);margin:0 0 8px}
+.tchips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tchip{min-height:54px;border:1px solid var(--line);border-radius:9px;background:var(--sheet2);
+  color:var(--dim);font-size:16px;font-weight:500;letter-spacing:-.3px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px}
+.tchip i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.02em}
+.tchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tchip[aria-pressed="true"] i{color:rgba(255,255,255,.72)}
+@media (prefers-color-scheme: dark){
+  .tchip[aria-pressed="true"]{background:var(--accent);color:#0d171d}
+  .tchip[aria-pressed="true"] i{color:rgba(13,23,29,.7)}
+}
+.thint{margin:9px 2px 0;font-size:14px;line-height:1.6;color:var(--faint);word-break:keep-all}
+
+/* ── 판독 카드 ── */
+.readout{position:relative;margin:14px 0 0;padding:16px 16px 15px;overflow:hidden;
+  border:1px solid var(--line);border-radius:14px;background:var(--sheet)}
+.readout::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ph)}
+.readout::after{content:"";position:absolute;left:0;right:0;top:0;height:150px;
+  background:linear-gradient(180deg,var(--ph),transparent);opacity:.34;pointer-events:none}
+.readout>*{position:relative;z-index:1}
+.rotop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 2px}
+.rlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--phd);opacity:.85}
+.rspec{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint)}
+.pval{display:flex;align-items:baseline;gap:7px;margin:0}
+.pval b{font-family:var(--mono);font-size:37px;font-weight:500;letter-spacing:-1.4px;line-height:1.06;
+  font-feature-settings:"tnum"}
+.pval span{font-size:16px;color:var(--dim)}
+.palt{margin:3px 0 0;font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--faint)}
+.sname{font-family:var(--serif);font-weight:600;font-size:33px;line-height:1.18;letter-spacing:-1px;
+  margin:15px 0 0;color:var(--ink)}
+.sbadge[hidden]{display:none}
+.sbadge{display:inline-block;vertical-align:7px;margin-left:9px;transform:rotate(-3.5deg);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--warn);
+  border:1.5px solid var(--warn);border-radius:3px;padding:1px 6px}
+.ssub{margin:2px 0 0;font-size:14px;color:var(--phd)}
+.facts{display:grid;gap:0;margin:14px 0 0}
+.facts>div{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--hair)}
+.facts dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--faint);padding-top:4px}
+.facts dd{margin:0;font-size:16.5px;line-height:1.45;word-break:keep-all}
+.sdesc{margin:14px 0 0;font-size:16.5px;line-height:1.75;word-break:keep-all}
+.sline{margin:11px 0 0;font-size:14.5px;line-height:1.55;color:var(--dim);
+  padding:8px 11px;border-radius:8px;background:var(--bg2)}
+.sline b{color:var(--accent);font-family:var(--mono);font-weight:600}
+.sfact{margin:11px 0 0;padding:10px 12px;border-left:3px solid var(--phd);
+  border-radius:0 8px 8px 0;background:var(--bg2);font-size:15px;line-height:1.65;color:var(--dim);
+  word-break:keep-all}
+
+/* ── 슬라이더 ── */
+.slidebox{margin:20px 0 0}
+.marks{position:relative;height:17px;margin:0 15px}
+.marks span{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.02em;color:var(--faint);white-space:nowrap}
+.marks span.end{transform:none;left:auto;right:0}
+.marks span.first{transform:none}
+.track{position:relative;height:46px;display:flex;align-items:center;margin:1px 0}
+.tlayer{position:relative;width:100%;margin:0 15px;height:22px}
+.tbar{position:absolute;inset:0;display:flex;border-radius:11px;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(20,40,56,.16)}
+.seg{height:100%;flex:0 0 auto}
+.seg.lbl{display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:10px;letter-spacing:.04em;color:rgba(20,40,56,.72)}
+@media (prefers-color-scheme: dark){
+  .seg.lbl{color:rgba(232,238,240,.8)}
+}
+.ttick{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.26;z-index:2}
+.tcur{position:absolute;top:50%;width:32px;height:32px;margin-left:-16px;margin-top:-16px;
+  border-radius:50%;background:var(--sheet2);border:2.5px solid var(--accent);
+  box-shadow:0 1px 5px rgba(12,30,42,.3);pointer-events:none;z-index:3}
+#pr{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;margin:0;
+  opacity:0;cursor:pointer;z-index:4;-webkit-appearance:none;appearance:none;background:none}
+.slhint{display:flex;justify-content:space-between;margin:2px 15px 0;font-family:var(--mono);
+  font-size:10.5px;color:var(--faint);letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 0}
+.lg{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--dim);
+  border:1px solid var(--hair);border-radius:20px;padding:3px 9px 3px 5px;background:var(--sheet)}
+.lg i{width:12px;height:12px;border-radius:3px;display:block}
+.lg[data-now="1"]{border-color:var(--accent);color:var(--ink);font-weight:600}
+
+.jumps{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px -16px 0;
+  padding:0 16px 4px;scrollbar-width:none}
+.jumps::-webkit-scrollbar{display:none}
+.jmp{flex:0 0 auto;min-height:56px;min-width:86px;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:1px;padding:7px 11px;
+  border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);
+  cursor:pointer;text-align:left}
+.jmp b{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.3px}
+.jmp i{font-style:normal;font-size:11px;color:var(--faint);white-space:nowrap}
+.jmp[aria-pressed="true"]{border-color:var(--accent);background:var(--bg2)}
+
+/* ── 그림 ── */
+.figcard{margin:18px 0 0;border:1px solid var(--hair);border-radius:12px;background:var(--sheet);
+  overflow:hidden}
+.figbox{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:var(--sheet2)}
+.figbox img{display:block;width:240%;max-width:none;height:auto}
+@media (prefers-color-scheme: dark){
+  /* 어두운 화면에서는 종이 도면을 어둡게 뒤집어 눈이 부시지 않게 */
+  .figbox img{filter:invert(1) hue-rotate(180deg) saturate(.92) brightness(1.02)}
+}
+.figcap{margin:0;padding:10px 13px 12px;font-size:13px;line-height:1.6;color:var(--faint);
+  border-top:1px solid var(--hair);word-break:keep-all}
+.fignote{margin:6px 0 0;font-family:var(--mono);font-size:10.5px;color:var(--ice)}
+
+/* ── 티저 ── */
+.teaser{margin:18px 0 0;padding:14px;border:1px dashed var(--accent);border-radius:12px;
+  background:var(--sheet)}
+.tk{margin:0 0 4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--accent)}
+.tt{margin:0;font-size:15.5px;line-height:1.7;word-break:keep-all}
+.tt b{color:var(--accent)}
+.tbtn{margin:10px 0 0;min-height:48px;padding:0 16px;border:1px solid var(--accent);border-radius:9px;
+  background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme: dark){.tbtn{color:#0d171d}}
+
+/* ── 접기 ── */
+.fold{margin:18px 0 0;border-top:1px solid var(--line);padding:0 0 6px}
+.fold>summary{min-height:54px;display:flex;align-items:center;gap:8px;cursor:pointer;
+  font-size:16px;font-weight:600;letter-spacing:-.3px;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"＋";font-family:var(--mono);color:var(--accent);font-size:15px;width:16px}
+.fold[open]>summary::before{content:"−"}
+.fold .inn{padding:2px 2px 8px;font-size:15.5px;line-height:1.8;color:var(--dim);word-break:keep-all}
+.fold .inn p{margin:0 0 10px}
+.fold .inn b{color:var(--ink)}
+
+/* ── 검색 ── */
+.searchrow{position:relative;margin:16px 0 0}
+input[type=search]{width:100%;height:54px;border-radius:11px;border:1px solid var(--line);
+  background:var(--sheet);color:var(--ink);font-family:var(--ui);font-size:18px;
+  padding:0 46px 0 14px;outline:none;-webkit-appearance:none;appearance:none}
+input[type=search]::placeholder{color:var(--faint);font-size:15.5px}
+input[type=search]:focus{border-color:var(--accent)}
+.searchrow .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;
+  border:0;border-radius:9px;background:none;color:var(--faint);font-size:19px;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:22px;
+  background:var(--sheet);color:var(--dim);font-size:14.5px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#0d171d}}
+.countline{margin:12px 2px 8px;font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.02em}
+.empty{margin:26px 0;padding:22px 16px;text-align:center;color:var(--dim);font-size:15.5px;
+  line-height:1.8;border:1px dashed var(--line);border-radius:12px}
+
+/* ── 얼음 카드 ── */
+.list{display:grid;gap:8px}
+.ice{border:1px solid var(--hair);border-radius:12px;background:var(--sheet);overflow:hidden}
+.ice[hidden]{display:none}
+.ice.open{border-color:var(--line);background:var(--sheet2)}
+.ihead{display:flex;align-items:center;gap:11px;width:100%;min-height:64px;padding:10px 13px;
+  border:0;background:none;text-align:left;cursor:pointer}
+.inum{flex:0 0 auto;width:52px;font-family:var(--mono);font-size:14px;font-weight:600;
+  color:var(--phd);letter-spacing:-.3px}
+.itxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.inm{font-size:18.5px;font-weight:600;letter-spacing:-.4px;word-break:keep-all}
+.irng{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:0}
+.ibadge{flex:0 0 auto;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--warn);
+  border:1px solid var(--warn);border-radius:20px;padding:2px 7px;white-space:nowrap}
+.ibadge.b2{color:var(--accent);border-color:var(--accent)}
+.itri{flex:0 0 auto;width:10px;height:10px;border-right:1.5px solid var(--faint);
+  border-bottom:1.5px solid var(--faint);transform:rotate(45deg);transition:transform .2s;margin-left:2px}
+.ice.open .itri{transform:rotate(-135deg)}
+.ibody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}
+.ice.open .ibody{grid-template-rows:1fr}
+.ibody>.iin{overflow:hidden}
+.ibody .pad{padding:2px 15px 16px}
+.ifeat{display:inline-block;margin:10px 0 0;padding:4px 10px;border-radius:8px;background:var(--ph);
+  color:var(--ink);font-size:13.5px;line-height:1.5}
+.imore{margin:11px 0 0;font-size:15px;line-height:1.78;color:var(--dim);word-break:keep-all}
+.imore p{margin:0 0 9px}
+.ilink{margin:10px 0 0;font-size:13px;color:var(--faint)}
+
+/* ── 논문 ── */
+.paper{padding:16px;border:1px solid var(--hair);border-radius:12px;background:var(--sheet)}
+.pno{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.06em;margin:0 0 5px}
+.ptitle{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.35;margin:0;
+  letter-spacing:-.5px;word-break:keep-all}
+.pmeta{margin:7px 0 0;font-size:13px;color:var(--faint);font-family:var(--mono);letter-spacing:-.01em}
+.pmeta b{color:var(--ink);font-weight:600;font-family:var(--ui);font-size:14px;letter-spacing:-.2px}
+.pauth{margin:5px 0 0;font-size:13.5px;line-height:1.55;color:var(--faint);word-break:keep-all}
+.pgist{margin:11px 0 0;font-size:15.5px;line-height:1.78;word-break:keep-all}
+.pwhy{margin:10px 0 0;padding:9px 12px;border-left:3px solid var(--accent);background:var(--bg2);
+  border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.7;color:var(--dim);word-break:keep-all}
+.pwhy span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);margin:0 0 3px}
+.plink{margin:11px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.9;word-break:break-all}
+.plink a{color:var(--accent2);text-decoration:none;border-bottom:1px solid var(--hair)}
+
+/* ── 산업 ── */
+.ind{padding:15px 16px;border:1px solid var(--hair);border-radius:12px;background:var(--sheet)}
+.ihead2{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ihead2 h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:0;letter-spacing:-.4px}
+.ipress{font-family:var(--mono);font-size:12.5px;color:var(--accent);white-space:nowrap}
+.iscale{position:relative;height:13px;margin:11px 0 0;border-radius:7px;background:var(--bg2);overflow:hidden}
+.iscale i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--accent2);opacity:.5}
+.iscale i.dot{border-radius:50%;width:8px;opacity:.9}
+.axisbox{padding:0 16px;margin:16px 0 0}
+.axis{position:relative;height:18px;border-bottom:1px solid var(--line)}
+.axis::before{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:var(--line)}
+.axl{position:absolute;bottom:0;transform:translateX(-50%);font-family:var(--mono);font-size:10px;
+  color:var(--faint);white-space:nowrap}
+.axl:first-child{transform:none}
+.axl.end{transform:translateX(-100%)}
+.imeta{margin:6px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.idesc{margin:10px 0 0;font-size:15.5px;line-height:1.75;word-break:keep-all}
+.inote{margin:9px 0 0;font-size:14px;line-height:1.7;color:var(--dim);padding-left:10px;
+  border-left:2px solid var(--line);word-break:keep-all}
+.farmbox{margin:18px 0 0;padding:15px;border-radius:12px;border:1px solid var(--line);background:var(--bg2)}
+.farmbox p{margin:0;font-size:15px;line-height:1.78;color:var(--dim);word-break:keep-all}
+
+/* ── 정정표 ── */
+.corr{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.corr li{position:relative;padding:13px 14px;border:1px solid var(--hair);border-radius:11px;
+  background:var(--sheet)}
+.corr .cm{position:absolute;right:11px;top:11px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.08em;border-radius:20px;padding:2px 8px;border:1px solid}
+.corr .v-ok .cm{color:var(--ok);border-color:var(--ok)}
+.corr .v-fix .cm{color:var(--warn);border-color:var(--warn)}
+.corr .v-term .cm{color:var(--accent);border-color:var(--accent)}
+.csay{margin:0 54px 0 0;font-size:15px;line-height:1.6;color:var(--faint);word-break:keep-all}
+.csay span{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  color:var(--faint);margin-right:6px}
+.creal{margin:7px 0 0;font-size:16px;line-height:1.6;font-weight:600;word-break:keep-all}
+.creal span{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  color:var(--accent);margin-right:6px;font-weight:400}
+.cnote{margin:8px 0 0;font-size:14px;line-height:1.72;color:var(--dim);word-break:keep-all}
+
+/* ── 목록 · 표 ── */
+.plist{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.plist li{padding:11px 13px;border:1px solid var(--hair);border-radius:10px;background:var(--sheet)}
+.plist .pt{font-size:15.5px;font-weight:600;letter-spacing:-.3px;margin:0 0 3px}
+.plist .pd{margin:0;font-size:14.5px;line-height:1.7;color:var(--dim);word-break:keep-all}
+.utab{display:grid;gap:0;border-top:1px solid var(--hair)}
+.utab .ur{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.utab .uu{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.utab .uv{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:right}
+.utab .us{grid-column:1/-1;font-size:13px;color:var(--dim)}
+.reflist{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.65}
+.reflist li{display:flex;gap:7px;padding:7px 0;border-bottom:1px solid var(--hair);color:var(--dim);
+  word-break:break-word}
+.reflist .rn{flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:2px}
+.reflist a{color:var(--accent2);text-decoration:none}
+
+/* ── 꼬리 ── */
+footer{margin:30px 0 0;padding:16px 0 0;border-top:1px solid var(--line);
+  font-size:12.5px;line-height:1.7;color:var(--faint)}
+footer b{color:var(--dim);font-weight:600}
+.sec{margin:22px 0 0}
+.sec-h{margin:0 0 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--ice)}
+.sec-h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 10px;letter-spacing:-.4px}
+.foot-nav{margin:20px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.foot-nav button{min-height:50px;padding:0 15px;border:1px solid var(--line);border-radius:10px;
+  background:var(--sheet);color:var(--accent);font-size:14.5px;cursor:pointer}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:28px 16px 0;padding:16px 0 calc(24px + env(safe-area-inset-bottom));border-top:3px double var(--line);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--dim);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:#ffffff;text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:10px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-color-scheme: dark){.yt-promo .yt-promo-go{color:#0d171d}}
+</style>
+<style id="promo-css">
+.promo{margin:28px 16px 0;box-sizing:border-box;width:calc(100% - 32px);max-width:100%;padding:20px 18px 22px;background:var(--sheet);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--dim);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--accent);border-radius:12px;background:transparent;color:var(--accent);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="슬라이더를 밀어 1기압부터 1,000만 기압까지 직접 실험해 보세요.">
 <link rel="canonical" href="https://kimbcs.github.io/high-pressure-ice/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🧊 고압의 물과 얼음">
-<meta property="og:description" content="물은 압력이 세지면 얼음이 스물여섯 가지로 갈아탑니다.">
+<meta property="og:title" content="🧊 고압의 물과 얼음 — 물에 압력을 주면 얼음이 26가지로?">
+<meta property="og:description" content="슬라이더를 밀어 1기압부터 1,000만 기압까지 직접 실험해 보세요.">
 <meta property="og:url" content="https://kimbcs.github.io/high-pressure-ice/">
 <meta property="og:image" content="https://kimbcs.github.io/high-pressure-ice/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +396,674 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="고압의 물과 얼음 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🧊 고압의 물과 얼음">
-<meta name="twitter:description" content="물은 압력이 세지면 얼음이 스물여섯 가지로 갈아탑니다.">
+<meta name="twitter:title" content="🧊 고압의 물과 얼음 — 물에 압력을 주면 얼음이 26가지로?">
+<meta name="twitter:description" content="슬라이더를 밀어 1기압부터 1,000만 기압까지 직접 실험해 보세요.">
 <meta name="twitter:image" content="https://kimbcs.github.io/high-pressure-ice/poster.png">
 <meta name="twitter:image:alt" content="고압의 물과 얼음 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#14586B;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="고압의 물과 얼음 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🧊</span> 고압의 물과 얼음</h1>
-    <p class="lead">물은 압력이 세지면 얼음이 스물여섯 가지로 갈아탑니다. 슬라이더를 밀어 1기압부터 1,000만 기압까지 직접 실험해 보세요.</p>
-  </header>
-  <ul class="points">
-      <li>얼음 26종·논문 8편</li>
-      <li>상온 1만 기압은 얼음 VI, VII은 2만 기압 안팎</li>
-      <li>얼음 밀도와 결정 구조까지</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
-  </section>
+<body>
+<div class="app">
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
+<header>
+  <p class="kick">빙하 코어 · 실험 노트</p>
+  <h1>고압의 물과 얼음</h1>
+  <p class="sub">1기압에서 1,000만 기압까지 — 압력을 올리면 물이 어떤 얼음이 되는지</p>
+  <div class="vbar">
+    <b>판 1.0</b><span>2026-12-16</span><span>얼음 26종</span><span>논문 8편</span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="화면 고르기">
+  <button class="tab" data-s="s1" aria-pressed="true">압력</button>
+  <button class="tab" data-s="s2" aria-pressed="false">얼음 도감</button>
+  <button class="tab" data-s="s3" aria-pressed="false">논문</button>
+  <button class="tab" data-s="s4" aria-pressed="false">산업</button>
+  <button class="tab" data-s="s5" aria-pressed="false">노트</button>
+</nav>
+
+<main>
+
+<!-- ══════════ ① 압력 ══════════ -->
+<section class="scr" id="s1" data-on>
+  <div class="sh">
+    <p class="kick2">① 압력 실험</p>
+    <h2>슬라이더를 밀어 보세요</h2>
+    <p class="lede">같은 물이라도 압력과 온도가 달라지면 다른 얼음이 됩니다. 온도를 고르고 압력을 밀어 보세요.</p>
+  </div>
+
+  <div class="tempbox">
+    <span class="tlbl">온도</span>
+    <div class="tchips" role="group" aria-label="온도 고르기">
+      <button class="tchip" data-t="cold" aria-pressed="true"><span>−22℃</span><i>251 K</i></button>
+      <button class="tchip" data-t="zero" aria-pressed="false"><span>0℃</span><i>273 K</i></button>
+      <button class="tchip" data-t="room" aria-pressed="false"><span>상온 25℃</span><i>298 K</i></button>
+    </div>
+    <p class="thint" id="thint"></p>
+  </div>
+
+  <article class="readout" id="ro" data-tone="ih">
+    <div class="rotop">
+      <span class="rlab">지금 압력</span>
+      <span class="rspec" id="rspec">시료 No. 01</span>
+    </div>
+    <p class="pval"><b id="pnum">1</b><span>기압</span></p>
+    <p class="palt" id="palt">0.10 MPa</p>
+    <h2 class="sname" id="sname">얼음 Ih<span class="sbadge" id="sbadge" hidden>논쟁 중</span></h2>
+    <p class="ssub" id="ssub">보통 얼음</p>
+    <dl class="facts">
+      <div><dt>밀도</dt><dd id="fden">0.917 g/cm³</dd></div>
+      <div><dt>온도</dt><dd id="ftem">0 ~ −22℃</dd></div>
+      <div><dt>구조</dt><dd id="fstr">육방정 P6₃/mmc</dd></div>
+    </dl>
+    <p class="sdesc" id="sdesc"></p>
+    <p class="sline" id="smelt"></p>
+    <p class="sfact" id="sfact"></p>
+  </article>
+
+  <div class="slidebox">
+    <div class="marks" id="marksUp"><span class="first" data-p="1" data-x="0.000" style="left:0.000%" title="1기압 — 우리 주변">1</span>
+        <span data-p="2086" data-x="47.419" style="left:47.419%" title="2,086기압 — 얼음 Ih·III·액체 삼중점">2,086</span>
+        <span data-p="20000" data-x="61.443" style="left:61.443%" title="2만 기압 — 얼음 VII 등장">2만</span>
+        <span data-p="3000000" data-x="92.530" style="left:92.530%" title="300만 기압 — 얼음 XXII">300만</span></div>
+    <div class="track">
+      <div class="tlayer">
+        <div class="tbar" id="tbar" aria-hidden="true"></div>
+        <div class="tcur" id="tcur" aria-hidden="true"></div>
+      </div>
+      <input id="pr" type="range" min="0" max="1000" step="1" value="0"
+             aria-label="압력 (1기압에서 1,000만 기압까지)" aria-describedby="pnum">
+    </div>
+    <div class="marks" id="marksDn"><span data-p="1000" data-x="42.857" style="left:42.857%" title="1,000기압 — 어는점 약 −9℃">1천</span>
+        <span data-p="6240" data-x="54.217" style="left:54.217%" title="6,240기압 — 얼음 V·VI·액체 삼중점">6,240</span>
+        <span data-p="600000" data-x="82.545" style="left:82.545%" title="60만 기압 — 얼음 X">60만</span></div>
+    <p class="slhint"><span>1기압</span><span>1,000만 기압 · 로그 눈금</span></p>
+  </div>
+
+  <div class="legend" id="legend" aria-label="이 온도에서 나오는 얼음"></div>
+
+  <div class="jumps" id="jumps"><button class="jmp" data-p="1" data-t="0" aria-pressed="false"><b>1기압</b><i>우리 주변</i></button>
+    <button class="jmp" data-p="1000" data-t="429" aria-pressed="false"><b>1,000</b><i>어는점 −9℃</i></button>
+    <button class="jmp" data-p="2086" data-t="474" aria-pressed="false"><b>2,086</b><i>Ih·III 삼중점</i></button>
+    <button class="jmp" data-p="3500" data-t="506" aria-pressed="false"><b>3,500</b><i>III·V 삼중점</i></button>
+    <button class="jmp" data-p="6240" data-t="542" aria-pressed="false"><b>6,240</b><i>V·VI 삼중점</i></button>
+    <button class="jmp" data-p="20000" data-t="614" aria-pressed="false"><b>2만</b><i>VII 등장</i></button>
+    <button class="jmp" data-p="600000" data-t="825" aria-pressed="false"><b>60만</b><i>얼음 X</i></button>
+    <button class="jmp" data-p="3000000" data-t="925" aria-pressed="false"><b>300만</b><i>얼음 XXII</i></button></div>
+
+  <figure class="figcard">
+    <div class="figbox"><img src="phase-map.png" alt="물과 얼음의 압력-온도 지도. 왼쪽 (a)는 1~10,000기압, 오른쪽 (b)는 1만~1,000만기압. 세로축 온도, 가로축 압력(로그)."></div>
+    <figcaption>상도 — 왼쪽 (a)는 1~10,000기압, 오른쪽 (b)는 1만~1,000만기압. 세로축은 온도(℃), 가로축은 압력(기압, 로그)입니다. 융해선(액체와의 경계)은 IAPWS R14-08 국제 표준값으로 계산했고, 나머지 얼음 사이 경계는 문헌값을 잇은 개략선입니다. 저온의 얼음 IX·XI·XV 같은 질서상은 그림을 단순하게 하려고 생략했습니다.
+      <p class="fignote">← 그림을 좌우로 밀면 크게 볼 수 있습니다</p>
+    </figcaption>
+  </figure>
+
+  <div class="teaser">
+    <p class="tk">알고 있으면 좋은 것</p>
+    <p class="tt">통화에서 말씀하신 <b>"1만 기압에서 얼음 VII"</b>은 고쳐야 합니다. 상온 1만 기압은 아직 <b>얼음 VI</b>이고, VII은 2만 기압 안팎에서 나옵니다.</p>
+    <button class="tbtn" data-go="s5">정정표 보기</button>
+  </div>
+
+  <details class="fold">
+    <summary>왜 이렇게 되나 — 수소결합</summary>
+    <div class="inn"><p>물 분자(H₂O)는 산소 하나에 수소 둘이 104.5°로 붙어 있습니다. 그런데 이 분자들이 서로 수소결합으로 손을 잡습니다. 산소 쪽의 (-)와 다른 분자 수소 쪽의 (+)가 당기는 힘입니다.</p>
+<p>비유하자면 철근 없이 나무 막대로만 짠 비계입니다. 나무 막대(수소결합)는 철근(공유결합)보다 훨씬 약합니다. 그런데 이 막대를 정사면체 각도(109.5°)로 엮으면 육각형 고리가 무한히 이어진 성긴 그물이 되고, 가운데가 텅 빕니다. 그물이 성기니 얼음이 물보다 가볍습니다(0.917 vs 1.000 g/cm³).</p>
+<p>압력은 이 그물을 찌그러뜨리고, 부수고, 다시 더 촘촘하게 짜게 만듭니다. 그때마다 새로운 얼음이 나옵니다.</p><p>두 상이 평형을 이루면 dT/dP = ΔV/ΔS 입니다. 얼음이 물이 될 때 부피가 줄면(ΔV &lt; 0), 압력을 올릴수록 그 상전이 온도는 내려갑니다.</p>
+<p>보통 얼음(Ih) 1 g의 부피는 1.091 cm³, 물 1 g은 1.000 cm³입니다. 그래서 압력을 올리면 어는점이 내려갑니다. 얼음이 물보다 무거운 다른 물질은 반대입니다. 이 부호 하나가 이 이야기 전체를 이끕니다.</p></div>
+  </details>
+  <details class="fold">
+    <summary>물은 얼마나 눌릴까</summary>
+    <div class="inn"><p>물의 압축률은 20℃에서 약 4.5×10⁻¹⁰ /Pa, 체적탄성률은 약 2.2 GPa입니다. 1,000기압(약 100 MPa)에서 부피가 약 4% 줄어듭니다(998 → 약 1,040 kg/m³). 그래서 유압 계산에서는 물을 &#x27;비압축성&#x27;으로 놓고 계산해도 실무 오차가 작습니다.</p>
+<p>1,000기압을 걸어도 물은 4%밖에 안 줄어드는데, 얼 때는 9%가 늘어납니다. 즉 &#x27;얼음이 되는 순간&#x27;이 물을 다루는 설비에서 가장 위험한 순간입니다.</p></div>
+  </details>
+  <details class="fold">
+    <summary>4℃가 가장 무거운 이유</summary>
+    <div class="inn"><p>물은 0℃보다 3.98℃에서 더 무겁습니다(999.97 kg/m³). 차가워질수록 육각 고리 조각(얼음 비슷한 구조)이 늘어나 부피가 커지기 때문입니다. 호수 바닥이 4℃로 유지되어 물고기가 겨울을 나는 것도 이 덕분입니다.</p>
+<p>이 최대밀도 온도는 압력이 오르면 내려갑니다. 50기압마다 1℃씩 낮아져 200기압에서 0℃ 근처, 700기압이면 최대밀도점이 아예 사라집니다. 성긴 그물이 압력으로 이미 눌려서 &#x27;추위 때문에 그물이 늘어나는 효과&#x27;가 더 이상 나타나지 않기 때문입니다.</p></div>
+  </details>
+</section>
+
+<!-- ══════════ ② 얼음 도감 ══════════ -->
+<section class="scr" id="s2">
+  <div class="sh">
+    <p class="kick2">② 얼음 도감</p>
+    <h2>얼음 22종 · 비정질 4종</h2>
+    <p class="lede">문헌에 보고된 결정 얼음 22종과 비정질 얼음 4종입니다. 카드를 누르면 밀도·구조·발견 장소가 열립니다.</p>
+  </div>
+
+  <div class="searchrow">
+    <input type="search" id="q" placeholder="VII, 초이온, 플라스틱, 다이아몬드…" autocomplete="off"
+           aria-label="얼음 찾기">
+    <button class="clr" id="qclr" aria-label="지우기" hidden>×</button>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="갈래">
+    <button class="chip" data-f="all" aria-pressed="true">전체</button>
+    <button class="chip" data-f="crystal" aria-pressed="false">결정</button>
+    <button class="chip" data-f="amorphous" aria-pressed="false">비정질</button>
+    <button class="chip" data-f="argue" aria-pressed="false">논쟁 중</button>
+    <button class="chip" data-f="new" aria-pressed="false">새로 발견</button>
+  </div>
+
+  <p class="countline" id="cnt"></p>
+  <div class="list" id="list">
+    <article class="ice" data-tone="ih" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">Ih</span><span class="itxt"><span class="inm">얼음 Ih</span><span class="irng">1 ~ 2,086 기압 · 0℃ ~ −22℃</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>0.917 g/cm³</dd></div><div><dt>온도</dt><dd>0℃ ~ −22℃</dd></div><div><dt>구조</dt><dd>육방정 (P6₃/mmc)</dd></div></dl><p class="ifeat">보통 얼음. 물보다 가볍다</p><div class="imore"><p>104.5°로 붙은 물 분자가 수소결합으로 정사면체 각도(109.5°)로 엮여, 육각 고리가 무한히 이어지는 성긴 그물을 만듭니다. 가운데가 비어 있어 0.917 g/cm³ — 물보다 9% 가볍습니다. 자연계에서 이런 고체는 흔치 않습니다.</p></div><p class="ilink">어디서 — 지구 표면 어디나 — 눈·빙하·구름·냉동고. 광물로도 등록되어 있습니다.</p></div></div></div></article>
+    <article class="ice" data-tone="ih" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">Ic</span><span class="itxt"><span class="inm">얼음 Ic</span><span class="irng">준안정 · −53℃ 이하</span></span><span class="ibadge">준안정</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>0.93 g/cm³</dd></div><div><dt>온도</dt><dd>−53℃ 이하</dd></div><div><dt>구조</dt><dd>입방정 (다이아몬드형)</dd></div></dl><p class="ifeat">구름·눈 속의 미세 얼음</p><div class="imore"><p>물방울이 아주 차갑게 얼 때 나오는 작은 결정입니다. 육각(Ih)이 아니라 입방정으로 자랍니다. 정해진 압력 영역이 없이 준안정으로 나타납니다.</p></div><p class="ilink">어디서 — 구름과 눈 속의 아주 작은 얼음 결정.</p></div></div></div></article>
+    <article class="ice" data-tone="ih" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">II</span><span class="itxt"><span class="inm">얼음 II</span><span class="irng">2,000 ~ 3,500 기압 · −35℃ 이하</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.17~1.19 g/cm³</dd></div><div><dt>온도</dt><dd>−35℃ 이하</dd></div><div><dt>구조</dt><dd>능면체 (R-3c), 수소 질서</dd></div></dl><p class="ifeat">액체와 만나지 않는 얼음</p><div class="imore"><p>II·VIII·IX처럼 수소가 질서대로 정렬한 얼음은 액체와 직접 만나는 영역이 없습니다. 그래서 만들기가 까다롭습니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="iii" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">III</span><span class="itxt"><span class="inm">얼음 III</span><span class="irng">2,086 ~ 3,500 기압 · −22 ~ −17℃</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.16 g/cm³</dd></div><div><dt>온도</dt><dd>−22 ~ −17℃</dd></div><div><dt>구조</dt><dd>정방정 (P4₁2₁2)</dd></div></dl><p class="ifeat">압력이 되살린 얼음. 유전율 117</p><div class="imore"><p>육각 그물을 더 이상 못 버티게 눌러 다른 방식으로 다시 짠 그물입니다. 5·7·8각 고리가 섞여 있고, 유전율이 117로 매우 큽니다(물 80, 보통 얼음 97).</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="v" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">IV</span><span class="itxt"><span class="inm">얼음 IV</span><span class="irng">약 8,100 (준안정) · −80℃ 근처</span></span><span class="ibadge">준안정</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.27 g/cm³</dd></div><div><dt>온도</dt><dd>−80℃ 근처</dd></div><div><dt>구조</dt><dd>능면체 (R-3c)</dd></div></dl><p class="ifeat">핵(씨앗) 없이는 잘 안 생김</p><div class="imore"><p>결정이 자랄 핵(씨앗) 없이는 잘 생기지 않는 준안정 상입니다. 8,100기압 근처, −80℃ 부근에서 나타납니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="v" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">V</span><span class="itxt"><span class="inm">얼음 V</span><span class="irng">3,500 ~ 6,240 기압 · −17 ~ 0℃</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.23 g/cm³</dd></div><div><dt>온도</dt><dd>−17 ~ 0℃</dd></div><div><dt>구조</dt><dd>단사정 (C2/c)</dd></div></dl><p class="ifeat">구조가 가장 복잡(28분자/단위포)</p><div class="imore"><p>알려진 얼음 중 구조가 가장 복잡합니다. 단위포에 물 28분자, 4·5·6·8·9·10·12각 고리가 한꺼번에 들어 있습니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="vi" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">VI</span><span class="itxt"><span class="inm">얼음 VI</span><span class="irng">6,240 ~ 2만 기압 · 0 ~ 82℃</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.31 g/cm³</dd></div><div><dt>온도</dt><dd>0 ~ 82℃</dd></div><div><dt>구조</dt><dd>정방정 (P4₂/nmc)</dd></div></dl><p class="ifeat">두 그물이 겹친 구조. 지구 깊은 곳·얼음 위성</p><div class="imore"><p>서로 얽히지 않은 두 개의 다이아몬드형 그물이 겹쳐 있습니다(자물쇠 두 개를 겹쳐 놓은 형태). 상온에서 0.96 GPa에서 액체와 평형입니다. 지구 깊은 곳과 얼음 위성 내부의 주요 광물이라 지질학에서 특히 중요합니다.</p></div><p class="ilink">어디서 — 지구 전이대·하부 맨틀, 얼음 위성 내부.</p></div></div></div></article>
+    <article class="ice" data-tone="vii" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">VII</span><span class="itxt"><span class="inm">얼음 VII</span><span class="irng">2만 ~ 60만 기압 · 82℃ 이상도 가능</span></span><span class="ibadge b2">광물 등록</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.65 g/cm³</dd></div><div><dt>온도</dt><dd>82℃ 이상도 가능</dd></div><div><dt>구조</dt><dd>입방정 (Pn-3m), 수소 무질서</dd></div></dl><p class="ifeat">다이아몬드 속에서 발견·광물 등록</p><div class="imore"><p>산소가 체심입방(bcc) 격자를 이루고 그 안에 두 개의 얼음 Ic 그물이 서로 관통해 있습니다. 수소는 두 자리 사이를 무질서하게 오가며, 그래서 유전 특성이 주파수에 따라 변합니다(Debye 완화). 밀도는 2~3 GPa에서 1.65, 더 누르면 1.9~2.2 g/cm³까지 올라갑니다.</p><p>2018년 국제광물학회에 정식 광물로 등록됐습니다(등록번호 2017-029). 보츠와나·중국 산 다이아몬드에 갇힌 채 최대 24~25 GPa를 유지한 포유물로 발견되어, 지하 400~800 km에 물이 풍부한 유체 주머니가 있었다는 직접 증거가 됐습니다.</p><p>2025년에는 분자는 격자에 고정된 채 회전만 액체처럼 도는 &#x27;플라스틱 얼음&#x27;으로 관측됐습니다.</p></div><p class="ilink">어디서 — 다이아몬드 속 포유물(보츠와나·중국), 지하 400~800 km.</p></div></div></div></article>
+    <article class="ice" data-tone="viii" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">VIII</span><span class="itxt"><span class="inm">얼음 VIII</span><span class="irng">2만 이상 기압 · −5℃ 이하</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>약 1.66 g/cm³</dd></div><div><dt>온도</dt><dd>−5℃ 이하</dd></div><div><dt>구조</dt><dd>정방정 (I4₁/amd)</dd></div></dl><p class="ifeat">VII의 수소 질서판</p><div class="imore"><p>얼음 VII을 영하로 식히면 수소가 질서 있게 정렬하며 정방정으로 살짝 변형됩니다. 같은 짝이 여럿 있습니다 — XI은 Ih의, IX는 III의, XIII은 V의, XIV는 XII의, XV는 VI의 질서판입니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="iii" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">IX</span><span class="itxt"><span class="inm">얼음 IX</span><span class="irng">2,000 ~ 4,000 기압 · −108℃ 이하</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.16 g/cm³</dd></div><div><dt>온도</dt><dd>−108℃ 이하</dd></div><div><dt>구조</dt><dd>정방정 (P4₁2₁2)</dd></div></dl><p class="ifeat">III의 질서판, 반강유전</p><div class="imore"><p>얼음 III의 수소 질서판입니다. −108℃ 이하의 극저온에서만 나타나고, 반강유전 성질이 있습니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="x" data-kind="crystal" data-argue="1" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">X</span><span class="itxt"><span class="inm">얼음 X</span><span class="irng">40만 ~ 120만 (보통 60만) · 상온~</span></span><span class="ibadge">논쟁 중</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>2.79 g/cm³</dd></div><div><dt>온도</dt><dd>상온~</dd></div><div><dt>구조</dt><dd>입방정 (Pn-3m), 수소 대칭</dd></div></dl><p class="ifeat">수소가 산소 사이 한가운데</p><div class="imore"><p>얼음 VII에서는 수소가 산소-산소 사이 한쪽에 붙어 있습니다(O–H···O). 40~60 GPa를 넘기면 수소가 정확히 중간으로 갑니다(O···H···O). 이때 물 분자는 더 이상 &#x27;분자&#x27;가 아니라 H와 O가 대칭으로 결합한 결정이 됩니다. 최초의 확실한 실험 증거는 1996년 60 GPa에서 적외선 스펙트럼이 뒤집히며 확인됐습니다(D₂O는 70 GPa).</p><p>시작 압력은 문헌에 따라 40~120 GPa로 크게 다릅니다. 2022년 한 연구는 30.9 GPa에서 나왔다고 주장했지만 같은 분야 연구자들이 반박했습니다. 교과서적으로는 60 GPa가 안전한 값입니다.</p></div><p class="ilink">어디서 — 실험실(레이저 가열·다이아몬드 앤빌 셀).</p></div></div></div></article>
+    <article class="ice" data-tone="ih" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XI</span><span class="itxt"><span class="inm">얼음 XI</span><span class="irng">상압 · −200℃</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>0.92 g/cm³</dd></div><div><dt>온도</dt><dd>−200℃</dd></div><div><dt>구조</dt><dd>사방정 (Cmc2₁)</dd></div></dl><p class="ifeat">Ih의 질서판, 강유전</p><div class="imore"><p>보통 얼음(Ih)의 수소를 질서 있게 정렬시킨 판입니다. 상압에서 −200℃로 식히면 나타나고, 강유전 성질이 있습니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="v" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XIII</span><span class="itxt"><span class="inm">얼음 XIII</span><span class="irng">V의 질서판 · 극저온</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.23 g/cm³</dd></div><div><dt>온도</dt><dd>극저온</dd></div><div><dt>구조</dt><dd>단사정</dd></div></dl><p class="ifeat">산·알칼리 도핑이 필요</p><div class="imore"><p>얼음 V의 질서판입니다. 산이나 알칼리를 아주 조금 넣어야(도핑) 만들 수 있습니다.</p></div><p class="ilink">어디서 — 실험실에서만(도핑 필요).</p></div></div></div></article>
+    <article class="ice" data-tone="viii" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XIV</span><span class="itxt"><span class="inm">얼음 XIV</span><span class="irng">XII의 질서판 · 극저온</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.29 g/cm³</dd></div><div><dt>온도</dt><dd>극저온</dd></div><div><dt>구조</dt><dd>사방정</dd></div></dl><p class="ifeat">XII의 질서판</p><div class="imore"><p>얼음 XII의 질서판입니다. XII는 얼음 Ic의 질서판으로, 도핑으로만 만들 수 있는 판입니다.</p></div><p class="ilink">어디서 — 실험실에서만(도핑 필요).</p></div></div></div></article>
+    <article class="ice" data-tone="vi" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XV</span><span class="itxt"><span class="inm">얼음 XV</span><span class="irng">VI의 질서판 · 극저온</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.30 g/cm³</dd></div><div><dt>온도</dt><dd>극저온</dd></div><div><dt>구조</dt><dd>(유사)사방정</dd></div></dl><p class="ifeat">VI의 질서판</p><div class="imore"><p>얼음 VI의 질서판입니다. HCl을 아주 조금 넣은 얼음 VI을 천천히 식혀 만듭니다. 2021년에는 이것과 다른 두 번째 질서판(얼음 XIX)이 보고됐습니다.</p></div><p class="ilink">어디서 — 실험실에서만(도핑 필요).</p></div></div></div></article>
+    <article class="ice" data-tone="ih" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XVI</span><span class="itxt"><span class="inm">얼음 XVI</span><span class="irng">음압·진공 · 극저온</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>0.81 g/cm³</dd></div><div><dt>온도</dt><dd>극저온</dd></div><div><dt>구조</dt><dd>입방정 (Fd-3m)</dd></div></dl><p class="ifeat">가장 가벼운 결정 얼음 (빈 우리 구조)</p><div class="imore"><p>물 분자가 만든 텅 빈 우리 구조입니다. 0.81 g/cm³로 결정 얼음 가운데 가장 가볍습니다. 음압(진공 쪽으로 당기는 힘)에서만 나타납니다.</p></div><p class="ilink">어디서 — 실험실(음압 조건).</p></div></div></div></article>
+    <article class="ice" data-tone="ih" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XVII</span><span class="itxt"><span class="inm">얼음 XVII</span><span class="irng">음압·진공 · 극저온</span></span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>0.85 g/cm³</dd></div><div><dt>온도</dt><dd>극저온</dd></div><div><dt>구조</dt><dd>육방정</dd></div></dl><p class="ifeat">가장 가벼운 얼음 무리</p><div class="imore"><p>XVI와 짝을 이루는 육방정 빈 우리 구조입니다. 0.85 g/cm³로 XVI 다음으로 가볍습니다.</p></div><p class="ilink">어디서 — 실험실(음압 조건).</p></div></div></div></article>
+    <article class="ice" data-tone="x" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XVIII</span><span class="itxt"><span class="inm">얼음 XVIII</span><span class="irng">100만 이상 기압 · 2,000~3,000 K</span></span><span class="ibadge b2">초이온</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>조건 따라 큼 g/cm³</dd></div><div><dt>온도</dt><dd>2,000~3,000 K</dd></div><div><dt>구조</dt><dd>면심입방(fcc) 초이온</dd></div></dl><p class="ifeat">수소가 흐르는 얼음 (2019)</p><div class="imore"><p>산소 원자는 단단한 면심입방 격자로 버티고, 수소(양성자)만 액체처럼 자유롭게 흐릅니다. 철골 구조물은 그대로인데 그 사이로 물이 스며 다니는 상태입니다. 이온 전도도가 100 S/cm 이상으로 흑연·비소 같은 반금속에 맞먹습니다.</p><p>2019년 레이저 충격과 X선 회절로 산소 격자 구조를 실제로 찍어 이름이 붙었습니다. 고체인데도 대류를 하기 때문에, 천왕성·해왕성의 이상한 자기장(기울어진 다극 자기장)을 설명하는 열쇠로 여겨집니다.</p></div><p class="ilink">어디서 — 천왕성·해왕성 내부(추정).</p></div></div></div></article>
+    <article class="ice" data-tone="viii" data-kind="crystal" data-argue="1" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XIX</span><span class="itxt"><span class="inm">얼음 XIX</span><span class="irng">1.6만 ~ 2만 기압 · −173℃ 이하</span></span><span class="ibadge">논쟁 중</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>약 1.32 g/cm³</dd></div><div><dt>온도</dt><dd>−173℃ 이하</dd></div><div><dt>구조</dt><dd>정방정(P-4) 또는 Pbcn — 논쟁 중</dd></div></dl><p class="ifeat">VI의 두 번째 질서판 (2021)</p><div class="imore"><p>HCl을 아주 조금 넣은 얼음 VI을 1.6~2 GPa에서 천천히 식히면, 원래 알던 질서판(얼음 XV)과 다른 질서판이 나옵니다. 단위포가 √2×√2×1로 커집니다.</p><p>다만 Salzmann 팀은 &#x27;수소 질서라기보다 격자가 일그러진 깊은 유리 상태&#x27;라고 반박합니다. 2021년부터 아직 논쟁 중입니다.</p></div><p class="ilink">어디서 — 실험실에서만(도핑 필요).</p></div></div></div></article>
+    <article class="ice" data-tone="x" data-kind="crystal" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XX</span><span class="itxt"><span class="inm">얼음 XX</span><span class="irng">20만 ~ 60만 기압 · 900~1,800 K</span></span><span class="ibadge b2">초이온</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>조건 따라 큼 g/cm³</dd></div><div><dt>온도</dt><dd>900~1,800 K</dd></div><div><dt>구조</dt><dd>체심입방(bcc) 초이온</dd></div></dl><p class="ifeat">초이온의 다른 얼굴 (2021)</p><div class="imore"><p>체심입방 산소 격자 사이로 수소가 흐르는 초이온 얼음입니다. 2021년 정적 압축 실험으로 XVIII(면심입방)과의 안정 영역과 융해선을 쟀습니다. 2024년에는 X선 자유전자 레이저로 상전이 속도까지 쟀습니다(bcc는 26~69 GPa, fcc는 50 GPa 이상).</p><p>학계에서 &#x27;XX&#x27;로 부르는 것이 정착 중입니다(과거 논문에는 XIX로 적힌 것도 있습니다).</p></div><p class="ilink">어디서 — 천왕성·해왕성 내부(추정).</p></div></div></div></article>
+    <article class="ice" data-tone="vi" data-kind="crystal" data-argue="0" data-new="1"><button class="ihead" aria-expanded="false"><span class="inum">XXI</span><span class="itxt"><span class="inm">얼음 XXI</span><span class="irng">1.6만 (1.6 GPa) · 상온</span></span><span class="ibadge">2025 발견</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.413 g/cm³</dd></div><div><dt>온도</dt><dd>상온</dd></div><div><dt>구조</dt><dd>체심정방 (I-42d)</dd></div></dl><p class="ifeat">2025년 발견. 152분자 초대형 단위포</p><div class="imore"><p>상온에서 물을 초압축(supercompression) 하면, 얼음 VI 영역 안에 숨어 있던 준안정 상이 순간적으로 나타납니다. 단위포에 물 152분자가 들어 있는 초대형 구조입니다. 얼음 XXI은 VI으로도, 준안정 VII으로도 변합니다.</p><p>&#x27;상온에서는 준안정 상이 안 나온다&#x27;는 통념을 깬 사례입니다.</p></div><p class="ilink">어디서 — 실험실(동적 다이아몬드 앤빌 셀 + X선 자유전자 레이저).</p></div></div></div></article>
+    <article class="ice" data-tone="xxii" data-kind="crystal" data-argue="1" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">XXII</span><span class="itxt"><span class="inm">얼음 XXII</span><span class="irng">300만 (308 GPa) · 상온</span></span><span class="ibadge">논쟁 중</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>약 4.2 g/cm³</dd></div><div><dt>온도</dt><dd>상온</dd></div><div><dt>구조</dt><dd>사방정 (Pbcm)</dd></div></dl><p class="ifeat">2026년 발견. 가장 무거운 얼음</p><div class="imore"><p>308(5) GPa에서 얼음 X가 일차 상전이로 사방정 얼음 XXII이 됩니다. 340~355 GPa까지 안정하고, 지금까지 관측된 가장 무거운 물 얼음입니다.</p><p>다만 다른 팀은 222(12) GPa부터 입방 대칭이 깨진다고 보고했고, 구조도 Pbcm 또는 P4₂/nnm 중 아직 확정 전입니다. &#x27;얼음 X 다음에 뭐가 오나&#x27;는 2026년 현재 진행형입니다.</p></div><p class="ilink">어디서 — 실험실에서만.</p></div></div></div></article>
+    <article class="ice" data-tone="ih" data-kind="amorphous" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">LDA</span><span class="itxt"><span class="inm">얼음 LDA</span><span class="irng">비정질 · −200℃ 이하</span></span><span class="ibadge">비정질</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>0.94 g/cm³</dd></div><div><dt>온도</dt><dd>−200℃ 이하</dd></div><div><dt>구조</dt><dd>비정질 (저밀도)</dd></div></dl><p class="ifeat">저밀도 비정질 얼음</p><div class="imore"><p>결정이 아니라 &#x27;얼어붙은 액체&#x27;입니다. 물의 저밀도 액체와 같은 구조로 봅니다.</p></div><p class="ilink">어디서 — 실험실 — 수증기를 아주 차가운 판에 응축.</p></div></div></div></article>
+    <article class="ice" data-tone="vi" data-kind="amorphous" data-argue="0" data-new="1"><button class="ihead" aria-expanded="false"><span class="inum">MDA</span><span class="itxt"><span class="inm">얼음 MDA</span><span class="irng">비정질 · −200℃</span></span><span class="ibadge">2023 발견</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.06 g/cm³</dd></div><div><dt>온도</dt><dd>−200℃</dd></div><div><dt>구조</dt><dd>비정질 (중밀도)</dd></div></dl><p class="ifeat">2023년 볼밀로 만든 새 얼음</p><div class="imore"><p>LDA(0.94)와 HDA(1.17) 사이의 빈틈을 채우는 새로운 비정질 얼음입니다. 압축했다가 가열하면 물이 얼 때 나오는 열의 70%에 해당하는 열을 뿜는 고에너지 물질입니다. &#x27;액체 물의 진짜 유리 상태&#x27;일 가능성이 있습니다.</p></div><p class="ilink">어디서 — 실험실 — 스테인리스 볼과 함께 볼밀로 갈아서.</p></div></div></div></article>
+    <article class="ice" data-tone="viii" data-kind="amorphous" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">HDA</span><span class="itxt"><span class="inm">얼음 HDA</span><span class="irng">비정질 · 저온</span></span><span class="ibadge">비정질</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.17 g/cm³</dd></div><div><dt>온도</dt><dd>저온</dd></div><div><dt>구조</dt><dd>비정질 (고밀도)</dd></div></dl><p class="ifeat">고밀도 비정질 얼음</p><div class="imore"><p>저온에서 보통 얼음을 1.6 GPa로 누르면 결정이 무너지며 고밀도 비정질이 됩니다.</p></div><p class="ilink">어디서 — 실험실 — 저온에서 얼음 Ih를 1.6 GPa로 압축.</p></div></div></div></article>
+    <article class="ice" data-tone="x" data-kind="amorphous" data-argue="0" data-new="0"><button class="ihead" aria-expanded="false"><span class="inum">VHDA</span><span class="itxt"><span class="inm">얼음 VHDA</span><span class="irng">비정질 · 저온</span></span><span class="ibadge">비정질</span><span class="itri" aria-hidden="true"></span></button><div class="ibody"><div class="iin"><div class="pad"><dl class="facts"><div><dt>밀도</dt><dd>1.25 g/cm³</dd></div><div><dt>온도</dt><dd>저온</dd></div><div><dt>구조</dt><dd>비정질 (초고밀도)</dd></div></dl><p class="ifeat">초고밀도 비정질 얼음</p><div class="imore"><p>고밀도 비정질(HDA)을 1~2 GPa로 더 누르면 초고밀도 비정질이 됩니다.</p></div><p class="ilink">어디서 — 실험실 — HDA를 1~2 GPa로 더 압축.</p></div></div></div></article>
+  </div>
+  <p class="empty" id="empty" hidden>찾는 얼음이 없습니다.<br>“VII”, “초이온”, “플라스틱”으로 찾아보세요.</p>
+
+  <details class="fold">
+    <summary>이 표의 숫자를 읽는 법</summary>
+    <div class="inn">
+      <p>밀도는 압력에 따라 변합니다. 도감의 값은 <b>대표 조건에서의 값</b>이고, 조건이 다르면 ±10% 이상 차이가 납니다(문헌에 따라 다름).</p>
+      <p>‘등장 압력’은 그 얼음이 문헌에 보고된 압력 범위입니다. 같은 얼음이라도 온도에 따라 범위가 달라집니다. 압력 슬라이더(①)에서 온도를 바꾸면 그 온도에서 실제로 나오는 얼음을 볼 수 있습니다.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ══════════ ③ 논문 ══════════ -->
+<section class="scr" id="s3">
+  <div class="sh">
+    <p class="kick2">③ 최신 연구</p>
+    <h2>논문 8편</h2>
+    <p class="lede">2023년, 2025년, 2026년에 각각 새 얼음이 나왔습니다. 저널명은 굵게, 링크는 DOI입니다.</p>
+  </div>
+  <div class="list" style="margin-top:16px">
+    <article class="paper"><p class="pno">①</p><h3 class="ptitle">중밀도 비정질 얼음(MDA)</h3><p class="pmeta"><b>Science 379, 474–478</b> · 2023</p><p class="pauth">Rosu-Finsen, Davies, Amon, Wu, Sella, Michaelides, Salzmann</p><p class="pgist">영하 200℃에서 보통 얼음을 스테인리스 볼과 함께 볼밀로 갈아 버리면, LDA(0.94)와 HDA(1.17) 사이의 빈틈을 채우는 새로운 비정질 얼음(1.06 g/cm³)이 나옵니다. 압축했다가 가열하면 물이 얼 때 나오는 열의 70%에 해당하는 열을 뿜습니다.</p><p class="pwhy"><span>왜 중요한가</span>&#x27;액체 물의 진짜 유리 상태&#x27;일 가능성이 있어, 물의 액체-액체 상전이 논쟁의 실마리입니다.</p><p class="plink"><a href="https://doi.org/10.1126/science.abq2105" target="_blank" rel="noopener">10.1126/science.abq2105</a></p></article>
+    <article class="paper"><p class="pno">②</p><h3 class="ptitle">플라스틱 얼음 VII</h3><p class="pmeta"><b>Nature 640, 662–667</b> · 2025</p><p class="pauth">Rescigno, Toffano, Ranieri, Andriambariarijaona, Gaal 등</p><p class="pgist">450~600 K, 3~6 GPa에서 중성자 산란으로 관측했습니다. 물 분자는 격자 위치에 고정되어 있는데 분자 회전은 액체처럼 0.5~0.7 피코초마다 빙글 돕니다. 자유 회전이 아니라 &#x27;점프 회전&#x27;입니다.</p><p class="pwhy"><span>왜 중요한가</span>1970년대부터 예측만 되던 상입니다. 얼음 행성의 열전도·점성 모형에 직접 영향을 줍니다.</p><p class="plink"><a href="https://doi.org/10.1038/s41586-025-08750-4" target="_blank" rel="noopener">10.1038/s41586-025-08750-4</a></p></article>
+    <article class="paper"><p class="pno">③</p><h3 class="ptitle">얼음 XXI</h3><p class="pmeta"><b>Nature Materials 25, 302–309</b> · 2026 (온라인 2025-10-10)</p><p class="pauth">Lee, Kim, Kim, Kim, Cho 등 (한국표준과학연구원)</p><p class="pgist">상온에서 물을 초압축하면 얼음 VI 영역 안에 숨어 있던 준안정 얼음 XXI(체심정방 I-42d, 단위포에 물 152분자, 밀도 1.413)이 순간적으로 나타납니다. XXI은 VI으로도, 준안정 VII으로도 변합니다.</p><p class="pwhy"><span>왜 중요한가</span>&#x27;상온에서는 준안정 상이 안 나온다&#x27;는 통념을 깬 사례입니다. 동적 다이아몬드 앤빌 셀 + X선 자유전자 레이저(XFEL)라는 새 실험 기법의 성과입니다.</p><p class="plink"><a href="https://doi.org/10.1038/s41563-025-02364-x" target="_blank" rel="noopener">10.1038/s41563-025-02364-x</a></p></article>
+    <article class="paper"><p class="pno">④</p><h3 class="ptitle">얼음 XXII</h3><p class="pmeta"><b>Nature Materials 25, 1850–1854</b> · 2026</p><p class="pauth">Osmond, Kuzovnikov, Lewis, Shuttleworth, Marqueño 등</p><p class="pgist">308(5) GPa(약 300만 기압)에서 얼음 X가 일차 상전이로 사방정(Pbcm) 얼음 XXII이 됩니다. 340~355 GPa까지 안정하고, 지금까지 관측된 가장 무거운 물 얼음입니다.</p><p class="pwhy"><span>왜 중요한가</span>다른 연구(Salamat, Grande, Tschauner 등, Communications Chemistry 2026)는 222(12) GPa부터 대칭이 깨진다고 보고했습니다. 압력값도 구조 해석도 아직 확정되지 않았습니다.</p><p class="plink"><a href="https://doi.org/10.1038/s41563-026-02732-1" target="_blank" rel="noopener">10.1038/s41563-026-02732-1</a><br><a href="https://doi.org/10.1038/s42004-026-02241-x" target="_blank" rel="noopener">반론 10.1038/s42004-026-02241-x</a></p></article>
+    <article class="paper"><p class="pno">⑤</p><h3 class="ptitle">얼음 VII의 열전도</h3><p class="pmeta"><b>Physical Review Letters 132, 264101</b> · 2024</p><p class="pauth">Wang, Luo, Chen, Zhou, Wang, Wu, Kang, Yu, Sun</p><p class="pgist">50 GPa까지 얼음의 열전도율을 재 보니 20 GPa까지는 압력과 함께 올라가다가 그 위에서 떨어집니다. 수소의 집단적 양자 터널링(수 나노미터 규모의 고리)이 열을 나르는 진동(포논)을 흩뜨리기 때문입니다.</p><p class="pwhy"><span>왜 중요한가</span>얼음 행성의 열 흐름 계산에 직접 쓰입니다. &#x27;압축하면 열이 잘 통한다&#x27;는 단순 법칙이 깨지는 지점입니다.</p><p class="plink"><a href="https://doi.org/10.1103/PhysRevLett.132.264101" target="_blank" rel="noopener">10.1103/PhysRevLett.132.264101</a></p></article>
+    <article class="paper"><p class="pno">⑥</p><h3 class="ptitle">얼음 VI의 두 번째 질서상, 얼음 XIX</h3><p class="pmeta"><b>Nature Communications 12 (1128 · 3162)</b> · 2021</p><p class="pauth">Gasser·Thoeny·Fortes·Loerting / Yamane 등 / Salzmann 등 — 세 팀 동시</p><p class="pgist">HCl을 아주 조금 넣은 얼음 VI을 1.6~2 GPa에서 천천히 식히면, 원래 알던 질서판(얼음 XV)과 다른 질서판(얼음 XIX)이 나옵니다. 단위포가 √2×√2×1로 커집니다.</p><p class="pwhy"><span>왜 중요한가</span>Salzmann 팀은 &#x27;수소 질서라기보다 격자가 일그러진 깊은 유리 상태&#x27;라고 반박합니다. 아직 논쟁 중입니다.</p><p class="plink"><a href="https://doi.org/10.1038/s41467-021-21351-9" target="_blank" rel="noopener">10.1038/s41467-021-21351-9</a></p></article>
+    <article class="paper"><p class="pno">⑦</p><h3 class="ptitle">액체-액체 상전이의 실험 증거</h3><p class="pmeta"><b>Science 370, 978–982</b> · 2020</p><p class="pauth">Kim, Amann-Winkel, Giovambattista, Späh, Perakis, … Nilsson</p><p class="pgist">고밀도 비정질 얼음을 적외선 레이저로 205 K까지 순간 가열(등적 가열, 압력 2.5~3.5 kbar)하면, 저밀도 액체 영역이 20 ns~3 μs에 걸쳐 자라납니다. 결정화(3~50 μs)보다 10배 이상 빠릅니다.</p><p class="pwhy"><span>왜 중요한가</span>물의 70년 숙제였던 &#x27;액체가 두 종류인가&#x27;에 가장 강한 실험 증거입니다. 다만 임계점의 정확한 위치는 아직 논쟁입니다.</p><p class="plink"><a href="https://doi.org/10.1126/science.abb9385" target="_blank" rel="noopener">10.1126/science.abb9385</a></p></article>
+    <article class="paper"><p class="pno">⑧</p><h3 class="ptitle">숫자 검증의 기준이 된 리뷰와 국제 표준</h3><p class="pmeta"><b>J. Chem. Phys. 150, 060901 / IAPWS R14-08</b> · 2019 · 2011</p><p class="pauth">Salzmann, C. G. / 국제수증기물성학회(IAPWS)</p><p class="pgist">상도(phase diagram)의 표준 리뷰와, 삼중점·융해선의 국제 표준값입니다. 이 도감의 융해선 숫자는 모두 IAPWS R14-08 값을 따랐습니다.</p><p class="pwhy"><span>왜 중요한가</span>이 앱의 압력·온도 숫자를 대조한 기준입니다. 문서마다 값이 다를 때 이 값을 우선했습니다.</p><p class="plink"><a href="https://iapws.org/public/documents/MdUFK/MeltSub2011.pdf" target="_blank" rel="noopener">IAPWS R14-08 (PDF)</a></p></article>
+  </div>
+</section>
+
+<!-- ══════════ ④ 산업 ══════════ -->
+<section class="scr" id="s4">
+  <div class="sh">
+    <p class="kick2">④ 실생활과 산업</p>
+    <h2>압력이 돈이 되는 곳</h2>
+    <p class="lede">막대는 위 슬라이더와 같은 눈금(1기압~1,000만 기압)에서의 자리입니다.</p>
+  </div>
+  <div class="axisbox" aria-hidden="true">
+    <div class="axis">
+      <span class="axl" style="left:0">1</span>
+      <span class="axl" style="left:57.14%">1만</span>
+      <span class="axl end" style="left:100%">1,000만 기압</span>
+    </div>
+  </div>
+  <div class="list" style="margin-top:12px">
+    <article class="ind"><div class="ihead2"><h3>워터젯 절단</h3><span class="ipress">2,000~6,000기압</span></div><div class="iscale" aria-hidden="true"><i style="left:47.16%;width:6.82%"></i></div><p class="imeta">200~600 MPa · 상온</p><p class="idesc">물을 0.1~0.3 mm 구멍으로 밀어내 금속·식품을 자릅니다. 식품용은 대개 400 MPa 이하, 최고 사양이 621 MPa입니다.</p><p class="inote">이 압력은 얼음 VI이 나오는 자리입니다. 물을 그만큼 눌러도 4%밖에 안 줄어들어서, 좁은 구멍으로 밀어낼 때 압력이 그대로 살아 있습니다.</p></article>
+    <article class="ind"><div class="ihead2"><h3>HPP 초고압 살균</h3><span class="ipress">4,000~6,000기압</span></div><div class="iscale" aria-hidden="true"><i style="left:51.46%;width:2.52%"></i></div><p class="imeta">400~600 MPa · 5~20℃</p><p class="idesc">가열 없이 세균(Listeria, Salmonella, E. coli)을 사멸합니다. 주스·아보카도·슬라이스 햄·굴에 씁니다. 100 MPa당 약 3℃만 올라갑니다.</p><p class="inote">수확 후 세척·살균 공정의 대안이 될 수 있습니다. 다만 설비 단가가 큽니다.</p></article>
+    <article class="ind"><div class="ihead2"><h3>초임계수</h3><span class="ipress">221기압 이상</span></div><div class="iscale" aria-hidden="true"><i class="dot" style="left:33.49%"></i></div><p class="imeta">22.1 MPa 이상 · 374℃ 이상</p><p class="idesc">기체와 액체의 구분이 사라집니다. 유기물을 태워 없애는 폐수 처리와 발전소 초임계 보일러에 씁니다.</p><p class="inote">압력은 낮지만 온도가 높아, 물이 액체와 기체의 중간 성질을 갖는 자리입니다.</p></article>
+    <article class="ind"><div class="ihead2"><h3>다이아몬드 합성</h3><span class="ipress">5만~6만 기압</span></div><div class="iscale" aria-hidden="true"><i class="dot" style="left:67.13%"></i></div><p class="imeta">5~6 GPa · 1,400℃</p><p class="idesc">흑연을 다이아몬드로 바꿉니다(HPHT 고압고온법의 일반 공정 조건).</p><p class="inote">이 압력·온도는 얼음 VII 영역입니다. 자연 다이아몬드에 갇힌 얼음 VII도 같은 조건에서 만들어졌습니다.</p></article>
+    <article class="ind"><div class="ihead2"><h3>식품 압출·성형</h3><span class="ipress">수천 기압</span></div><div class="iscale" aria-hidden="true"><i style="left:42.86%;width:6.82%"></i></div><p class="imeta">— · —</p><p class="idesc">전분 호화, 육류 조직 개선에 씁니다.</p></article>
+    <article class="ind"><div class="ihead2"><h3>지구·행성 과학</h3><span class="ipress">100만~1,000만 기압</span></div><div class="iscale" aria-hidden="true"><i style="left:85.71%;width:14.29%"></i></div><p class="imeta">100~1,000 GPa · 수천 K</p><p class="idesc">맨틀·핵·얼음 행성 내부를 모형으로 계산하는 압력대입니다.</p><p class="inote">이 구간의 물은 초이온 얼음입니다. 천왕성·해왕성 내부가 이 상태로 추정됩니다.</p></article>
+  </div>
+  <div class="farmbox"><p>농업·식품 현장에서 물을 다룰 때 — 0.1~0.2 GPa(약 1,000~2,000기압) 구간에서 물의 점성이 오히려 떨어지는 이상 구간이 있고, 동결할 때 9% 부푸는 성질은 배관·밸브 설계에 그대로 영향을 줍니다. 또 HPP는 가열 없이 살균하므로 수확 후 세척·살균 공정의 대안으로 검토할 수 있습니다(설비 단가가 큰 것이 걸림돌입니다).</p></div>
+</section>
+
+<!-- ══════════ ⑤ 노트 ══════════ -->
+<section class="scr" id="s5">
+  <div class="sh">
+    <p class="kick2">⑤ 노트</p>
+    <h2>정정표와 남은 물음</h2>
+    <p class="lede">통화에서 나온 뼈대 가운데 고칠 곳, 그리고 아직 확실하지 않은 것들입니다.</p>
+  </div>
+
+  <div class="sec">
+    <p class="sec-h">통화에서 말씀하신 것</p>
+    <ul class="corr"><li class="v-ok"><span class="cm">맞음</span><p class="csay"><span>통화에서</span>1,000기압에서 어는점 영하 9℃쯤</p><p class="creal"><span>실제</span>약 −8.5 ~ −9℃ (IAPWS 계산)</p><p class="cnote">맞습니다. 다만 직선은 아닙니다. 처음에는 100기압당 0.8℃씩 내려가다가 뒤로 갈수록 가팔라져 2,000기압에서 −22℃가 됩니다.</p></li>
+      <li class="v-ok"><span class="cm">맞음</span><p class="csay"><span>통화에서</span>2,000기압 부근에서 얼음 III</p><p class="creal"><span>실제</span>삼중점 2,086기압 · −22.0℃</p><p class="cnote">맞습니다. 영하 22℃의 물은 2,000기압까지는 액체로 버티다가 그 위에서 얼음 III으로 굳습니다.</p></li>
+      <li class="v-ok"><span class="cm">맞음</span><p class="csay"><span>통화에서</span>그 위로 V·VI·VII처럼 물보다 무거운 얼음이 차례로</p><p class="creal"><span>실제</span>3,500 → 6,240 → 2만 기압</p><p class="cnote">맞습니다. 밀도는 1.23 → 1.31 → 1.65 g/cm³로 올라갑니다.</p></li>
+      <li class="v-fix"><span class="cm">수정</span><p class="csay"><span>통화에서</span>1만 기압에서 얼음 VII</p><p class="creal"><span>실제</span>1만 기압(1 GPa) 상온에서는 얼음 VI. VII은 2만 기압(2 GPa) 안팎</p><p class="cnote">고칠 곳입니다. 액체와 만나는 삼중점이 2만 1,870기압·82℃라서, 그 아래에서는 VI이 VII보다 안정합니다. 2025년 논문도 &#x27;상온에서 얼음 VI은 0.96 GPa에서 액체와 평형&#x27;이라고 적습니다.</p></li>
+      <li class="v-term"><span class="cm">용어</span><p class="csay"><span>통화에서</span>60만 기압(60 GPa)에서 얼음 X(초이온 얼음)</p><p class="creal"><span>실제</span>얼음 X는 60 GPa이 맞음. 다만 초이온 얼음은 별개 — 100 GPa·2,000 K 이상의 XVIII/XX</p><p class="cnote">용어를 나눠야 합니다. 얼음 X은 수소결합이 대칭이 된 고체(수소는 격자 안에 고정)이고, 초이온 얼음은 뜨거워서 수소가 액체처럼 흐르는 상태입니다.</p></li></ul>
+  </div>
+
+  <div class="sec">
+    <p class="sec-h">아직 확실하지 않은 것들</p>
+    <ul class="plist"><li><p class="pt">얼음 X의 시작 압력</p><p class="pd">40~120 GPa로 보고가 갈립니다. 2022년 30.9 GPa 주장은 반박됐습니다. 교과서 값은 60 GPa입니다.</p></li>
+      <li><p class="pt">얼음 VI–VII 경계(상온)</p><p class="pd">1.6~2.4 GPa로 문헌마다 다릅니다.</p></li>
+      <li><p class="pt">얼음 XIX의 정체</p><p class="pd">&#x27;질서상&#x27;인가 &#x27;일그러진 유리 상태&#x27;인가 — 2021년부터 논쟁 중입니다.</p></li>
+      <li><p class="pt">얼음 XXII의 압력·구조</p><p class="pd">222 GPa(Pbcm 또는 P4₂/nnm) vs 308 GPa(Pbcm). 2026년 현재 미확정입니다.</p></li>
+      <li><p class="pt">액체-액체 임계점의 위치</p><p class="pd">실험 증거는 강해졌지만 좌표(대략 0.1~0.3 GPa, 180~220 K?)는 미확정입니다.</p></li>
+      <li><p class="pt">각 얼음의 밀도</p><p class="pd">압력·온도에 따라 크게 변합니다. 도감의 값은 대표값이고, 조건이 다르면 ±10% 이상 차이가 납니다.</p></li>
+      <li><p class="pt">얼음 XX의 이름</p><p class="pd">&#x27;XX&#x27;로 부르는 것이 정착 중입니다. 과거 논문에는 XIX로 적힌 것도 있습니다.</p></li></ul>
+  </div>
+
+  <details class="fold">
+    <summary>압력 단위 읽는 법 (기압 ↔ MPa ↔ GPa)</summary>
+    <div class="inn"><div class="utab"><div class="ur"><span class="uu">1 기압(atm)</span><span class="uv">101,325 Pa ≈ 0.101 MPa</span><span class="us">기압으로 1 · 우리 주변</span></div><div class="ur"><span class="uu">1 bar</span><span class="uv">100,000 Pa = 0.1 MPa</span><span class="us">기압으로 0.987 · 업계에서 자주 씀</span></div><div class="ur"><span class="uu">1 MPa</span><span class="uv">10 bar</span><span class="us">기압으로 약 9.87 · 상수도 관망 정도</span></div><div class="ur"><span class="uu">0.1 GPa</span><span class="uv">100 MPa = 1,000 bar</span><span class="us">기압으로 약 987 · 워터젯 하한</span></div><div class="ur"><span class="uu">1 GPa</span><span class="uv">1,000 MPa</span><span class="us">기압으로 약 9,870 (≈1만) · 다이아몬드 합성</span></div><div class="ur"><span class="uu">10 GPa</span><span class="uv">—</span><span class="us">기압으로 약 10만 · 지구 상부 맨틀</span></div><div class="ur"><span class="uu">60 GPa</span><span class="uv">—</span><span class="us">기압으로 약 60만 · 얼음 X</span></div><div class="ur"><span class="uu">100 GPa</span><span class="uv">—</span><span class="us">기압으로 약 100만 · 천왕성 내부</span></div><div class="ur"><span class="uu">308 GPa</span><span class="uv">—</span><span class="us">기압으로 약 300만 · 얼음 XXII</span></div></div></div>
+  </details>
+
+  <details class="fold">
+    <summary>얼음은 눌리면 더 술술 흐른다</summary>
+    <div class="inn"><p>보통 액체는 누르면 뻑뻑해지는데, 물은 273~306 K에서 압력을 올리면 점성이 오히려 떨어집니다. 상온에서 점성 최소점은 약 0.15 GPa(약 1,500기압) 부근이고, 그 위로는 다시 올라갑니다. 확산계수도 298 K에서 약 1 kbar에서 최대가 됩니다.</p>
+<p>성긴 그물에 압력을 주면 그물이 찌그러지면서 오히려 분자가 빠져나갈 틈이 생기고, 그 틈이 다 메워지는 0.15~0.2 GPa 위로는 정상 액체처럼 굳어집니다. 초고압 설비의 누설(seal) 설계가 이 부근에서 가장 까다롭습니다. 반대로 0.2 GPa 이상에서는 물이 &#x27;그냥 무거운 기름&#x27;처럼 행동합니다.</p><p>가설은 이렇습니다. 아주 차가운 물은 고밀도 액체(HDL)와 저밀도 액체(LDL)로 나뉘고, 그 경계가 액체-액체 임계점에서 끝납니다. 2020년 Science 논문이 덩어리(벌크) 상태에서 상전이를 직접 관측했습니다. 다만 임계점의 압력·온도는 아직 확정되지 않았습니다. 논쟁 중으로 보시면 됩니다.</p></div>
+  </details>
+
+  <details class="fold">
+    <summary>행성 속의 얼음 — 초이온</summary>
+    <div class="inn"><p>천왕성·해왕성은 질량의 상당 부분이 물·암모니아·메탄 얼음입니다. 내부는 수백만 기압 + 수천 K입니다.</p>
+<p>초이온 얼음은 고체인데도 대류합니다(지구 맨틀처럼). 액체 금속 외핵처럼 빠르게 흐르지는 않습니다. 이 층의 성질이 두 행성의 이상한 자기장(기울어진 다극 자기장)을 설명하는 열쇠로 여겨집니다.</p></div>
+  </details>
+
+  <details class="fold">
+    <summary>참고문헌 29건</summary>
+    <div class="inn"><ul class="reflist"><li><span class="rn">[1]</span><span>IAPWS, Revised Release on the Pressure along the Melting and Sublimation Curves of Ordinary Water Substance (R14-08, 2011). <a href="https://iapws.org/public/documents/MdUFK/MeltSub2011.pdf" target="_blank" rel="noopener">링크</a></span></li>
+      <li><span class="rn">[2]</span><span>Salzmann, C. G., &quot;Advances in the experimental exploration of water&#x27;s phase diagram&quot;, J. Chem. Phys. 150, 060901 (2019).</span></li>
+      <li><span class="rn">[3]</span><span>Chaplin, M., &quot;Ice phases&quot;, Water Structure and Science (London South Bank University). <a href="https://vitroid.github.io/water-science/water/ice_phases.html" target="_blank" rel="noopener">링크</a></span></li>
+      <li><span class="rn">[4]</span><span>Rosu-Finsen, A. 등, &quot;Medium-density amorphous ice&quot;, Science 379, 474–478 (2023).</span></li>
+      <li><span class="rn">[5]</span><span>Rescigno, M. 등, &quot;Observation of plastic ice VII by quasi-elastic neutron scattering&quot;, Nature 640, 662–667 (2025).</span></li>
+      <li><span class="rn">[6]</span><span>Lee, Y.-H. 등, &quot;Multiple freezing–melting pathways of high-density ice through ice XXI phase at room temperature&quot;, Nature Materials 25, 302–309 (2026).</span></li>
+      <li><span class="rn">[7]</span><span>Osmond, I. 등, &quot;Ultrahigh pressure phase transition in ice&quot;, Nature Materials 25, 1850–1854 (2026).</span></li>
+      <li><span class="rn">[8]</span><span>Salamat, A. 등, &quot;Evidence for symmetry-reduction in solid H₂O above 222 GPa&quot;, Communications Chemistry (2026).</span></li>
+      <li><span class="rn">[9]</span><span>Millot, M. 등, &quot;Nanosecond X-ray diffraction of shock-compressed superionic water ice&quot;, Nature 569, 251–255 (2019). (얼음 XVIII 명명)</span></li>
+      <li><span class="rn">[10]</span><span>Millot, M. 등, &quot;Experimental evidence for superionic water ice using shock compression&quot;, Nature Physics 14, 297–302 (2018).</span></li>
+      <li><span class="rn">[11]</span><span>Prakapenka, V. B. 등, &quot;Structure and properties of two superionic ice phases&quot;, Nature Physics 17, 1233–1238 (2021).</span></li>
+      <li><span class="rn">[12]</span><span>Husband, R. J. 등, &quot;Phase transition kinetics of superionic H₂O ice phases revealed by megahertz X-ray free-electron laser-heating experiments&quot;, Nature Communications 15 (2024).</span></li>
+      <li><span class="rn">[13]</span><span>Wang, Y. 등, &quot;Proton Collective Quantum Tunneling Induces Anomalous Thermal Conductivity of Ice under Pressure&quot;, PRL 132, 264101 (2024).</span></li>
+      <li><span class="rn">[14]</span><span>Tschauner, O. 등, &quot;Ice-VII inclusions in diamonds: Evidence for aqueous fluid in Earth&#x27;s deep mantle&quot;, Science 359, 1136–1139 (2018).</span></li>
+      <li><span class="rn">[15]</span><span>Kim, K. H. 등, &quot;Experimental observation of the liquid-liquid transition in bulk supercooled water under pressure&quot;, Science 370, 978–982 (2020).</span></li>
+      <li><span class="rn">[16]</span><span>Debenedetti, P. G., Stanley, H. E., &quot;Supercooled and glassy water&quot;, Physics Today 56(6), 40 (2003).</span></li>
+      <li><span class="rn">[17]</span><span>Frost, M., Glenzer, S. H., &quot;Isotope effects on the high pressure viscosity of liquid water measured by differential dynamic microscopy&quot;, J. Chem. Phys. (2020).</span></li>
+      <li><span class="rn">[18]</span><span>Gasser, T. M. 등, &quot;Structural characterization of ice XIX as the second polymorph related to ice VI&quot;, Nature Communications 12, 1128 (2021).</span></li>
+      <li><span class="rn">[19]</span><span>Yamane, R. 등, &quot;Experimental evidence for the existence of a second partially-ordered phase of ice VI&quot;, Nature Communications 12 (2021).</span></li>
+      <li><span class="rn">[20]</span><span>Salzmann, C. G. 등, &quot;Structure and nature of ice XIX&quot;, Nature Communications 12, 3162 (2021).</span></li>
+      <li><span class="rn">[21]</span><span>Grande, Z. M. 등, &quot;Pressure-driven symmetry transitions in dense H₂O ice&quot;, Physical Review B 105, 104109 (2022). — 얼음 VIIt(5.1 GPa), 얼음 X(30.9 GPa) 주장. 논쟁 중.</span></li>
+      <li><span class="rn">[22]</span><span>Goncharov, A. F. 등, &quot;Compression of Ice to 210 Gigapascals: Infrared Evidence for a Symmetric Hydrogen-Bonded Phase&quot;, Science 273, 218–220 (1996).</span></li>
+      <li><span class="rn">[23]</span><span>Hashish, M., &quot;Food Processing with UHP Waterjets&quot;, Applied Sciences 15(11), 6246 (2025).</span></li>
+      <li><span class="rn">[24]</span><span>Health Canada, &quot;Foods treated with high pressure processing (HPP)&quot; — 600 MPa 기준. <a href="https://inspection.canada.ca/en/preventive-controls/high-pressure-processing" target="_blank" rel="noopener">링크</a></span></li>
+      <li><span class="rn">[25]</span><span>Kell, G. S., &quot;Density, Thermal Expansivity, and Compressibility of Liquid Water from 0° to 150°C&quot;, J. Chem. Eng. Data 20, 97 (1975).</span></li>
+      <li><span class="rn">[26]</span><span>Cotter, G., A Study of the Change in the Temperature of Maximum Density of Water (2010) — −0.0205℃/bar. 같은 식: Chen &amp; Millero, Limnol. Oceanogr. 31, 657 (1986).</span></li>
+      <li><span class="rn">[27]</span><span>Amagat, E.-H., &quot;On the dilation and compressibility of water and the displacement of its maximum density by pressure&quot;, J. Franklin Inst. (1889) — 200기압에서 0~0.5℃, 700기압에서 최대밀도점 소멸.</span></li>
+      <li><span class="rn">[28]</span><span>물의 최대밀도점은 약 200 MPa에서 사라짐 (물 이상 데이터베이스, anomalien.emmewasser.ch).</span></li>
+      <li><span class="rn">[29]</span><span>IAPWS-95 / 임계점 647.10 K, 22.1 MPa — Loerting &amp; Fuentes-Landete, &quot;Crystalline and amorphous ices&quot; (2015) 리뷰에서 재인용.</span></li></ul></div>
+  </details>
+
+  <footer>
+    <b>출처</b> — 2026년 12월 16일 새벽 통화에서 나눈 이야기를 검증해 정리한 글 <span style="font-family:var(--mono)">고압수의-세계.md</span>를 그대로 옮겨 만든 앱입니다. 숫자는 기압 / GPa / 온도를 함께 적었고, 융해선은 IAPWS R14-08 국제 표준값을 따랐습니다.<br>
+    <b>판</b> 1.0 · 2026-12-16.
+  </footer>
+
+  <div class="foot-nav">
+    <button data-go="s1">압력 실험으로</button>
+    <button data-go="s2">얼음 도감으로</button>
+  </div>
+
+</section>
+
 </main>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<script>
+var CUTS = {"b1": 2086, "b2": 3500, "b3": 6240, "b4": 21870, "x": 592140, "xxii": 3000000, "vi_room": 9474, "vii_room": 19738};
+var MELT = [[1, 0.0], [500, -4.0], [1000, -8.75], [2086, -22.0], [3500, -17.0], [6240, 0.16], [21870, 81.9]];
+var TEMPS = [{"id": "cold", "short": "−22℃", "label": "영하 22℃", "k": "251 K", "hint": "삼중점 온도입니다. 압력만 올리면 얼음 Ih → III → V → VI → VIII → X → XXII로 바뀝니다."}, {"id": "zero", "short": "0℃", "label": "0℃", "k": "273 K", "hint": "얼음이 물에 뜨는 마지막 온도입니다. 6,240기압을 넘으면 0℃에서도 얼음 VI입니다."}, {"id": "room", "short": "상온 25℃", "label": "상온 25℃", "k": "298 K", "hint": "실험실의 기본 조건입니다. 액체 → VI(0.96 GPa) → VII(약 2 GPa) → X(약 60 GPa) → XXII(308 GPa)."}];
+var PHASES = {"liquid": {"num": "00", "name": "액체", "sub": "물", "tone": "liq", "density": null, "temp": "0℃ 이상", "struct": "—", "desc": "물은 생각보다 눌리지 않습니다. 1,000기압을 걸어도 부피는 4%만 줄어듭니다. 그런데 얼 때는 9%가 늘어납니다.", "fact": "얼음이 물보다 가볍기 때문에, 압력을 올리면 오히려 얼기 어려워집니다.", "badge": ""}, "ih": {"num": "01", "name": "얼음 Ih", "sub": "보통 얼음", "tone": "ih", "density": "0.917 g/cm³", "temp": "0 ~ −22℃", "struct": "육방정 P6₃/mmc", "desc": "성긴 육각 그물이라 물보다 9% 가볍습니다. 가운데가 비어 있어서 압력을 올리면 오히려 얼기 어려워집니다.", "fact": "배관 동결 파손의 주범입니다. 얼면서 부피가 9% 늘어 배관을 터뜨립니다.", "badge": ""}, "iii": {"num": "04", "name": "얼음 III", "sub": "압력이 되살린 얼음", "tone": "iii", "density": "1.16 g/cm³", "temp": "−22 ~ −17℃", "struct": "정방정 P4₁2₁2", "desc": "육각 그물을 더 이상 못 버티게 눌러 다른 방식으로 다시 짠 그물입니다. 물보다 16% 무겁습니다.", "fact": "유전율이 117로 매우 큽니다. 물 80, 보통 얼음 97보다도 큽니다.", "badge": ""}, "v": {"num": "06", "name": "얼음 V", "sub": "가장 복잡한 구조", "tone": "v", "density": "1.23 g/cm³", "temp": "−17 ~ 0℃", "struct": "단사정 C2/c", "desc": "알려진 얼음 중 구조가 가장 복잡합니다. 단위포(결정 한 칸)에 물 28분자가 들어 있습니다.", "fact": "4·5·6·8·9·10·12각 고리가 한꺼번에 섞여 있습니다.", "badge": ""}, "vi": {"num": "07", "name": "얼음 VI", "sub": "겹친 두 그물", "tone": "vi", "density": "1.31 g/cm³", "temp": "0 ~ 82℃", "struct": "정방정 P4₂/nmc", "desc": "서로 얽히지 않은 다이아몬드형 그물 두 개가 겹쳐 있습니다. 자물쇠 두 개를 겹쳐 놓은 모양입니다.", "fact": "지구 전이대·하부 맨틀과 얼음 위성 내부의 주요 광물입니다.", "badge": ""}, "vii": {"num": "08", "name": "얼음 VII", "sub": "얼음계의 주력", "tone": "vii", "density": "1.65 g/cm³", "temp": "82℃ 이상도", "struct": "입방정 Pn-3m", "desc": "산소가 체심입방 격자를 이루고, 그 안에 얼음 Ic 그물 두 개가 서로 관통해 있습니다. 수소는 두 자리 사이를 무질서하게 오갑니다.", "fact": "다이아몬드 속에 갇힌 채 자연 상태로 발견되어, 2018년 광물로 정식 등록됐습니다.", "badge": ""}, "viii": {"num": "09", "name": "얼음 VIII", "sub": "VII의 정돈된 쌍둥이", "tone": "viii", "density": "약 1.66 g/cm³", "temp": "−5℃ 이하", "struct": "정방정 I4₁/amd", "desc": "얼음 VII을 영하로 식히면 수소가 질서 있게 정렬하며 정방정으로 살짝 변형됩니다. 같은 구조입니다.", "fact": "XI은 Ih의, IX는 III의, XIII은 V의, XV는 VI의 질서판입니다.", "badge": ""}, "x": {"num": "11", "name": "얼음 X", "sub": "수소가 가운데로", "tone": "x", "density": "2.79 g/cm³", "temp": "상온~", "struct": "입방정 Pn-3m (수소 대칭)", "desc": "수소가 산소와 산소 사이 정확히 가운데로 갑니다. 물 분자는 더 이상 '분자'가 아니라 H와 O가 대칭으로 결합한 결정이 됩니다.", "fact": "1996년 60 GPa에서 적외선 스펙트럼이 뒤집히며 처음 확인됐습니다.", "badge": "논쟁 중"}, "xxii": {"num": "22", "name": "얼음 XXII", "sub": "가장 무거운 얼음", "tone": "xxii", "density": "약 4.2 g/cm³", "temp": "상온", "struct": "사방정 Pbcm", "desc": "2026년 308 GPa에서 얼음 X가 일차 상전이로 넘어가는 상입니다. 340~355 GPa까지 안정합니다.", "fact": "시작 압력(222 vs 308 GPa)과 구조가 아직 확정되지 않았습니다.", "badge": "논쟁 중"}};
+
+var KO_NUM = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+
+/* ── 글자 다듬기 ── */
+var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+function norm(s){
+  return String(s).toLowerCase().replace(/[\s\u00a0·,.\-()\[\]{}"'’‘“”~!?…:;\/\\|]/g, "");
+}
+function cho(s){
+  var out = "";
+  for (var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i);
+    if (c >= 0xAC00 && c <= 0xD7A3) out += CHO[Math.floor((c - 0xAC00) / 588)];
+    else out += s.charAt(i);
+  }
+  return out;
+}
+function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+/* ── 압력 눈금 ── */
+var T_MAX = 1000;
+function pAt(t){ return Math.pow(10, t / T_MAX * 7); }
+function tAt(p){ return Math.round(Math.log10(Math.max(1, p)) / 7 * T_MAX); }
+function pct(p){ return Math.log10(Math.max(1, Math.min(p, 1e7))) / 7 * 100; }
+
+function fmtP(P){
+  if (P < 100){
+    var s = P < 9.95 ? P.toFixed(1) : P.toFixed(0);
+    return s.replace(/\.0$/, "");
+  }
+  return KO_NUM(P);
+}
+function fmtAlt(P){
+  var mpa = P / 9.869, gpa = P / 9869;
+  var s = (mpa < 9.95 ? mpa.toFixed(2) : KO_NUM(mpa)) + " MPa";
+  if (gpa >= 0.01) s += " · " + (gpa < 9.95 ? gpa.toFixed(gpa < 1 ? 2 : 1) : KO_NUM(gpa)) + " GPa";
+  return s;
+}
+function liqDensity(P){
+  if (P <= 1) return "0.998 g/cm³";
+  if (P <= 1000){
+    var r = 0.998 * Math.pow(1.040 / 0.998, Math.log10(P) / 3);
+    return r.toFixed(3) + " g/cm³";
+  }
+  return "1.04 g/cm³ 이상";
+}
+function meltAt(P){
+  var M = MELT, i, a, b, f;
+  if (!M || !M.length) return null;
+  if (P <= M[0][0]) return M[0][1];
+  for (i = 1; i < M.length; i++){
+    if (P <= M[i][0]){
+      a = M[i-1]; b = M[i];
+      f = (Math.log10(P) - Math.log10(a[0])) / (Math.log10(b[0]) - Math.log10(a[0]));
+      return a[1] + (b[1] - a[1]) * f;
+    }
+  }
+  return null;
+}
+function deg(v){
+  var s = (v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0);
+  return s.replace(/\.0$/, "") + "℃";
+}
+
+/* ── 이 온도에서의 상태 ── */
+function resolve(P, tid){
+  if (tid === "cold"){
+    if (P < CUTS.b1) return "ih";
+    if (P < CUTS.b2) return "iii";
+    if (P < CUTS.b3) return "v";
+    if (P < CUTS.b4) return "vi";
+    if (P < CUTS.x) return "viii";
+    if (P < CUTS.xxii) return "x";
+    return "xxii";
+  }
+  if (tid === "zero"){
+    if (P < CUTS.b3) return "liquid";
+    if (P < CUTS.b4) return "vi";
+    if (P < CUTS.x) return "vii";
+    if (P < CUTS.xxii) return "x";
+    return "xxii";
+  }
+  if (P < CUTS.vi_room) return "liquid";
+  if (P < CUTS.vii_room) return "vi";
+  if (P < CUTS.x) return "vii";
+  if (P < CUTS.xxii) return "x";
+  return "xxii";
+}
+function bands(tid){
+  var b = [];
+  if (tid === "cold"){
+    b = [["ih",1,CUTS.b1],["iii",CUTS.b1,CUTS.b2],["v",CUTS.b2,CUTS.b3],
+         ["vi",CUTS.b3,CUTS.b4],["viii",CUTS.b4,CUTS.x],["x",CUTS.x,CUTS.xxii],["xxii",CUTS.xxii,1e7]];
+  } else if (tid === "zero"){
+    b = [["liquid",1,CUTS.b3],["vi",CUTS.b3,CUTS.b4],["vii",CUTS.b4,CUTS.x],
+         ["x",CUTS.x,CUTS.xxii],["xxii",CUTS.xxii,1e7]];
+  } else {
+    b = [["liquid",1,CUTS.vi_room],["vi",CUTS.vi_room,CUTS.vii_room],["vii",CUTS.vii_room,CUTS.x],
+         ["x",CUTS.x,CUTS.xxii],["xxii",CUTS.xxii,1e7]];
+  }
+  return b;
+}
+
+/* ── 화면 ── */
+var elRo = document.getElementById("ro");
+var elPnum = document.getElementById("pnum");
+var elPalt = document.getElementById("palt");
+var elSpec = document.getElementById("rspec");
+var elName = document.getElementById("sname");
+var elSub = document.getElementById("ssub");
+var elBadge = document.getElementById("sbadge");
+var elDen = document.getElementById("fden");
+var elTem = document.getElementById("ftem");
+var elStr = document.getElementById("fstr");
+var elDesc = document.getElementById("sdesc");
+var elMelt = document.getElementById("smelt");
+var elFact = document.getElementById("sfact");
+var elPr = document.getElementById("pr");
+var elTcur = document.getElementById("tcur");
+var elTbar = document.getElementById("tbar");
+var elLegend = document.getElementById("legend");
+var elThint = document.getElementById("thint");
+var elJumps = document.getElementById("jumps");
+
+var state = { p: 1, temp: "cold" };
+
+function drawBand(tid){
+  var seg = bands(tid), i, s, w, lab, sp, tg, name;
+  elTbar.innerHTML = "";
+  elLegend.innerHTML = "";
+  for (i = 0; i < seg.length; i++){
+    s = seg[i];
+    w = pct(s[2]) - pct(s[1]);
+    lab = w > 11 ? (s[0] === "liquid" ? "액체" : s[0].toUpperCase()) : "";
+    sp = document.createElement("span");
+    sp.className = "seg" + (lab ? " lbl" : "");
+    sp.setAttribute("data-tone", PHASES[s[0]].tone);
+    sp.style.width = w.toFixed(3) + "%";
+    sp.style.background = "var(--ph)";
+    if (lab) sp.textContent = lab;
+    elTbar.appendChild(sp);
+  }
+  /* 눈금선 */
+  var marks = document.querySelectorAll(".marks span[data-p]");
+  var seenTick = {};
+  for (i = 0; i < marks.length; i++){
+    var pk = marks[i].getAttribute("data-p");
+    if (seenTick[pk]) continue;
+    seenTick[pk] = 1;
+    tg = document.createElement("span");
+    tg.className = "ttick";
+    tg.style.left = marks[i].getAttribute("data-x") + "%";
+    elTbar.appendChild(tg);
+  }
+  /* 범례 */
+  var seen = {};
+  for (i = 0; i < seg.length; i++){
+    if (seen[seg[i][0]]) continue;
+    seen[seg[i][0]] = 1;
+    sp = document.createElement("span");
+    sp.className = "lg";
+    sp.setAttribute("data-ph", seg[i][0]);
+    sp.setAttribute("data-tone", PHASES[seg[i][0]].tone);
+    tg = document.createElement("i");
+    tg.style.background = "var(--ph)";
+    sp.appendChild(tg);
+    sp.appendChild(document.createTextNode(PHASES[seg[i][0]].name.replace("얼음 ", "")));
+    elLegend.appendChild(sp);
+  }
+}
+
+function paint(){
+  var P = state.p, phId = resolve(P, state.temp), ph = PHASES[phId];
+  elRo.setAttribute("data-tone", ph.tone);
+  elPnum.textContent = fmtP(P);
+  elPalt.textContent = fmtAlt(P);
+  elSpec.textContent = "시료 No. " + ph.num;
+  elName.childNodes[0].nodeValue = ph.name;
+  elSub.textContent = ph.sub;
+  if (ph.badge){ elBadge.textContent = ph.badge; elBadge.hidden = false; }
+  else { elBadge.hidden = true; }
+  elDen.textContent = phId === "liquid" ? liqDensity(P) : ph.density;
+  elTem.textContent = ph.temp;
+  elStr.textContent = ph.struct;
+  elDesc.textContent = ph.desc;
+  elFact.textContent = ph.fact;
+
+  var m = meltAt(P);
+  if (m === null){
+    elMelt.innerHTML = phId === "vii"
+      ? "이 압력대는 얼음 VII이 <b>82℃</b>보다 뜨거운 물도 버팁니다. 액체와의 경계는 문서에 값이 없습니다."
+      : "액체와의 경계는 이 압력대의 값을 문서에 적지 않았습니다. 상온에서는 고체입니다.";
+  } else {
+    elMelt.innerHTML = "이 압력에서 액체와 얼음의 경계 <b>" + deg(m) + "</b> — 이보다 차가우면 얼고, 따뜻하면 물입니다.";
+  }
+
+  elTcur.style.left = pct(P) + "%";
+  elPr.value = tAt(P);
+  elPr.setAttribute("aria-valuetext", fmtP(P) + "기압");
+
+  var lgs = elLegend.querySelectorAll(".lg");
+  for (var i = 0; i < lgs.length; i++){
+    lgs[i].setAttribute("data-now", lgs[i].getAttribute("data-ph") === phId ? "1" : "0");
+  }
+  var jm = elJumps.querySelectorAll(".jmp");
+  for (var j = 0; j < jm.length; j++){
+    jm[j].setAttribute("aria-pressed",
+      Number(jm[j].getAttribute("data-p")) === Math.round(P) ? "true" : "false");
+  }
+}
+
+function setTemp(tid){
+  state.temp = tid;
+  var tb = document.querySelectorAll(".tchip");
+  for (var i = 0; i < tb.length; i++){
+    tb[i].setAttribute("aria-pressed", tb[i].getAttribute("data-t") === tid ? "true" : "false");
+  }
+  var tt = TEMPS.filter(function(x){ return x.id === tid; })[0];
+  elThint.textContent = tt ? tt.hint : "";
+  drawBand(tid);
+  paint();
+  lsSet("ice.temp", tid);
+}
+
+function setP(p, save){
+  p = Number(p);
+  if (!isFinite(p)) p = 1;
+  state.p = Math.max(1, Math.min(1e7, p));
+  paint();
+  if (save !== false) lsSet("ice.p", String(state.p));
+}
+
+/* ── 이벤트 ── */
+elPr.addEventListener("input", function(){ setP(pAt(Number(elPr.value))); });
+document.querySelectorAll(".tchip").forEach(function(b){
+  b.addEventListener("click", function(){ setTemp(b.getAttribute("data-t")); });
+});
+elJumps.querySelectorAll(".jmp").forEach(function(b){
+  b.addEventListener("click", function(){
+    setP(Number(b.getAttribute("data-p")));
+  });
+});
+/* 도감에서 넘어오는 압력 */
+document.querySelectorAll("[data-setp]").forEach(function(b){
+  b.addEventListener("click", function(){
+    setP(Number(b.getAttribute("data-setp")));
+    show("s1");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+/* ── 탭 ── */
+function show(id){
+  document.querySelectorAll(".scr").forEach(function(s){ s.removeAttribute("data-on"); });
+  var el = document.getElementById(id);
+  if (el) el.setAttribute("data-on", "");
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-s") === id ? "true" : "false");
+  });
+}
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click", function(){ show(b.getAttribute("data-s")); window.scrollTo(0, 0); });
+});
+document.querySelectorAll("[data-go]").forEach(function(b){
+  b.addEventListener("click", function(){ show(b.getAttribute("data-go")); window.scrollTo(0, 0); });
+});
+
+/* ── 얼음 도감 ── */
+var CARDS = Array.prototype.slice.call(document.querySelectorAll(".ice"));
+CARDS.forEach(function(el){
+  var t = el.textContent || "";
+  el._key = norm(t);
+  el._cho = cho(t.toLowerCase());
+  var head = el.querySelector(".ihead");
+  head.addEventListener("click", function(){
+    var open = !el.classList.contains("open");
+    el.classList.toggle("open", open);
+    head.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+});
+var elQ = document.getElementById("q");
+var elQclr = document.getElementById("qclr");
+var elCnt = document.getElementById("cnt");
+var elEmpty = document.getElementById("empty");
+var flt = "all";
+
+function matchFilter(el, f){
+  if (f === "all") return true;
+  if (f === "argue") return el.getAttribute("data-argue") === "1";
+  if (f === "new") return el.getAttribute("data-new") === "1";
+  return el.getAttribute("data-kind") === f;
+}
+function renderList(){
+  var q = norm(elQ.value);
+  var qc = q ? cho(elQ.value.toLowerCase()) : "";
+  var n = 0;
+  CARDS.forEach(function(el){
+    var ok = matchFilter(el, flt);
+    if (ok && q) ok = el._key.indexOf(q) !== -1 || el._cho.indexOf(qc) !== -1;
+    el.hidden = !ok;
+    if (ok) n++;
+  });
+  elCnt.textContent = (n === CARDS.length ? "전체 " : n + "종 / 전체 ") + CARDS.length + "종";
+  elEmpty.hidden = n !== 0;
+  elQclr.hidden = !elQ.value;
+}
+elQ.addEventListener("input", renderList);
+elQclr.addEventListener("click", function(){ elQ.value = ""; renderList(); elQ.focus(); });
+document.querySelectorAll(".chip").forEach(function(b){
+  b.addEventListener("click", function(){
+    flt = b.getAttribute("data-f");
+    document.querySelectorAll(".chip").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    renderList();
+  });
+});
+
+/* ── 시작 ── */
+if (!TEMPS.filter(function(x){ return x.id === lsGet("ice.temp", "cold"); }).length) {
+  state.temp = "cold";
+} else {
+  state.temp = lsGet("ice.temp", "cold");
+}
+var savedP = parseFloat(lsGet("ice.p", "1"));
+state.p = isFinite(savedP) ? Math.max(1, Math.min(1e7, savedP)) : 1;
+setTemp(state.temp);
+renderList();
+</script>
 </body>
 </html>

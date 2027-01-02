@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나스 교실</title>
+<style>
+:root{--ground:#F6F7F9;--card:#FFFFFF;--fill:#F3F4F6;--text:#111214;--quiet:#6B7078;--faint:#9AA0A8;--key:#000000;--on-key:#FFFFFF;--red:#D93A3A;--green:#1E8E4E;
+--sat:#F6F7F9}
+@media (prefers-color-scheme: dark){:root{--ground:#101114;--card:#1B1D22;--fill:rgb(255 255 255 / .07);--text:#F4F5F7;--quiet:#B6BAC4;--faint:#7E8490;--key:#F4F5F7;--on-key:#111214;--red:#FF7B7B;--green:#6FD99A;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font-family:Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;padding:0 16px env(safe-area-inset-bottom);}
+main{max-width:640px;margin:0 auto;padding:20px 0 40px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--quiet);font-size:13px;margin:0 0 16px}
+#next{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:16px}
+#next .t{flex:1;min-width:0}
+#next .lab{font-size:12px;color:var(--quiet);margin-bottom:2px}
+#next .tt{font-size:17px;font-weight:700;line-height:1.3}
+#next .go{flex:none;background:var(--key);color:var(--on-key);border:0;border-radius:12px;padding:0 16px;height:44px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.part{margin:0 0 6px;font-size:15px;font-weight:700;padding:14px 2px 6px}
+.part small{color:var(--quiet);font-weight:400;font-size:13px;margin-left:6px}
+.rows{background:var(--card);border-radius:20px;padding:4px 0;overflow:hidden}
+.row{min-height:48px}
+.head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:10px 14px;cursor:pointer;transition:transform .12s ease-out}
+.head:active{transform:scale(.985)}
+.no{flex:none;min-width:34px;font-size:13px;color:var(--quiet)}
+.ttl{flex:1;min-width:0;font-size:15px;line-height:1.35}
+.done .ttl{color:var(--quiet);text-decoration:line-through}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--faint);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;--hit:44px}
+.tick::after{content:"";position:absolute;inset:-9px}
+.tick{position:relative}
+.done .tick{background:var(--green);border-color:var(--green)}
+.done .tick svg{display:block}
+.tick svg{display:none;width:16px;height:16px}
+.body{padding:0 14px 14px 58px;display:none}
+.row.open .body{display:block}
+.body p{margin:0 0 10px;font-size:14px;color:var(--quiet);line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--fill);color:var(--text);text-decoration:none;font:inherit;font-size:14px;font-weight:600;border:0;cursor:pointer;transition:transform .12s ease-out}
+.acts a:active,.acts button:active{transform:scale(.96)}
+.links{margin:0 0 10px;padding:0;list-style:none}
+.links li{margin:0 0 4px}
+.links a{color:var(--text);font-size:14px;text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:44px;line-height:44px}
+.links span{font-size:12px;color:var(--quiet);margin-right:6px}
+#prog{font-size:13px;color:var(--quiet);margin:0 0 6px}
+.empty{color:var(--faint)}
+</style>
+<meta name="description" content="재롱이 교수의 시놀로지 나스 강의 13부 51강. 부별로 펼쳐 보고 들어 본 강의를 체크합니다.">
+<link rel="canonical" href="https://kimbcs.github.io/nas-class/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세종 똑순이 자판기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="🎓 나스 교실 — 내 집의 작은 서버, 나스 어디서부터?">
+<meta property="og:description" content="재롱이 교수의 시놀로지 나스 강의 13부 51강. 부별로 펼쳐 보고 들어 본 강의를 체크합니다.">
+<meta property="og:url" content="https://kimbcs.github.io/nas-class/">
+<meta property="og:image" content="https://kimbcs.github.io/nas-class/poster.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="나스 교실 공유 포스터">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎓 나스 교실 — 내 집의 작은 서버, 나스 어디서부터?">
+<meta name="twitter:description" content="재롱이 교수의 시놀로지 나스 강의 13부 51강. 부별로 펼쳐 보고 들어 본 강의를 체크합니다.">
+<meta name="twitter:image" content="https://kimbcs.github.io/nas-class/poster.png">
+<meta name="twitter:image:alt" content="나스 교실 공유 포스터">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<h1>나스 교실</h1>
+<p class="sub">재롱이 교수의 시놀로지 나스 강의 · 13부</p>
+<p id="prog"></p>
+<div id="next">
+  <div class="t"><div class="lab">이어서 들을 강의</div><div class="tt" id="nextT"></div></div>
+  <button class="go" id="nextB">시작</button>
+</div>
+<div id="list"></div>
+</main>
+<script>
+const DATA = {"lectures": [{"id": "1-1", "part": 1, "no": 1, "title": "나스란 무엇인가 — 내 집의 작은 서버", "status": "완료", "summary": "나스는 24시간 켜 둔 내 집의 작은 서버예요. 외장하드는 내가 꽂아야 쓰는 금고, 나스는 늘 서 있는 창고지기죠. 운영체계는 DSM이에요.", "file": null}, {"id": "1-2", "part": 1, "no": 2, "title": "DSM 화면 익히기 — 제어판·파일 스테이션·패키지 센터", "status": "강의 완료(정리)", "summary": "DSM 실행 후 왼쪽 위 메인 메뉴에서 세 가지: 제어판(설정), 파일 스테이션(창고), 패키지 센터(앱스토어). 오른쪽 위 사람 아이콘에 계정·개인·알림(2단계 인증은 개인 안에).", "file": null}, {"id": "1-3", "part": 1, "no": 3, "title": "공유 폴더와 권한 — 누가 어디까지 볼 수 있나", "status": "강의 완료(정리)", "summary": "공유 폴더는 폴더에 사람마다 열쇠를 거는 것. 권한 세 장: 읽기(4)·쓰기(2)·실행(1). 보통 읽기 전용/읽고 쓰기/못 보게 셋 중 고름. 제어판 > 공유 폴더 > 만들기, 이름은 영문(photo, work, farm). 폴더 권한과 파일 권한 둘 다 허락해야 열린다.", "file": null}, {"id": "1-4", "part": 1, "no": 4, "title": "디스크·RAID·볼륨 — 데이터를 어떻게 나누나", "status": "강의 완료(정리)", "summary": "레이드는 SHR(시놀로지 권장, 디스크 크기 달라도 묶이고 하나씩 교체해 용량 확장), 레이드1(두 개에 복사, 용량 절반, 안전). 레이드는 백업이 아니다. 볼륨은 레이드 위의 그릇, 처음에는 볼륨1 하나. 제어판 > 저장소 관리자에서 상태 확인(2027-01-01 경고 없음).", "file": null}, {"id": "2-1", "part": 2, "no": 1, "title": "리눅스는 폴더가 나무다 — `/`, `/volume1`, `/home`", "status": "강의 완료(정리)", "summary": "리눅스는 뿌리 `/` 하나에서 뻗는 나무. `/volume1`(공유 폴더 자리), `/home/kimbcs`(내 홈), `/etc`(설정), `/bin`(프로그램), `/tmp`(임시). `cd`, `cd ..`, `cd`만 치면 홈. 절대 경로는 `/`로 시작, 상대 경로는 지금 자리 기준.", "file": null}, {"id": "2-2", "part": 2, "no": 2, "title": "가장 많이 쓰는 명령 10개 — ls, cd, pwd, cp, mv, rm, mkdir, cat, df, du", "status": "강의 완료(정리)", "summary": "열 명령: ls(-l,-a,-lh), cd, pwd, mkdir(-p), cat, cp, mv, rm(rm -rf는 절대 금지), df(-h), du(-h,-s) + free -h.", "file": null}, {"id": "2-3", "part": 2, "no": 3, "title": "파일 찾고 내용 보기 — find, grep, less, head, tail", "status": "강의 완료(정리)", "summary": "find <폴더> -name \"*.txt\"(-iname 대소문자 무시), grep <글자> <파일>(-r,-i,-n), less(스페이스·Q), head/tail(-f 실시간, Ctrl+C), --help·man.", "file": null}, {"id": "2-4", "part": 2, "no": 4, "title": "권한 읽기 — chmod, chown (755·775의 뜻)", "status": "강의 완료(정리)", "summary": "ls -l 열 자리: 맨 앞 -(파일)/d(폴더), 세 자리씩 나·그룹·남. r=4 w=2 x=1 → 755·775·777. chmod 755 / u+x, chown 사용자:그룹. 도커 파일이 안 읽힐 땐 소유자 문제. 777은 금지.", "file": null}, {"id": "2-5", "part": 2, "no": 5, "title": "프로세스와 저장공간 — top, ps, df, du", "status": "강의 완료(정리)", "summary": "top(실시간), ps -ef(한 번 보기), df -h, du -h -s --max-depth 1 /volume1(어느 폴더가 큰지). 디스크 90% 넘으면 나스가 멈춘다 — 저장소 관리자 경고 설정.", "file": null}, {"id": "3-1", "part": 3, "no": 1, "title": "데이터베이스란 무엇인가 — 엑셀과 뭐가 다른가", "status": "예정", "summary": null, "file": null}, {"id": "3-2", "part": 3, "no": 2, "title": "MariaDB·SQL 기초 — 표 만들고, 넣고, 찾기", "status": "예정", "summary": null, "file": null}, {"id": "3-3", "part": 3, "no": 3, "title": "SQLite와 로그 파일 — 작은 기록 남기기", "status": "예정", "summary": null, "file": null}, {"id": "3-4", "part": 3, "no": 4, "title": "나스 앱의 데이터는 어디에 있나", "status": "예정", "summary": null, "file": null}, {"id": "4-1", "part": 4, "no": 1, "title": "IP·공유기·포트 — 집 네트워크 지도", "status": "예정", "summary": null, "file": null}, {"id": "4-2", "part": 4, "no": 2, "title": "QuickConnect와 도메인 — 꺽어서 접속하기", "status": "예정", "summary": null, "file": null}, {"id": "4-3", "part": 4, "no": 3, "title": "VPN — 공유기 없이 안전하게 들어가기", "status": "예정", "summary": null, "file": null}, {"id": "4-4", "part": 4, "no": 4, "title": "포트를 열지 않는 법 — 왜 위험한가", "status": "예정", "summary": null, "file": null}, {"id": "5-1", "part": 5, "no": 1, "title": "계정과 2단계 인증(OTP) — 오늘 겪은 그 문제", "status": "예정", "summary": null, "file": null}, {"id": "5-2", "part": 5, "no": 2, "title": "방화벽·자동 차단 — 빨간 경고 읽기", "status": "예정", "summary": null, "file": null}, {"id": "5-3", "part": 5, "no": 3, "title": "인증서와 HTTPS — 자물쇠 붙이기", "status": "예정", "summary": null, "file": null}, {"id": "5-4", "part": 5, "no": 4, "title": "로그와 알림 — 무슨 일이 있었는지 읽는 법", "status": "예정", "summary": null, "file": null}, {"id": "6-1", "part": 6, "no": 1, "title": "패키지 센터 — 무료 앱으로 무엇을 할 수 있나", "status": "예정", "summary": null, "file": null}, {"id": "6-2", "part": 6, "no": 2, "title": "작업 스케줄러와 크론 — 정해진 시간에 일 시키기", "status": "예정", "summary": null, "file": null}, {"id": "6-3", "part": 6, "no": 3, "title": "도코(Docker) — 나스에 프로그램 하나 더 었기", "status": "예정", "summary": null, "file": null}, {"id": "6-4", "part": 6, "no": 4, "title": "하이퍼 백업 — 사진·도면 지키기", "status": "예정", "summary": null, "file": null}, {"id": "7-1", "part": 7, "no": 1, "title": "USB 외장하드 붙이기 — 왜 안 잡히고, 어떻게 붙이나", "status": "예정", "summary": null, "file": null}, {"id": "7-2", "part": 7, "no": 2, "title": "포맷 종류 — NTFS·exFAT·ext4", "status": "예정", "summary": null, "file": null}, {"id": "7-3", "part": 7, "no": 3, "title": "다른 기기와 파일 나누기 — SMB·NFS", "status": "예정", "summary": null, "file": null}, {"id": "8-1", "part": 8, "no": 1, "title": "웹 서버와 도메인 — ookorea 도메인 연결", "status": "예정", "summary": null, "file": null}, {"id": "8-2", "part": 8, "no": 2, "title": "홈페이지 올리기 — 파일을 넣으면 페이지가 된다", "status": "예정", "summary": null, "file": null}, {"id": "8-3", "part": 8, "no": 3, "title": "작은 앱 서버 돌리기", "status": "예정", "summary": null, "file": null}, {"id": "9-1", "part": 9, "no": 1, "title": "사진·문서 자동 정리 창고 만들기", "status": "예정", "summary": null, "file": null}, {"id": "9-2", "part": 9, "no": 2, "title": "스마트팜 섬서 기록을 나스에 쌓기", "status": "예정", "summary": null, "file": null}, {"id": "9-3", "part": 9, "no": 3, "title": "집 작업실용 파일 서버 완성", "status": "예정", "summary": null, "file": null}, {"id": "10-1", "part": 10, "no": 1, "title": "나스가 느려졌을 때 — 원인 찾기", "status": "예정", "summary": null, "file": null}, {"id": "10-2", "part": 10, "no": 2, "title": "재시작·리셋·복구 순서", "status": "예정", "summary": null, "file": null}, {"id": "10-3", "part": 10, "no": 3, "title": "백업 없는 재앙을 막는 법", "status": "예정", "summary": null, "file": null}, {"id": "11-1", "part": 11, "no": 1, "title": "나스에 AI가 들어간다는 것 — 무슨 일이 가능해지나", "status": "예정", "summary": null, "file": null}, {"id": "11-2", "part": 11, "no": 2, "title": "오픈AI(ChatGPT)·GPT 계열 연결하기 — 최신 모델을 나스에서 불러 쓰기 (비밀 키 지키는 법)", "status": "예정", "summary": null, "file": null}, {"id": "11-3", "part": 11, "no": 3, "title": "오픈AI 모델을 나스 데이터로 다루기 — 내 문서 검색·요약", "status": "예정", "summary": null, "file": null}, {"id": "11-4", "part": 11, "no": 4, "title": "내 PC와 나스에 모델 직접 깔기 — 올라마(Ollama)·로컬 언어모델(무료)", "status": "예정", "summary": null, "file": null}, {"id": "11-5", "part": 11, "no": 5, "title": "AI 앱을 도커로 돌리기 — 채팅과 자동화", "status": "예정", "summary": null, "file": null}, {"id": "12-1", "part": 12, "no": 1, "title": "지금 OKSV_01의 병목 찾기 — CPU·램·디스크·냉각", "status": "예정", "summary": null, "file": null}, {"id": "12-2", "part": 12, "no": 2, "title": "램 늘리기·SSD 캐시·드라이브 — 뭐가 얼마나 빨라지나", "status": "예정", "summary": null, "file": null}, {"id": "12-3", "part": 12, "no": 3, "title": "새 나스 고르는 법 — DS 모델 번호 읽기(DS725+ 같)", "status": "예정", "summary": null, "file": null}, {"id": "12-4", "part": 12, "no": 4, "title": "업그레이드 후 할일 — 데이터 이사와 설정 백업", "status": "예정", "summary": null, "file": null}, {"id": "13-1", "part": 13, "no": 1, "title": "음성 인식이란 — 말이 글로 바뀌는 원리", "status": "예정", "summary": null, "file": null}, {"id": "13-2", "part": 13, "no": 2, "title": "위스퍼(Whisper)로 녹음 받아쓰기 — 무료 음성→글자", "status": "예정", "summary": null, "file": null}, {"id": "13-3", "part": 13, "no": 3, "title": "글을 소리로 — 음성 합성(TTS)으로 읽어 주기", "status": "예정", "summary": null, "file": null}, {"id": "13-4", "part": 13, "no": 4, "title": "말로 물어보면 말로 대답하는 나스 비서 만들기", "status": "예정", "summary": null, "file": null}, {"id": "13-5", "part": 13, "no": 5, "title": "휴대폰·스피커와 붙이기", "status": "예정", "summary": null, "file": null}], "links": {"1-1": [{"kind": "유튜브", "title": "유랑인 · 초보자도 가능한 시놀로지 나스 설치! DS1520+ 초기 설정!", "url": "https://www.youtube.com/watch?v=gMxTPSqlKLE"}, {"kind": "유튜브", "title": "SpaceRex · Synology Complete Beginner Setup Guide", "url": "https://www.youtube.com/watch?v=HYHiF8FfScg"}, {"kind": "유튜브", "title": "Synology 공식 · First-time Synology NAS Installation & Setup Guide", "url": "https://www.youtube.com/watch?v=PrVAehzT8Yk"}]}};
+const done = k => localStorage.getItem('nas-class:done:'+k)==='1';
+const list = document.getElementById('list');
+const parts = {};
+DATA.lectures.forEach(l=>{(parts[l.part]=parts[l.part]||[]).push(l)});
+const partName = {"1": "나스 입문 — 기초 체계", "2": "운영체계 — 리눅스의 뼈대", "3": "데이터베이스 — 자료를 체계적으로 쌓기", "4": "네트워크 — 밖에서도 내 나스에 닿기", "5": "보안 — 지키는 법", "6": "유틸리티와 앱 — 나스에 할 수 있는 일들", "7": "외장하드·저장장치 다루기", "8": "웹과 서버 — 나스를 홈페이지로", "9": "실전 프로젝트", "10": "고장과 복구", "11": "나스에서 AI 돌리기", "12": "나스 업그레이드와 고르기", "13": "말로 묻고 말로 듣기 — 나스 음성 비서"};
+DATA.lectures.forEach(l=>{});
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  list.innerHTML='';
+  let heard=0;
+  Object.keys(parts).sort((a,b)=>a-b).forEach(p=>{
+    const ps=document.createElement('div');
+    ps.className='part'; ps.textContent=p+'부 · '+partName[p];
+    list.appendChild(ps);
+    const box=document.createElement('div'); box.className='rows';
+    parts[p].forEach(l=>{
+      const r=document.createElement('div');
+      r.className='row'+(done(l.id)?' done':''); r.dataset.id=l.id;
+      const ls=DATA.links[l.id]||[];
+      const sum = l.summary ? esc(l.summary) : '<span class="empty">아직 강의 노트가 없어요. 교수에게 물어보세요.</span>';
+      const linkHtml = ls.length ? '<ul class="links">'+ls.map(x=>'<li><span>'+esc(x.kind||'')+'</span><a href="'+esc(x.url)+'">'+esc(x.title)+'</a></li>').join('')+'</ul>' : '';
+      r.innerHTML='<div class="head"><span class="no">'+l.id+'</span><span class="ttl">'+esc(l.title.split(' — ')[0])+'</span>'+
+        '<button class="tick" aria-label="들었음"><svg viewBox="0 0 24 24" fill="none" stroke="%23fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>'+
+        '<div class="body"><p>'+sum+'</p>'+linkHtml+
+        '<div class="acts"><a href="prompt:'+esc(l.id+'강 「'+l.title.split(' — ')[0]+'」 나스 교실에서 질문할게: ')+'">교수님께 질문</a></div></div>';
+      r.querySelector('.head').addEventListener('click',e=>{
+        if(e.target.closest('.tick')) return;
+        r.classList.toggle('open');
+      });
+      r.querySelector('.tick').addEventListener('click',e=>{
+        e.stopPropagation();
+        const k='nas-class:done:'+l.id;
+        if(done(l.id)) localStorage.removeItem(k); else localStorage.setItem(k,'1');
+        r.classList.toggle('done',done(l.id));
+        updateProg();
+      });
+      box.appendChild(r);
+      if(done(l.id)) heard++;
+    });
+    list.appendChild(box);
+  });
+  updateProg(heard);
+}
+function updateProg(heard){
+  if(heard===undefined){heard=DATA.lectures.filter(l=>done(l.id)).length}
+  document.getElementById('prog').textContent='들어 본 강의 '+heard+' / '+DATA.lectures.length+'강';
+  const next=DATA.lectures.find(l=>!done(l.id));
+  const t=document.getElementById('nextT'), b=document.getElementById('nextB');
+  if(next){t.textContent=next.id+' · '+next.title.split(' — ')[0]; b.disabled=false;
+    b.onclick=()=>{const el=list.querySelector('.row[data-id="'+next.id+'"]'); el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'center'});};
+  }else{t.textContent='모든 강의를 들었어요!';b.disabled=true;}
+}
+render();
+</script>
+</body>
+</html>

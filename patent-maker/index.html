@@ -1,17 +1,222 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>특허 만드는 만능 자판기 — 세종 똑순이</title>
-<meta name="description" content="특허 출원, 어디서부터 해야 할지 막막하셨죠?">
+<title>특허 만드는 만능 자판기</title>
+<style>
+:root{
+  --paper:#EFEEE6; --card:#FDFCF7; --sunk:#E6E4D8;
+  --ink:#161C22; --muted:#3F4A53; --faint:#58646D;
+  --rule:#B3B1A2; --line:#1B252D;
+  --key:#1B252D; --on-key:#FDFCF7;
+  --stamp:#A62B1E; --stamp-ink:#FFF9F2;
+  --ok:#1C5A40; --amber:#7A5300; --blue:#1D4E82;
+  --grid:rgba(90,110,110,.075);
+  --warn-bg:#F7E8C8; --warn-ink:#4A3406;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0F1215; --card:#181C20; --sunk:#23282E;
+    --ink:#EDEEE8; --muted:#B6BDC2; --faint:#9AA3AA;
+    --rule:#3A4249; --line:#E4E7E2;
+    --key:#E4E7E2; --on-key:#12171B;
+    --stamp:#E17460; --stamp-ink:#1E0B07;
+    --ok:#7FC7A6; --amber:#E0B45C; --blue:#8FB8E8;
+    --grid:rgba(255,255,255,.045);
+    --warn-bg:#3A3018; --warn-ink:#F2DDA0;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px;color-scheme:light dark}
+body{margin:0;color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),
+                   linear-gradient(to bottom,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:19px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+h1,h2,h3,p,ul,ol{margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+
+header.top{padding:20px 2px 14px;border-bottom:3px double var(--line)}
+header.top h1{font-family:'Hahmlet',serif;font-size:31px;font-weight:700;line-height:1.22;letter-spacing:-.01em}
+header.top .sub{margin-top:8px;font-size:18.5px;color:var(--muted)}
+header.top .howto{list-style:none;padding:10px 12px;margin-top:12px;background:var(--card);border:1px solid var(--rule);border-radius:4px;font-size:17.5px;line-height:1.55}
+header.top .howto li+li{margin-top:3px}
+header.top .howto .hn{color:var(--stamp);font-weight:800;margin-right:6px}
+
+nav.tabs{position:sticky;top:0;z-index:6;display:flex;gap:6px;overflow-x:auto;padding:10px 0;
+  background:var(--paper);border-bottom:1px solid var(--rule);scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;min-height:52px;padding:8px 14px;background:var(--card);color:var(--ink);
+  border:2px solid var(--line);border-radius:4px;font-weight:800;font-size:18px;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--key);color:var(--on-key);border-color:var(--key)}
+nav.tabs button:active{transform:scale(.97)}
+nav.tabs button:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+
+.lead{margin-top:14px;font-size:18.5px;color:var(--muted)}
+.sechead{font-family:'Hahmlet',serif;font-size:23px;font-weight:700;line-height:1.35;margin-top:22px}
+.sechead .secsub{display:block;font-family:'Pretendard',sans-serif;font-size:16px;font-weight:600;color:var(--faint);margin-top:2px}
+.cardtitle{font-family:'Hahmlet',serif;font-size:22px;font-weight:700;line-height:1.35}
+.small{font-size:16px;color:var(--faint);margin-top:8px}
+
+/* IP디딤돌 상자 */
+.grant{margin-top:16px;background:var(--card);border:2px solid var(--line);border-radius:4px;padding:16px 15px}
+.grant h2{font-family:'Hahmlet',serif;font-size:22px;font-weight:700;line-height:1.35;color:var(--stamp)}
+.grant .headline{margin-top:6px;font-size:21px;font-weight:800;line-height:1.4}
+.grant ul{list-style:none;padding:0;margin:10px 0 0}
+.grant ul li{position:relative;padding-left:16px;font-size:17.5px;line-height:1.55;margin-bottom:6px}
+.grant ul li:before{content:"";position:absolute;left:2px;top:.68em;width:6px;height:6px;background:var(--stamp);border-radius:1px}
+.grant .contact{margin-top:12px;padding:10px 12px;background:var(--sunk);border-radius:3px;font-size:18px;line-height:1.55}
+.grant .contact p+p{margin-top:3px}
+.grant .contact .cl{font-weight:800;margin-right:6px}
+.grant a.tel{color:var(--stamp);font-weight:800;text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:34px;line-height:34px}
+.grant .cnote{color:var(--faint);font-size:16px;margin-left:4px}
+.grant .warn{margin-top:12px;padding:10px 12px;background:var(--warn-bg);color:var(--warn-ink);border-radius:3px;font-size:17.5px;line-height:1.55}
+.grant .srcline{margin-top:10px;font-size:16px;color:var(--muted)}
+.grant .srcline a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:34px;line-height:34px;margin-right:12px;font-weight:700}
+
+/* 출원 8단계 */
+.step{display:grid;grid-template-columns:46px 1fr;gap:12px;margin-top:12px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:13px 13px 14px}
+.step .num{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border:2px solid var(--stamp);border-radius:4px;
+  color:var(--stamp);font-family:'Hahmlet',serif;font-size:22px;font-weight:700;line-height:1}
+.step h3{font-size:21px;font-weight:800;line-height:1.3}
+.step .badge{display:inline-block;margin-top:4px;font-size:15.5px;font-weight:800;color:var(--stamp);border:1px solid var(--stamp);border-radius:3px;padding:1px 8px;line-height:1.5}
+.step .desc{margin-top:6px;font-size:18px;line-height:1.58;color:var(--muted)}
+.step .todo{margin-top:9px;padding:9px 11px;background:var(--sunk);border-radius:3px;font-size:18px;line-height:1.55}
+.step .todo .todok{display:block;font-size:15.5px;font-weight:800;color:var(--stamp);letter-spacing:.03em;margin-bottom:1px}
+.stepsrc{margin-top:12px;font-size:16.5px;color:var(--muted)}
+.stepsrc a{color:var(--stamp);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+/* 내려받기 */
+.dlcard{margin-top:20px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:15px}
+.dlcard p{margin-top:6px;font-size:18px;line-height:1.58;color:var(--muted)}
+
+/* 버튼 */
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 18px;
+  border-radius:4px;font-size:19px;font-weight:800;text-decoration:none;border:2px solid var(--line);
+  background:var(--key);color:var(--on-key);line-height:1.3}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.stamp{background:var(--stamp);border-color:var(--stamp);color:var(--stamp-ink)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+
+/* 아이디어 DB */
+.ideabar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
+.ideabar .btnrow{margin-top:10px}
+.formcard{margin-top:12px;background:var(--card);border:2px solid var(--line);border-radius:4px;padding:14px}
+label.fld,div.fld{display:block;margin-top:12px}
+.lb{display:block;font-size:17px;font-weight:800;margin-bottom:5px}
+input[type=text],input[type=date],textarea,select{width:100%;min-height:54px;padding:10px 12px;background:var(--sunk);color:var(--ink);
+  border:1.5px solid var(--rule);border-radius:4px;font-size:19px;line-height:1.5;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:54px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--stamp);outline-offset:1px}
+::placeholder{color:var(--faint);opacity:1}
+.fgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media (min-width:620px){.fgrid{grid-template-columns:200px 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chips button{min-height:52px;padding:8px 15px;background:var(--card);color:var(--ink);border:1.5px solid var(--rule);
+  border-radius:24px;font-size:18px;font-weight:700;line-height:1.3}
+.chips button[aria-pressed="true"]{background:var(--stamp);color:var(--stamp-ink);border-color:var(--stamp)}
+
+.listhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}
+.listhead .lcount{font-size:17px;font-weight:800;color:var(--muted)}
+.textpanel{margin-top:10px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px}
+.textpanel .tphint{font-size:17px;font-weight:700;color:var(--muted)}
+.textpanel textarea{margin-top:8px;font-size:17.5px;min-height:220px;line-height:1.55}
+.textpanel .btnrow{margin-top:10px}
+.toolbtns{display:flex;flex-wrap:wrap;gap:8px}
+.act{min-height:52px;padding:8px 14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:4px;font-size:18px;font-weight:700;line-height:1.3}
+.act:active{transform:scale(.97)}
+.act.del{color:var(--stamp);border-color:var(--stamp)}
+.act.armed{background:var(--stamp);border-color:var(--stamp);color:var(--stamp-ink)}
+
+.idea{margin-top:12px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:13px 14px}
+.idea .ihead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:15.5px;font-weight:800;line-height:1.5;padding:1px 9px;border:1px solid currentColor;border-radius:3px}
+.st.s0{color:var(--faint)}
+.st.s1{color:var(--amber)}
+.st.s2,.st.s3{color:var(--blue)}
+.st.s4,.st.s5{color:var(--ok)}
+.idea .idate{font-size:16px;color:var(--faint);font-weight:600}
+.idea h3{margin-top:8px;font-size:21px;font-weight:800;line-height:1.35}
+.idea .sum{margin-top:5px;font-size:18px;line-height:1.58;color:var(--muted)}
+.idea .itag{margin-top:6px;font-size:16px;color:var(--faint);font-weight:600}
+.idea .ibody{margin-top:10px;padding:10px 12px;background:var(--sunk);border-radius:3px;font-size:18px;line-height:1.62;white-space:pre-wrap}
+.idea .ibtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{padding:18px 4px;color:var(--faint);font-size:17.5px}
+
+/* 관련 자료 */
+.lgroup{margin-top:22px}
+.lgroup h2{font-family:'Hahmlet',serif;font-size:22px;font-weight:700;line-height:1.35}
+.lgroup h2 .cnt{font-family:'Pretendard',sans-serif;font-size:16px;font-weight:700;color:var(--faint);margin-left:6px}
+.lgroup .gnote{margin-top:4px;font-size:17px;line-height:1.55;color:var(--muted)}
+.lk{display:block;margin-top:9px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:11px 13px;color:var(--ink);text-decoration:none;min-height:64px}
+a.lk:active{transform:scale(.99)}
+a.lk:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.lk .lkt{display:block;font-size:18.5px;font-weight:800;line-height:1.45}
+.lk .lkd{display:block;margin-top:2px;font-size:16.5px;color:var(--muted);line-height:1.5}
+.lk .lkgo{display:inline-block;margin-top:4px;font-size:16.5px;font-weight:800;color:var(--stamp)}
+.lk.lkempty{background:transparent;border:1.5px dashed var(--rule)}
+.lk.lkempty .lkt{color:var(--faint)}
+.lk.lkempty .lkd{color:var(--faint)}
+
+/* 특허 용어 */
+#termQ{margin-top:12px}
+.count{margin-top:8px;font-size:16.5px;font-weight:700;color:var(--faint)}
+.term{margin-top:10px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px}
+.term h3{font-size:20px;font-weight:800;line-height:1.35}
+.term .easy{margin-top:4px;font-size:18.5px;line-height:1.58}
+.term .more{margin-top:5px;font-size:17px;line-height:1.55;color:var(--muted)}
+.term .morek{display:inline-block;font-size:15px;font-weight:800;color:var(--stamp);margin-right:6px}
+
+/* 내 메모 */
+.memocard{margin-top:14px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:14px}
+.memocard textarea{margin-top:10px}
+.memo{margin-top:10px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px}
+.memo .mtxt{font-size:18.5px;line-height:1.6;white-space:pre-wrap}
+.memo .mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.memo .mat{font-size:16px;color:var(--faint);font-weight:600}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));
+  background:var(--key);color:var(--on-key);padding:12px 18px;border-radius:4px;font-size:17.5px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .18s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+
+footer.yt-promo{margin:26px 0 0;padding:20px 0 8px;border-top:3px double var(--line);text-align:center}
+footer.yt-promo img.yt-mark{display:block;width:96px;height:96px;margin:0 auto 8px;border-radius:6px;object-fit:cover}
+footer.yt-promo h2{font-family:'Hahmlet',serif;font-size:23px;font-weight:700}
+footer.yt-promo p{margin-top:4px;font-size:17px;color:var(--muted)}
+footer.yt-promo a.yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;
+  margin:12px auto 0;padding:8px 16px;font-size:19px;font-weight:800;color:var(--stamp-ink);text-decoration:none;
+  background:var(--stamp);border-radius:4px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--stamp);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--muted);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--stamp);color:var(--stamp-ink);border-color:var(--stamp)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+</style>
+<meta name="description" content="출원 8단계와 단계마다 지금 할 일, 아이디어 저장, 관련 자료까지 한 자판기에 담았습니다.">
 <link rel="canonical" href="https://kimbcs.github.io/patent-maker/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🧪 특허 만드는 만능 자판기">
-<meta property="og:description" content="특허 출원, 어디서부터 해야 할지 막막하셨죠?">
+<meta property="og:title" content="🧪 특허 만드는 만능 자판기 — 특허 출원, 어디서부터 하세요?">
+<meta property="og:description" content="출원 8단계와 단계마다 지금 할 일, 아이디어 저장, 관련 자료까지 한 자판기에 담았습니다.">
 <meta property="og:url" content="https://kimbcs.github.io/patent-maker/">
 <meta property="og:image" content="https://kimbcs.github.io/patent-maker/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +224,695 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="특허 만드는 만능 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🧪 특허 만드는 만능 자판기">
-<meta name="twitter:description" content="특허 출원, 어디서부터 해야 할지 막막하셨죠?">
+<meta name="twitter:title" content="🧪 특허 만드는 만능 자판기 — 특허 출원, 어디서부터 하세요?">
+<meta name="twitter:description" content="출원 8단계와 단계마다 지금 할 일, 아이디어 저장, 관련 자료까지 한 자판기에 담았습니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/patent-maker/poster.png">
 <meta name="twitter:image:alt" content="특허 만드는 만능 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1E1C14;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="특허 만드는 만능 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🧪</span> 특허 만드는 만능 자판기</h1>
-    <p class="lead">특허 출원, 어디서부터 해야 할지 막막하셨죠? 출원 8단계와 단계마다 지금 할 일, 아이디어 저장, 관련 자료까지 한 자판기에 담았습니다.</p>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>특허 만드는 만능 자판기</h1>
+    <p class="sub">특허 출원 절차를 쉬운 말로 안내하고, 떠오른 아이디어와 참고 자료를 이 안에 차곡차곡 쌓아 두는 자판기입니다.</p>
+    <ol class="howto">
+      <li><span class="hn">①</span>출원 길잡이 — 출원 8단계와 단계마다 지금 할 일</li>
+      <li><span class="hn">②</span>아이디어 DB — 생각나면 바로 적어 저장 (이 자판기 안에 저장돼요)</li>
+      <li><span class="hn">③</span>관련 자료 — 공식 사이트·선행특허 링크. 도서·유튜브·블로그는 찾는 대로 채웁니다</li>
+    </ol>
   </header>
-  <ul class="points">
-      <li>출원 8단계와 지금 할 일(IP디딤돌 170만 원 지원 안내)</li>
-      <li>아이디어 DB에 차곡차곡 저장, 상태와 날짜 관리</li>
-      <li>공식 사이트와 스마트팜 선행특허 15건 링크</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <nav class="tabs" role="tablist" aria-label="자판기 탭">
+    <button type="button" role="tab" data-tab="guide" aria-selected="true">① 출원 길잡이</button>
+    <button type="button" role="tab" data-tab="idea" aria-selected="false">② 아이디어 DB <span id="ideaCount"></span></button>
+    <button type="button" role="tab" data-tab="links" aria-selected="false">③ 관련 자료</button>
+    <button type="button" role="tab" data-tab="terms" aria-selected="false">④ 특허 용어</button>
+    <button type="button" role="tab" data-tab="memo" aria-selected="false">⑤ 내 메모 <span id="memoCount"></span></button>
+  </nav>
+
+  <!-- ① 출원 길잡이 -->
+  <section id="tab-guide" role="tabpanel">
+    <div class="grant">
+      <h2>IP디딤돌 — 특허 출원 비용 지원</h2>
+      <p class="headline">특허 1건 170만 원 이내 (VAT 포함) · 정부 80% + 본인 20%</p>
+      <ul>
+        <li>IP창업존 교육을 수료하면 최초 1건은 본인 부담(20%)을 면제받을 수 있습니다</li>
+        <li>관납료(지식재산처에 내는 수수료)는 지원금에 포함되지 않아 본인이 부담합니다</li>
+        <li>과업 범위: 선행기술조사·컨설팅 2회 이상(3자 대면상담 1회 이상) + 명세서 작성·출원 + 중간사건(OA) 1차 대응</li>
+        <li>3D 모형 설계 60만 원 이내 · 모형 제작 90만 원 이내 (권리화 대상자에 한함)</li>
+        <li>연중 수시 접수(1~11월), 예산 소진 시 마감 · 2026년 공고: 특허 1인 1건 기본, 필요 시 3건까지</li>
+        <li>대상: 예비창업자 (지역별 지역지식재산센터)</li>
+      </ul>
+      <div class="contact">
+        <p><span class="cl">세종지식재산센터</span><a class="tel" href="tel:0449981000">044-998-1000</a> <span class="cnote">(2025년 공고문에는 044-998-7773)</span></p>
+        <p><span class="cl">지역지식재산센터 대표</span><a class="tel" href="tel:16611900">1661-1900</a></p>
+        <p><span class="cl">특허청 특허고객상담센터</span><a class="tel" href="tel:15448080">1544-8080</a> <span class="cnote">(월~금 09:00~18:00)</span></p>
+        <p>세종지식재산센터: 세종시 조치원읍 군청로 93 세종 SB프라자 402호</p>
+      </div>
+      <p class="warn">2026년 공고 기준 신청 자격은 세종 지역 예비창업자·2026년 창업자입니다. 사업자등록 사실증명은 홈택스 → 민원증명 → 사실증명신청에서 발급합니다. 2027년 공고는 아직 확인되지 않았습니다 — 2027년 1월 첫 주에 공고를 확인하세요.</p>
+      <p class="srcline">출처: <a href="https://moip.go.kr/ko/kpoContentView.do?menuCd=SCD0200313" target="_blank" rel="noopener noreferrer">지식재산처 IP디딤돌 안내</a> <a href="https://www.kipa.org" target="_blank" rel="noopener noreferrer">한국발명진흥회 사업공고</a></p>
+    </div>
+
+    <h2 class="sechead">특허 출원 8단계 <span class="secsub">단계마다 “지금 할 일” 한 줄이 붙어 있습니다</span></h2>
+    <article class="step">
+      <div class="num" aria-hidden="true">1</div>
+      <div class="stbody">
+        <h3>선행기술조사</h3>
+        <span class="badge">의무 아님</span>
+        <p class="desc">출원서류를 쓰기 전에, 내 발명과 같거나 비슷한 특허가 이미 있는지 찾아봅니다. 의무는 아니지만, 먼저 찾아보면 청구항을 어떻게 좁힐지 보입니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>키프리스(kipris.or.kr)에서 내 아이디어와 비슷한 특허 찾기 → 세종센터 044-998-1000에 무료 선행기술조사와 IP디딤돌 상담 문의</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">2</div>
+      <div class="stbody">
+        <h3>특허고객번호 부여</h3>
+        <span class="badge">처음 한 번</span>
+        <p class="desc">지식재산처에 처음으로 출원 절차를 밟는 사람은 특허고객번호를 먼저 받아야 합니다. 온라인 또는 서면으로 신청하고, 인장 날인이나 서명이 필요합니다. 이후 내는 서식에 이 번호를 꼭 적습니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>세종센터 044-998-1000에 전화해 ① 2027년 IP디딤돌 공고 일정·한도 ② 특허고객번호 신청 방법 ③ IP창업존 교육 일정 묻기</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">3</div>
+      <div class="stbody">
+        <h3>출원서류 작성</h3>
+        <span class="badge">출원서·명세서·요약서·도면</span>
+        <p class="desc">특허출원서, 명세서, 요약서, 도면 순서로 씁니다. 도면은 필요할 때 내고, 실용신안은 도면이 꼭 필요합니다. 그 기술 분야의 보통 사람이 쉽게 실시할 수 있을 만큼 명확하고 자세히 적어야 합니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>아이디어 DB에 적어 둔 청구항 초안과 도면(스케치업)을 정리해, 변리사·컨설턴트 대면 상담(1회 이상) 때 보여 주기</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">4</div>
+      <div class="stbody">
+        <h3>접수·수수료 납부</h3>
+        <span class="badge">제출 당일 또는 다음 날까지</span>
+        <p class="desc">방문(대전 특허고객서비스센터·서울사무소), 우편, 온라인(특허로)으로 접수합니다. 접수하면 출원번호통지서를 받습니다. 수수료는 제출 당일 또는 다음 날까지 내야 합니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>접수하고 출원번호통지서 보관하기 — 관납료는 지원금에 포함되지 않으니 본인 부담 예산을 챙기기</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">5</div>
+      <div class="stbody">
+        <h3>출원공개</h3>
+        <span class="badge">출원일부터 18개월 뒤 자동</span>
+        <p class="desc">출원한 서류는 출원일부터 18개월이 지나면 자동으로 공개됩니다. 조기공개를 신청하면 3~4주 뒤에 공개되지만, 심사기간이 줄어드는 것은 아닙니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>빨리 세상에 알리고 싶으면 조기공개 신청 검토하기 (청구범위가 적힌 명세서가 있을 때 신청할 수 있습니다)</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">6</div>
+      <div class="stbody">
+        <h3>심사청구</h3>
+        <span class="badge">출원일부터 3년 안</span>
+        <p class="desc">심사를 받으려면 출원일부터 3년 안에 심사청구를 해야 합니다(2017년 3월 1일 전 출원은 5년). 빠른심사·일반심사·늦은심사 가운데 고를 수 있는 3트랙 제도가 있습니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>출원할 때 심사청구서를 함께 넣기 — 나중에 따로 챙길 일을 줄이기</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">7</div>
+      <div class="stbody">
+        <h3>심사</h3>
+        <span class="badge">통계상 약 15개월</span>
+        <p class="desc">심사관이 출원 순서에 따라 등록 여부를 심사합니다. 거절이유를 찾으면 의견제출통지서(OA)를 보내고, 출원인은 기한 안에 의견서·보정서로 답합니다. 특허·실용신안 심사기간은 심사청구일부터 14.7개월(2025 통계연보·2026년 8월 기준), 법제처 안내문은 약 17개월로 적고 있습니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>의견제출통지서를 받으면 기한부터 확인하기 — IP디딤돌은 중간사건(OA) 1차 대응까지 도와줍니다</p>
+      </div>
+    </article>
+    <article class="step">
+      <div class="num" aria-hidden="true">8</div>
+      <div class="stbody">
+        <h3>등록료 납부·등록</h3>
+        <span class="badge">결정서 받은 날부터 3개월 안</span>
+        <p class="desc">특허결정 등본을 받은 날부터 3개월 안에 등록료를 내면 설정등록이 됩니다. 등록 뒤에는 매년 연차료를 내야 하고, 안 내면 권리가 소멸할 수 있습니다.</p>
+        <p class="todo"><span class="todok">지금 할 일</span>결정서를 받으면 3개월 안에 등록료 납부. 등록 뒤에는 연차료 납부 일정을 달력에 적어 두기</p>
+      </div>
+    </article>
+    <p class="stepsrc">이 8단계는 <a href="https://www.patent.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0207.do" target="_blank" rel="noopener noreferrer">특허로 — 특허출원가이드 (지식재산처 공식)</a>를 바탕으로 쉬운 말로 정리했습니다. (2026-12-30 확인)</p>
+
+    <div class="dlcard">
+      <h2 class="cardtitle">이 자판기 내려받기 · 같이 쓰기</h2>
+      <p>지금 이 화면 그대로 — 출원 길잡이, 아이디어 DB, 관련 자료, 특허 용어 — 를 <b>단독 HTML 파일 하나</b>로 내려받습니다. 받은 파일은 인터넷 없이 브라우저에서 열려요.</p>
+      <div class="btnrow">
+        <button type="button" class="btn stamp" id="dlAppBtn">⬇ 특허만드는만능자판기.html 내려받기</button>
+      </div>
+      <p class="small">아이디어·메모는 이 자판기 안에 저장되고, 초대로 같이 쓰면 함께 보입니다. 다른 사람에게 보여 주려면 피클의 <b>⋯ → 공유</b>에서 보기 전용 링크나 초대를 쓰세요.</p>
+    </div>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <!-- ② 아이디어 DB -->
+  <section id="tab-idea" role="tabpanel" hidden>
+    <div class="ideabar">
+      <p class="lead">떠오른 특허 아이디어를 여기에 적어 두세요. 이 자판기 안에 저장되고, 폰을 바꿔도 그대로 남습니다.</p>
+      <div class="btnrow"><button type="button" class="btn stamp" id="newIdeaBtn">＋ 새 아이디어 적기</button></div>
+    </div>
+
+    <div class="card formcard" id="ideaForm" hidden>
+      <h2 class="cardtitle" id="formTitle">새 아이디어 적기</h2>
+      <label class="fld"><span class="lb">아이디어 이름 (꼭)</span>
+        <input type="text" id="fTitle" placeholder="예) 빗물 한 탱크로 관수·수막·차광 세 가지 일"></label>
+      <label class="fld"><span class="lb">한 줄 설명</span>
+        <textarea id="fSummary" rows="2" placeholder="무엇을, 어떻게 하는 아이디어인지 한두 문장으로"></textarea></label>
+      <div class="fld"><span class="lb">상태</span>
+        <div class="chips" id="fStatus" role="group" aria-label="상태 고르기"></div></div>
+      <div class="fgrid">
+        <label class="fld"><span class="lb">날짜</span>
+          <input type="date" id="fDate"></label>
+        <label class="fld"><span class="lb">태그 (쉼표로 구분)</span>
+          <input type="text" id="fTags" placeholder="예) 스마트팜, 물·수막"></label>
+      </div>
+      <label class="fld"><span class="lb">자세한 내용 (선택)</span>
+        <textarea id="fBody" rows="5" placeholder="기존 기술과 다른 점, 청구항 초안, 확인할 것 등"></textarea></label>
+      <div class="btnrow">
+        <button type="button" class="btn stamp" id="fSave">저장하기</button>
+        <button type="button" class="btn ghost" id="fCancel">닫기</button>
+      </div>
+    </div>
+
+    <div class="listhead">
+      <span class="lcount" id="ideaStat"></span>
+      <span class="toolbtns">
+        <button type="button" class="act" id="ideaTxtBtn">⬇ .txt로 내려받기</button>
+        <button type="button" class="act" id="ideaCopyBtn" aria-expanded="false">목록 글자로 보기</button>
+      </span>
+    </div>
+    <div class="card textpanel" id="ideaTextPanel" hidden>
+      <p class="tphint">아래 칸을 길게 눌러 전체를 선택한 뒤 복사하세요.</p>
+      <textarea id="ideaTextArea" rows="10" readonly aria-label="아이디어 목록 글자"></textarea>
+      <div class="btnrow"><button type="button" class="act" id="ideaTextClose">닫기</button></div>
+    </div>
+    <div id="ideaList"></div>
+  </section>
+
+  <!-- ③ 관련 자료 -->
+  <section id="tab-links" role="tabpanel" hidden>
+    <p class="lead">공식 사이트와 선행특허부터 모아 뒀습니다. 도서·유튜브·블로그는 아직 비어 있고, 찾는 대로 채워 넣습니다.</p>
+    <section class="lgroup" id="lg-official">
+      <h2>공식 사이트 <span class="cnt">6곳</span></h2>
+      <p class="gnote">출원 절차·수수료·지원사업을 확인하는 공식 누리집입니다.</p>
+      <a class="lk" href="https://www.patent.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0207.do" target="_blank" rel="noopener noreferrer"><span class="lkt">특허로 — 특허출원가이드</span><span class="lkd">선행기술조사부터 등록료까지 출원 절차를 단계별로 안내</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://www.kipris.or.kr" target="_blank" rel="noopener noreferrer"><span class="lkt">키프리스 (KIPRIS)</span><span class="lkd">선행기술(비슷한 특허) 검색</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://www.moip.go.kr" target="_blank" rel="noopener noreferrer"><span class="lkt">지식재산처</span><span class="lkd">특허청(지식재산처) 공식 누리집. 검색·민원서식·공고</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://moip.go.kr/ko/kpoContentView.do?menuCd=SCD0200313" target="_blank" rel="noopener noreferrer"><span class="lkt">IP디딤돌 프로그램 안내</span><span class="lkd">예비창업자 특허 출원 비용 지원 (170만 원 이내, 정부 80%)</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://www.kipa.org" target="_blank" rel="noopener noreferrer"><span class="lkt">한국발명진흥회 — 사업공고</span><span class="lkd">IP디딤돌 등 사업공고가 올라오는 곳</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://koipa.re.kr/pcc/home/content.do?menu_cd=000032" target="_blank" rel="noopener noreferrer"><span class="lkt">공익변리사센터 — 출원절차</span><span class="lkd">출원 절차를 차근차근 풀어 놓은 안내</span><span class="lkgo">열기 ▸</span></a>
+    </section>
+    <section class="lgroup" id="lg-patents">
+      <h2>특허검색 — 스마트팜 선행특허 <span class="cnt">15곳</span></h2>
+      <p class="gnote">빗물·수막·관수 관련으로 먼저 찾아본 선행특허입니다. 신규성·특허성 판단은 변리사의 몫이고, 여기에는 &#x27;이런 특허가 이미 있다&#x27;는 사실만 적었습니다.</p>
+      <a class="lk" href="https://patents.google.com/patent/KR101881491B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR101881491B1 — 태양광 자동 관개 시스템을 갖춘 조립식 물탱크</span><span class="lkd">문희수 · 2018년 등록 · 2023년 연차료 미납으로 소멸 · 가장 유사</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR101942067B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR101942067B1 — 태양광 발전과 빗물 집수탱크 일체식 단위 모듈</span><span class="lkd">티앤씨코리아 · 2019년 등록 · 유효</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR102432723B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR102432723B1 — 노지형 무선 자동관수장치 및 방법</span><span class="lkd">비바엔에스 · 2022년 등록 · 유효</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR102884135B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR102884135B1 — 멀티 센서 관수 제어 장치 및 방법</span><span class="lkd">농촌진흥청 · 2025년 등록 · 유효</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR100963190B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR100963190B1 — 옥상녹화용 자동관수시스템</span><span class="lkd">에코앤바이오 · 2010년 등록 (현 상태 미확인)</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR20110087543A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR20110087543A — 빗물저장 자동관수시스템</span><span class="lkd">농촌진흥청 · 2010년 출원, 2011년 공개</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR101972078B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR101972078B1 — 수막재배온실 제어 시스템</span><span class="lkd">농촌진흥청 · 2017년 · 등록</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR20120074399A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR20120074399A — 작물재배시설의 차광물 유동 차광·냉각 방법·시스템</span><span class="lkd">농촌진흥청 · 2010년 · 공개</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR20060123825A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR20060123825A — 농업용 열교환 합성수지</span><span class="lkd">김명한 · 2005년 · 공개 · 두 장의 비닐 사이 지그재그 수로(물주머니 이중피복)</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR860006198A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR860006198A — 비닐하우스의 수막에 의한 보온 방법 및 장치</span><span class="lkd">남상해 · 1985년 · 공개 · 수막 보온의 원조</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR100833122B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR100833122B1 — 수막재배용 온도조절장치</span><span class="lkd">홍만표 · 2007년 · 등록</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR20140028396A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR20140028396A — 태양열을 이용한 수막·가열장치</span><span class="lkd">박정식 · 2012년 · 공개</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR101716458B1/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR101716458B1 — 비닐하우스용 수막수 분사관</span><span class="lkd">한국지질자원연구원 · 2015년 · 등록</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR20090072142A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR20090072142A — 순환식 수막 보온 시스템 및 제어</span><span class="lkd">농촌진흥청 · 2007년 · 공개</span><span class="lkgo">열기 ▸</span></a>
+      <a class="lk" href="https://patents.google.com/patent/KR20200049206A/ko" target="_blank" rel="noopener noreferrer"><span class="lkt">KR20200049206A — 무동력 일사 비례제어 자동 관수시스템</span><span class="lkd">충남대학교 산학협력단 · 공개</span><span class="lkgo">열기 ▸</span></a>
+    </section>
+    <section class="lgroup" id="lg-books">
+      <h2>도서</h2>
+      <p class="gnote">아직 등록된 자료가 없어요. 찾아서 채워 넣습니다.</p>
+      <div class="lk lkempty"><span class="lkt">채워 넣을 자리 1</span><span class="lkd">여기에 링크를 넣습니다 (아직 비어 있음)</span></div>
+      <div class="lk lkempty"><span class="lkt">채워 넣을 자리 2</span><span class="lkd">여기에 링크를 넣습니다 (아직 비어 있음)</span></div>
+    </section>
+    <section class="lgroup" id="lg-youtube">
+      <h2>유튜브</h2>
+      <p class="gnote">아직 등록된 자료가 없어요. 찾아서 채워 넣습니다.</p>
+      <div class="lk lkempty"><span class="lkt">채워 넣을 자리 1</span><span class="lkd">여기에 링크를 넣습니다 (아직 비어 있음)</span></div>
+      <div class="lk lkempty"><span class="lkt">채워 넣을 자리 2</span><span class="lkd">여기에 링크를 넣습니다 (아직 비어 있음)</span></div>
+    </section>
+    <section class="lgroup" id="lg-blog">
+      <h2>블로그</h2>
+      <p class="gnote">아직 등록된 자료가 없어요. 찾아서 채워 넣습니다.</p>
+      <div class="lk lkempty"><span class="lkt">채워 넣을 자리 1</span><span class="lkd">여기에 링크를 넣습니다 (아직 비어 있음)</span></div>
+      <div class="lk lkempty"><span class="lkt">채워 넣을 자리 2</span><span class="lkd">여기에 링크를 넣습니다 (아직 비어 있음)</span></div>
+    </section>
+  </section>
+
+  <!-- ④ 특허 용어 -->
+  <section id="tab-terms" role="tabpanel" hidden>
+    <p class="lead">특허 출원에서 자주 만나는 말 29개를 쉬운 말로 풀었습니다.</p>
+    <input type="text" id="termQ" placeholder="용어 찾기 — 예) 청구항, 연차료" aria-label="용어 찾기">
+    <p class="count" id="termCount"></p>
+    <div id="termList"><article class="term" data-hay="특허 새로운 기술 발명을 독점해서 쓸 수 있게 해 주는 권리. 등록되면 출원일 후 20년이 되는 날까지 존속합니다(특허법 제88조)."><h3>특허</h3><p class="easy">새로운 기술 발명을 독점해서 쓸 수 있게 해 주는 권리.</p><p class="more"><span class="morek">더 알기</span>등록되면 출원일 후 20년이 되는 날까지 존속합니다(특허법 제88조).</p></article>
+      <article class="term" data-hay="실용신안 물품의 형상·구조·조합에 관한 고안을 보호하는 권리. 존속기간은 출원일 후 10년이고, 출원할 때 도면이 꼭 필요합니다."><h3>실용신안</h3><p class="easy">물품의 형상·구조·조합에 관한 고안을 보호하는 권리.</p><p class="more"><span class="morek">더 알기</span>존속기간은 출원일 후 10년이고, 출원할 때 도면이 꼭 필요합니다.</p></article>
+      <article class="term" data-hay="청구항 보호받으려는 발명의 범위를 문장으로 적은 것. 명세서 맨 끝에 붙습니다. 이 문장 하나하나가 권리의 울타리입니다. 넓게 쓰면 심사에서 걸리기 쉽고, 좁게 쓰면 남이 피해 가기 쉽습니다."><h3>청구항</h3><p class="easy">보호받으려는 발명의 범위를 문장으로 적은 것. 명세서 맨 끝에 붙습니다.</p><p class="more"><span class="morek">더 알기</span>이 문장 하나하나가 권리의 울타리입니다. 넓게 쓰면 심사에서 걸리기 쉽고, 좁게 쓰면 남이 피해 가기 쉽습니다.</p></article>
+      <article class="term" data-hay="명세서 발명이 무엇이고 어떻게 하는 것인지 자세히 적은 설명서. 기술 분야, 해결하려는 과제, 해결 수단, 효과, 실시 예를 적고 청구항으로 범위를 정합니다(특허법 제42조)."><h3>명세서</h3><p class="easy">발명이 무엇이고 어떻게 하는 것인지 자세히 적은 설명서.</p><p class="more"><span class="morek">더 알기</span>기술 분야, 해결하려는 과제, 해결 수단, 효과, 실시 예를 적고 청구항으로 범위를 정합니다(특허법 제42조).</p></article>
+      <article class="term" data-hay="요약서 명세서의 내용을 한 장으로 간추린 문서. "><h3>요약서</h3><p class="easy">명세서의 내용을 한 장으로 간추린 문서.</p></article>
+      <article class="term" data-hay="도면 발명의 내용을 그림으로 그린 것. 특허는 필요할 때 내고, 실용신안은 꼭 내야 합니다."><h3>도면</h3><p class="easy">발명의 내용을 그림으로 그린 것.</p><p class="more"><span class="morek">더 알기</span>특허는 필요할 때 내고, 실용신안은 꼭 내야 합니다.</p></article>
+      <article class="term" data-hay="출원서 누가(출원인), 누가 발명했고(발명자), 무엇을(명세서·요약서·도면) 낼 것인지 적은 첫 장. "><h3>출원서</h3><p class="easy">누가(출원인), 누가 발명했고(발명자), 무엇을(명세서·요약서·도면) 낼 것인지 적은 첫 장.</p></article>
+      <article class="term" data-hay="선행기술 내가 출원하기 전에 이미 세상에 나와 있는 같은 분야의 기술·특허. "><h3>선행기술</h3><p class="easy">내가 출원하기 전에 이미 세상에 나와 있는 같은 분야의 기술·특허.</p></article>
+      <article class="term" data-hay="선행기술조사 출원 전에 비슷한 선행기술이 있는지 찾아보는 것. 의무는 아니지만, 먼저 찾아보면 청구항을 어떻게 좁힐지 보입니다. 키프리스나 지식재산처에서 검색합니다."><h3>선행기술조사</h3><p class="easy">출원 전에 비슷한 선행기술이 있는지 찾아보는 것.</p><p class="more"><span class="morek">더 알기</span>의무는 아니지만, 먼저 찾아보면 청구항을 어떻게 좁힐지 보입니다. 키프리스나 지식재산처에서 검색합니다.</p></article>
+      <article class="term" data-hay="신규성 출원 전에 세상에 알려지지 않은 새로운 것이어야 한다는 요건. 특허법 제29조 제1항. 출원 전에 공개·판매·발표하면 신규성이 깎일 수 있습니다."><h3>신규성</h3><p class="easy">출원 전에 세상에 알려지지 않은 새로운 것이어야 한다는 요건.</p><p class="more"><span class="morek">더 알기</span>특허법 제29조 제1항. 출원 전에 공개·판매·발표하면 신규성이 깎일 수 있습니다.</p></article>
+      <article class="term" data-hay="진보성 기존 기술로부터 쉽게 생각해 낼 수 없는 것이어야 한다는 요건. 특허법 제29조 제2항. 선행기술 두세 개를 붙여 놓고 &#x27;이 정도는 쉽다&#x27;고 하면 걸립니다."><h3>진보성</h3><p class="easy">기존 기술로부터 쉽게 생각해 낼 수 없는 것이어야 한다는 요건.</p><p class="more"><span class="morek">더 알기</span>특허법 제29조 제2항. 선행기술 두세 개를 붙여 놓고 &#x27;이 정도는 쉽다&#x27;고 하면 걸립니다.</p></article>
+      <article class="term" data-hay="산업상 이용가능성 산업에서 실제로 이용할 수 있는 발명이어야 한다는 요건. "><h3>산업상 이용가능성</h3><p class="easy">산업에서 실제로 이용할 수 있는 발명이어야 한다는 요건.</p></article>
+      <article class="term" data-hay="특허고객번호 지식재산처에 처음 출원하는 사람이 먼저 받아야 하는 번호. 온라인 또는 서면으로 신청하고 인장 날인이나 서명이 필요합니다. 이후 내는 서식에 꼭 적어야 합니다."><h3>특허고객번호</h3><p class="easy">지식재산처에 처음 출원하는 사람이 먼저 받아야 하는 번호.</p><p class="more"><span class="morek">더 알기</span>온라인 또는 서면으로 신청하고 인장 날인이나 서명이 필요합니다. 이후 내는 서식에 꼭 적어야 합니다.</p></article>
+      <article class="term" data-hay="출원번호통지서 접수한 뒤에 받는 출원번호가 적힌 종이. 절차가 끝날 때까지 보관하면 진행 상황을 물을 때 편합니다."><h3>출원번호통지서</h3><p class="easy">접수한 뒤에 받는 출원번호가 적힌 종이.</p><p class="more"><span class="morek">더 알기</span>절차가 끝날 때까지 보관하면 진행 상황을 물을 때 편합니다.</p></article>
+      <article class="term" data-hay="출원공개 출원한 내용을 세상에 펼쳐 보이는 것. 출원일부터 18개월이 지나면 자동으로 공개됩니다(특허법 제64조)."><h3>출원공개</h3><p class="easy">출원한 내용을 세상에 펼쳐 보이는 것.</p><p class="more"><span class="morek">더 알기</span>출원일부터 18개월이 지나면 자동으로 공개됩니다(특허법 제64조).</p></article>
+      <article class="term" data-hay="조기공개 18개월을 기다리지 않고 일찍 공개해 달라고 신청하는 것. 신청하고 3~4주 뒤에 공개되지만, 심사기간이 줄어드는 것은 아닙니다."><h3>조기공개</h3><p class="easy">18개월을 기다리지 않고 일찍 공개해 달라고 신청하는 것.</p><p class="more"><span class="morek">더 알기</span>신청하고 3~4주 뒤에 공개되지만, 심사기간이 줄어드는 것은 아닙니다.</p></article>
+      <article class="term" data-hay="심사청구 심사를 해 달라고 청구하는 것. 출원일부터 3년 안에 해야 합니다(2017년 3월 1일 전 출원은 5년). 기한 안에 하지 않으면 출원이 끝나 버립니다."><h3>심사청구</h3><p class="easy">심사를 해 달라고 청구하는 것.</p><p class="more"><span class="morek">더 알기</span>출원일부터 3년 안에 해야 합니다(2017년 3월 1일 전 출원은 5년). 기한 안에 하지 않으면 출원이 끝나 버립니다.</p></article>
+      <article class="term" data-hay="우선심사 남보다 먼저 심사해 달라고 신청하는 것. 심사청구서에 함께 신청합니다."><h3>우선심사</h3><p class="easy">남보다 먼저 심사해 달라고 신청하는 것.</p><p class="more"><span class="morek">더 알기</span>심사청구서에 함께 신청합니다.</p></article>
+      <article class="term" data-hay="심사 심사관이 출원을 살펴 등록할지 말지 결정하는 절차. 특허·실용신안 심사기간은 심사청구일부터 14.7개월(2025 통계연보·2026년 8월 기준). 법제처 안내문은 약 17개월로 적고 있습니다."><h3>심사</h3><p class="easy">심사관이 출원을 살펴 등록할지 말지 결정하는 절차.</p><p class="more"><span class="morek">더 알기</span>특허·실용신안 심사기간은 심사청구일부터 14.7개월(2025 통계연보·2026년 8월 기준). 법제처 안내문은 약 17개월로 적고 있습니다.</p></article>
+      <article class="term" data-hay="거절이유 심사관이 &#x27;이래서는 등록해 줄 수 없다&#x27;고 찾아낸 이유. "><h3>거절이유</h3><p class="easy">심사관이 &#x27;이래서는 등록해 줄 수 없다&#x27;고 찾아낸 이유.</p></article>
+      <article class="term" data-hay="의견제출통지서 거절이유를 적어 출원인에게 보내는 문서. 흔히 OA라고 부릅니다. 기한 안에 의견서나 보정서로 답합니다. IP디딤돌은 이 1차 대응까지 도와줍니다."><h3>의견제출통지서</h3><p class="easy">거절이유를 적어 출원인에게 보내는 문서. 흔히 OA라고 부릅니다.</p><p class="more"><span class="morek">더 알기</span>기한 안에 의견서나 보정서로 답합니다. IP디딤돌은 이 1차 대응까지 도와줍니다.</p></article>
+      <article class="term" data-hay="보정 명세서·청구항·도면을 고쳐 내는 것. 고친 내용은 보정서에 적습니다. 고칠 수 있는 시기와 범위에는 법의 제한이 있으니, 통지서를 받으면 기한과 범위부터 확인하세요."><h3>보정</h3><p class="easy">명세서·청구항·도면을 고쳐 내는 것. 고친 내용은 보정서에 적습니다.</p><p class="more"><span class="morek">더 알기</span>고칠 수 있는 시기와 범위에는 법의 제한이 있으니, 통지서를 받으면 기한과 범위부터 확인하세요.</p></article>
+      <article class="term" data-hay="의견서 거절이유에 대해 &#x27;이런 이유로 등록되어야 한다&#x27;고 출원인이 밝히는 문서. "><h3>의견서</h3><p class="easy">거절이유에 대해 &#x27;이런 이유로 등록되어야 한다&#x27;고 출원인이 밝히는 문서.</p></article>
+      <article class="term" data-hay="설정등록 심사를 통과해 등록료를 내면 특허권이 생기는 것. 특허결정 등본을 받은 날부터 3개월 안에 등록료를 내야 합니다. 늦으면 6개월까지 추가납부가 되고 가산금이 붙습니다."><h3>설정등록</h3><p class="easy">심사를 통과해 등록료를 내면 특허권이 생기는 것.</p><p class="more"><span class="morek">더 알기</span>특허결정 등본을 받은 날부터 3개월 안에 등록료를 내야 합니다. 늦으면 6개월까지 추가납부가 되고 가산금이 붙습니다.</p></article>
+      <article class="term" data-hay="등록료(특허료) 등록할 때 내는 돈. 설정등록일부터 3년분을 내고, 그다음 해부터는 1년분씩 냅니다(특허법 제79조)."><h3>등록료(특허료)</h3><p class="easy">등록할 때 내는 돈.</p><p class="more"><span class="morek">더 알기</span>설정등록일부터 3년분을 내고, 그다음 해부터는 1년분씩 냅니다(특허법 제79조).</p></article>
+      <article class="term" data-hay="연차료 등록 뒤에 매년 내는 등록료. 안 내면 권리가 소멸할 수 있습니다. 예: KR101881491B1은 2023년 연차료 미납으로 소멸했습니다."><h3>연차료</h3><p class="easy">등록 뒤에 매년 내는 등록료.</p><p class="more"><span class="morek">더 알기</span>안 내면 권리가 소멸할 수 있습니다. 예: KR101881491B1은 2023년 연차료 미납으로 소멸했습니다.</p></article>
+      <article class="term" data-hay="특허권 등록한 발명을 남이 허락 없이 쓰지 못하게 하는 권리. "><h3>특허권</h3><p class="easy">등록한 발명을 남이 허락 없이 쓰지 못하게 하는 권리.</p></article>
+      <article class="term" data-hay="취하 출원을 스스로 거둬들이는 것. "><h3>취하</h3><p class="easy">출원을 스스로 거둬들이는 것.</p></article>
+      <article class="term" data-hay="변리사 특허 출원·심사·재판 업무를 대신해 주는 전문가. 출원서류는 직접 쓸 수도 있지만, 청구항 문장은 변리사와 함께 다듬는 것이 안전합니다."><h3>변리사</h3><p class="easy">특허 출원·심사·재판 업무를 대신해 주는 전문가.</p><p class="more"><span class="morek">더 알기</span>출원서류는 직접 쓸 수도 있지만, 청구항 문장은 변리사와 함께 다듬는 것이 안전합니다.</p></article></div>
+  </section>
+
+  <!-- ⑤ 내 메모 -->
+  <section id="tab-memo" role="tabpanel" hidden>
+    <div class="memocard">
+      <h2 class="cardtitle">내 메모</h2>
+      <p class="lead">특허에 대해 떠오른 생각을 자유롭게 적어 두세요.</p>
+      <textarea id="memoText" rows="4" placeholder="예) 1월 첫 주에 세종센터에 전화해서 2027년 공고부터 묻기" aria-label="메모 적는 곳"></textarea>
+      <div class="btnrow"><button type="button" class="btn stamp" id="memoSaveBtn">메모 저장</button></div>
+    </div>
+    <div id="memoList"></div>
+  </section>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* 손대기 전의 깨끗한 문서를 미리 떠 둔다 — 단독 HTML 파일 내려받기용 */
+  var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+  var SEEDS = [{"id": "smf-a", "title": "빗물 한 탱크, 세 가지 일 (관수·수막·차광 겸용)", "summary": "빗물 1톤 탱크 하나를 여름 낮엔 차광·냉각수, 겨울 밤엔 보온수, 필요할 땐 점적 관수로 돌려 씁니다. 탱크 수위가 낮으면 관수를 먼저 챙기는 우선순위 제어. 태양광 12V 직결, 가열장치 없음.", "status": "초안", "tags": ["스마트팜", "물·수막"], "date": "2026-12-27", "updated": "2026-12-27", "body": "■ 기존 기술과 다른 점\n· 기존: 지하수를 퍼 쓰고 버리거나, 회수해 보일러로 가열. KR100833122B1·KR101972078B1은 가열장치·유량제어 중심이고 청구 1항에 관수는 없음\n· 우리: 빗물 1톤 탱크 하나로 ① 여름 낮 → 차광·냉각수 ② 겨울 밤 → 보온수 ③ 필요할 때 → 점적 관수로 돌려 쓰고, 수위가 낮으면 관수를 우선하고 수막을 끊는 우선순위 제어. 태양광 12V 직결, 가열장치 없음\n\n■ 청구항 후보 2 (제어 방법) 초안\n일사 센서·외기 온도센서·내부 온도센서·수위센서가 측정한 값에 따라, 외기 온도가 기준 이하인 야간에는 수막 모드로, 일사량이 기준 이상인 주간에는 물층 차광 모드로, 토양 수분이 기준 이하인 경우에는 관수 모드로 전환하되, 저수조의 수위가 설정값 미만이면 수막·차광 모드를 해제하고 관수 모드를 우선하는 빗물 겸용 온실 제어 방법.\n\n■ 확인할 것\n· 수막 보온은 1986년 국내 특허(KR860006198A)부터 수십 건이 있는 성숙 분야\n· 농촌진흥청 특허 KR20120074399A(수막+차광물), KR101972078B1(수막 제어)과의 거리는 변리사 확인 필요\n· 빗물 1톤은 겨울이면 거의 0~4℃라 보온 효과가 그만큼 나오지 않음. 수막의 값어치는 ① 여름 차광·냉각 ② 겨울 보온 보조(무가온 대비 +2~4℃ 수준으로 봄) ③ 건조기에 공중 습도 보충"}, {"id": "smf-b", "title": "물 두께로 그늘을 조절하는 이중 피복 물주머니", "summary": "이중 필름 사이에 물을 채우고 빼는 양(물 두께 0~5mm)으로 차광률을 이어서 조절하고, 뺀 물은 그대로 탱크로 회수합니다. 차광 입자 없이 물 두께만으로 조절하는 점이 차별점.", "status": "메모", "tags": ["스마트팜", "차광"], "date": "2026-12-27", "updated": "2026-12-27", "body": "■ 기존 기술과 다른 점\n· 기존: 열교환비닐의 지그재그 수로(KR20060123825A), 수막에 차광 입자 혼입(KR20120074399A)\n· 우리: 이중 필름 사이에 물을 채우고 빼는 양(물 두께 0~5mm)으로 차광률을 연속으로 조절하고, 뺀 물은 그대로 탱크로 회수. 입자 없이 물 두께만으로 조절\n\n■ 확인할 것\n· 물 두께별 실제 차광률은 실험으로 확인해야 함\n· 실험이 단순하고 특허 틈이 더 큼"}, {"id": "smf-c", "title": "패널 그늘 + 탱크 + 수막을 한 몸으로: 12V·1인 조립 소형 단동 키트", "summary": "3×2×6m 소형 단동 하우스에 태양광 50W·12V, 고령자 1인 조립(클램프·조리개, 용접 없음), 절단선을 표시한 피복 전개도를 갖춘 저가 키트입니다. 하우스 없이 본체(제어키트+태양광)만 270,850원.", "status": "초안", "tags": ["스마트팜", "키트"], "date": "2026-12-27", "updated": "2026-12-27", "body": "■ 기존 기술과 다른 점\n· 기존 특허들은 대형·지하수·보일러를 전제함. '작은 하우스 한 동'에 맞춘 결합 구조로 청구 범위를 좁힘 (추정 — 변리사 확인 필요)\n· 저가(30만 원대 본체)·무가열·고령자 조립·절단선 표시 피복 전개도를 갖춘 구체적 구현\n\n■ 청구항 후보 3 (조립 구조/제품) 초안\n서까래와 도리를 클램프로 조립하고, 피복재에 절단선·접합선·매립선이 표시되며, 서까래 상부에 태양광 패널 거치대가 일체로 결합되고, 하우스 측면 롤업 개폐기의 구동축이 릴레이를 통해 12V 전원으로 제어되는 것을 특징으로 하는 조립식 스마트 온실 키트.\n\n■ 비용 (2026-12-27 초안, 배송·인건비 별도)\n· 자체 설계형 한 동 773,780원\n· 철기시대 키트형 650,850원\n· 본체만(제어키트 167,160 + 태양광 103,690) 270,850원"}];
+  var STATUSES = ["메모", "초안", "일부 작성", "출원 준비", "출원 완료", "등록"];
+  var MARK_DATAURL = "data:image/jpeg;base64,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MAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAYAwBgDAGAMAxnvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAHvNW+8Qfix/mwB7zVvvEH4sf5sAe81b7xB+LH+bAP//Z";
+
+  function $(id){ return document.getElementById(id); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+
+  /* ── 저장소 (localStorage, 항목마다 한 키) ── */
+  function ls(){ try{ return window.localStorage; }catch(err){ return null; } }
+  function storeGet(k){ var s = ls(); if(!s) return null; try{ return s.getItem(k); }catch(err){ return null; } }
+  function storeSet(k, v){ var s = ls(); if(!s) return false; try{ s.setItem(k, v); return true; }catch(err){ return false; } }
+  function storeRemove(k){ var s = ls(); if(!s) return false; try{ s.removeItem(k); return true; }catch(err){ return false; } }
+  function keysWithPrefix(p){
+    var out = []; var s = ls(); if(!s) return out;
+    try{
+      for(var i = 0; i < s.length; i++){
+        var k = s.key(i);
+        if(k && k.indexOf(p) === 0) out.push(k.slice(p.length));
+      }
+    }catch(err){}
+    return out;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast'); if(!t) return;
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2400);
+  }
+  function showIdeaText(){
+    var panel = $('ideaTextPanel');
+    if(panel.hidden){
+      $('ideaTextArea').value = allIdeasText();
+      panel.hidden = false;
+      $('ideaCopyBtn').setAttribute('aria-expanded', 'true');
+      panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }else{
+      panel.hidden = true;
+      $('ideaCopyBtn').setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  /* ══════════ 아이디어 DB ══════════ */
+  var TAG_FIELDS = ['title','summary','status','tags','date','updated','body'];
+
+  function normTags(t){
+    if(Array.isArray(t)) return t.map(function(x){ return String(x).trim(); }).filter(function(x){ return x.length > 0; });
+    if(typeof t === 'string') return t.split(',').map(function(x){ return x.trim(); }).filter(function(x){ return x.length > 0; });
+    return [];
+  }
+  function normIdea(o, id){
+    var st = (o && o.status && STATUSES.indexOf(o.status) >= 0) ? o.status : '메모';
+    return {
+      id: id,
+      title: String((o && o.title) || '이름 없는 아이디어'),
+      summary: String((o && o.summary) || ''),
+      status: st,
+      tags: normTags(o && o.tags),
+      date: String((o && o.date) || ''),
+      updated: String((o && (o.updated || o.date)) || ''),
+      body: String((o && o.body) || '')
+    };
+  }
+  function seedById(id){
+    for(var i = 0; i < SEEDS.length; i++){ if(SEEDS[i].id === id) return SEEDS[i]; }
+    return null;
+  }
+  function listIdeas(){
+    var map = {}, order = [];
+    SEEDS.forEach(function(sd){ map[sd.id] = normIdea(sd, sd.id); order.push(sd.id); });
+    keysWithPrefix('idea:').forEach(function(id){
+      var raw = storeGet('idea:' + id);
+      if(raw === null) return;
+      var p = null;
+      try{ p = JSON.parse(raw); }catch(err){ return; }
+      if(!p || typeof p !== 'object') return;
+      if(p.hidden === true){ delete map[id]; return; }
+      if(map[id]){
+        /* 씨앗 항목: 저장된 값이 있는 항목만 덮어쓴다(부분 수정도 됨) */
+        var m = map[id];
+        TAG_FIELDS.forEach(function(f){ if(p[f] !== undefined) m[f] = p[f]; });
+        m.tags = normTags(m.tags);
+        if(STATUSES.indexOf(m.status) < 0) m.status = '메모';
+        if(!m.updated) m.updated = m.date;
+      } else if(!map[id]){
+        map[id] = normIdea(p, id);
+        order.push(id);
+      }
+    });
+    var arr = [];
+    Object.keys(map).forEach(function(id){ arr.push(map[id]); });
+    arr.sort(function(a, b){
+      var ka = a.updated || a.date || '', kb = b.updated || b.date || '';
+      if(ka !== kb) return kb.localeCompare(ka);
+      var ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+      return ia - ib;
+    });
+    return arr;
+  }
+  function statusIdx(s){ var i = STATUSES.indexOf(s); return i < 0 ? 0 : i; }
+  function saveIdeaToStore(it){
+    var payload = {
+      title: it.title, summary: it.summary, status: it.status, tags: it.tags,
+      date: it.date, updated: it.updated, body: it.body
+    };
+    return storeSet('idea:' + it.id, JSON.stringify(payload));
+  }
+  function removeIdeaFromStore(id){
+    if(seedById(id)) return storeSet('idea:' + id, JSON.stringify({hidden: true}));
+    return storeRemove('idea:' + id);
+  }
+
+  var editingId = null;
+  var pickedStatus = '메모';
+
+  function renderStatusChips(){
+    var host = $('fStatus'); host.innerHTML = '';
+    STATUSES.forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = s;
+      b.setAttribute('aria-pressed', s === pickedStatus ? 'true' : 'false');
+      b.addEventListener('click', function(){
+        pickedStatus = s;
+        Array.prototype.forEach.call(host.querySelectorAll('button'), function(o){
+          o.setAttribute('aria-pressed', o.textContent === pickedStatus ? 'true' : 'false');
+        });
+      });
+      host.appendChild(b);
+    });
+  }
+  function setPickedStatus(s){
+    pickedStatus = (STATUSES.indexOf(s) >= 0) ? s : '메모';
+    renderStatusChips();
+  }
+
+  function openIdeaForm(it){
+    editingId = it ? it.id : null;
+    $('formTitle').textContent = it ? '아이디어 고치기' : '새 아이디어 적기';
+    $('fTitle').value = it ? it.title : '';
+    $('fSummary').value = it ? it.summary : '';
+    $('fTags').value = it ? (it.tags || []).join(', ') : '';
+    $('fDate').value = it ? (it.date || todayStr()) : todayStr();
+    $('fBody').value = it ? it.body : '';
+    setPickedStatus(it ? it.status : '메모');
+    $('ideaForm').hidden = false;
+    $('ideaForm').scrollIntoView({behavior:'smooth', block:'start'});
+    setTimeout(function(){ try{ $('fTitle').focus(); }catch(err){} }, 250);
+  }
+  function closeIdeaForm(){
+    editingId = null;
+    $('ideaForm').hidden = true;
+  }
+  function saveFromForm(){
+    var title = $('fTitle').value.trim();
+    if(!title){ toast('아이디어 이름을 먼저 적어 주세요.'); $('fTitle').focus(); return; }
+    var id = editingId || ('u' + Date.now().toString(36));
+    var it = {
+      id: id,
+      title: title,
+      summary: $('fSummary').value.trim(),
+      status: pickedStatus || '메모',
+      tags: normTags($('fTags').value),
+      date: $('fDate').value || todayStr(),
+      updated: todayStr(),
+      body: $('fBody').value.trim()
+    };
+    if(!saveIdeaToStore(it)){ toast('저장 공간이 부족해서 저장하지 못했어요.'); return; }
+    var wasEdit = !!editingId;
+    closeIdeaForm();
+    renderIdeas();
+    toast(wasEdit ? '아이디어를 고쳤습니다.' : '아이디어를 저장했습니다.');
+  }
+
+  function ideaAsText(it){
+    var L = [];
+    L.push('■ ' + it.title + '  [' + it.status + ']');
+    L.push('  날짜: ' + (it.date || '') + (it.updated && it.updated !== it.date ? ' (수정 ' + it.updated + ')' : ''));
+    if(it.tags && it.tags.length) L.push('  태그: ' + it.tags.join(', '));
+    if(it.summary) L.push('  한 줄 설명: ' + it.summary);
+    if(it.body){
+      L.push('  자세한 내용:');
+      it.body.split('\n').forEach(function(line){ L.push('    ' + line); });
+    }
+    L.push('');
+    return L.join('\n');
+  }
+  function allIdeasText(){
+    var ideas = listIdeas();
+    var L = ['특허 아이디어 목록 (' + todayStr() + ') — 모두 ' + ideas.length + '개', ''];
+    ideas.forEach(function(it, i){ L.push((i+1) + '. ' + ideaAsText(it)); });
+    return L.join('\n');
+  }
+
+  function renderIdeas(){
+    var ideas = listIdeas();
+    var host = $('ideaList'); host.innerHTML = '';
+    $('ideaCount').textContent = ideas.length ? '(' + ideas.length + ')' : '';
+    $('ideaStat').textContent = '아이디어 ' + ideas.length + '개';
+    if(!ideas.length){
+      var p0 = document.createElement('p'); p0.className = 'empty';
+      p0.textContent = '아직 적어 둔 아이디어가 없어요. 위의 「＋ 새 아이디어 적기」로 첫 아이디어를 적어 보세요.';
+      host.appendChild(p0);
+      return;
+    }
+    ideas.forEach(function(it){
+      var card = document.createElement('article'); card.className = 'idea';
+
+      var head = document.createElement('div'); head.className = 'ihead';
+      var st = document.createElement('span'); st.className = 'st s' + statusIdx(it.status); st.textContent = it.status;
+      head.appendChild(st);
+      if(it.date){ var dt = document.createElement('span'); dt.className = 'idate'; dt.textContent = it.date; head.appendChild(dt); }
+      card.appendChild(head);
+
+      var h = document.createElement('h3'); h.textContent = it.title; card.appendChild(h);
+      if(it.summary){ var sm = document.createElement('p'); sm.className = 'sum'; sm.textContent = it.summary; card.appendChild(sm); }
+      if(it.tags && it.tags.length){ var tg = document.createElement('p'); tg.className = 'itag'; tg.textContent = '태그: ' + it.tags.join(', '); card.appendChild(tg); }
+
+      var bodyEl = null;
+      if(it.body){ bodyEl = document.createElement('div'); bodyEl.className = 'ibody'; bodyEl.hidden = true; bodyEl.textContent = it.body; card.appendChild(bodyEl); }
+
+      var btns = document.createElement('div'); btns.className = 'ibtns';
+      if(bodyEl){
+        var bOpen = document.createElement('button'); bOpen.type = 'button'; bOpen.className = 'act'; bOpen.textContent = '펼쳐 보기';
+        bOpen.addEventListener('click', function(){
+          bodyEl.hidden = !bodyEl.hidden;
+          bOpen.textContent = bodyEl.hidden ? '펼쳐 보기' : '접기';
+        });
+        btns.appendChild(bOpen);
+      }
+      var bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'act'; bEdit.textContent = '고치기';
+      bEdit.addEventListener('click', function(){ openIdeaForm(it); });
+      btns.appendChild(bEdit);
+
+      var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'act del'; bDel.textContent = '지우기';
+      var armTimer = null;
+      bDel.addEventListener('click', function(){
+        if(bDel.getAttribute('data-armed') === '1'){
+          clearTimeout(armTimer);
+          removeIdeaFromStore(it.id);
+          renderIdeas();
+          toast('지웠습니다.');
+        }else{
+          bDel.setAttribute('data-armed', '1'); bDel.classList.add('armed'); bDel.textContent = '정말 지울까요?';
+          armTimer = setTimeout(function(){
+            bDel.removeAttribute('data-armed'); bDel.classList.remove('armed'); bDel.textContent = '지우기';
+          }, 4000);
+        }
+      });
+      btns.appendChild(bDel);
+
+      card.appendChild(btns);
+      host.appendChild(card);
+    });
+  }
+
+  /* ══════════ 내 메모 ══════════ */
+  function fmtStamp(iso){
+    var d = new Date(iso); if(isNaN(d.getTime())) return String(iso || '');
+    return d.getFullYear() + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function listMemos(){
+    var arr = [];
+    keysWithPrefix('memo:').forEach(function(id){
+      var raw = storeGet('memo:' + id); if(!raw) return;
+      var p = null; try{ p = JSON.parse(raw); }catch(err){ return; }
+      if(!p || typeof p !== 'object' || !p.text) return;
+      arr.push({id: id, text: String(p.text), at: String(p.at || '')});
+    });
+    arr.sort(function(a, b){ return (b.at || '').localeCompare(a.at || ''); });
+    return arr;
+  }
+  function renderMemos(){
+    var list = listMemos();
+    var host = $('memoList'); host.innerHTML = '';
+    $('memoCount').textContent = list.length ? '(' + list.length + ')' : '';
+    if(!list.length){
+      var p0 = document.createElement('p'); p0.className = 'empty';
+      p0.textContent = '아직 적어 둔 메모가 없어요.';
+      host.appendChild(p0);
+      return;
+    }
+    list.forEach(function(m){
+      var card = document.createElement('article'); card.className = 'memo';
+      var tx = document.createElement('p'); tx.className = 'mtxt'; tx.textContent = m.text;
+      var row = document.createElement('div'); row.className = 'mrow';
+      var at = document.createElement('span'); at.className = 'mat'; at.textContent = fmtStamp(m.at);
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'act del'; del.textContent = '지우기';
+      var armTimer = null;
+      del.addEventListener('click', function(){
+        if(del.getAttribute('data-armed') === '1'){
+          clearTimeout(armTimer);
+          storeRemove('memo:' + m.id);
+          renderMemos();
+          toast('메모를 지웠습니다.');
+        }else{
+          del.setAttribute('data-armed', '1'); del.classList.add('armed'); del.textContent = '정말 지울까요?';
+          armTimer = setTimeout(function(){
+            del.removeAttribute('data-armed'); del.classList.remove('armed'); del.textContent = '지우기';
+          }, 4000);
+        }
+      });
+      row.appendChild(at); row.appendChild(del);
+      card.appendChild(tx); card.appendChild(row);
+      host.appendChild(card);
+    });
+  }
+
+  /* ══════════ 단독 HTML 내려받기 ══════════ */
+  function downloadStandalone(){
+    try{
+      var html = PRISTINE_HTML.replace('src="mark.jpg"', 'src="' + MARK_DATAURL + '"');
+      var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = '특허만드는만능자판기.html'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(err){} }, 5000);
+      toast('특허만드는만능자판기.html 파일을 내려받았습니다. 받은 파일은 인터넷 없이 열립니다.');
+    }catch(err){
+      toast('이 화면에서는 파일 내려받기가 막혀 있습니다.');
+    }
+  }
+
+  /* ══════════ 탭 ══════════ */
+  function switchTab(name){
+    ['guide','idea','links','terms','memo'].forEach(function(t){
+      var sec = $('tab-' + t); if(sec) sec.hidden = (t !== name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function(b){
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    var nav = document.querySelector('nav.tabs');
+    if(nav && window.scrollY > nav.offsetTop + 2) window.scrollTo(0, nav.offsetTop);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function(b){
+    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
+  });
+
+  /* ══════════ 특허 용어 찾기 ══════════ */
+  function filterTerms(){
+    var q = $('termQ').value.trim().toLowerCase();
+    var items = document.querySelectorAll('#termList .term');
+    var shown = 0;
+    Array.prototype.forEach.call(items, function(el){
+      var hay = (el.getAttribute('data-hay') || '').toLowerCase();
+      var ok = (!q || hay.indexOf(q) >= 0);
+      el.hidden = !ok;
+      if(ok) shown++;
+    });
+    $('termCount').textContent = q ? ('찾은 용어 ' + shown + '개 / 모두 ' + items.length + '개') : ('모두 ' + items.length + '개');
+  }
+
+  /* ══════════ 연결 ══════════ */
+  $('newIdeaBtn').addEventListener('click', function(){ openIdeaForm(null); });
+  $('fCancel').addEventListener('click', closeIdeaForm);
+  $('fSave').addEventListener('click', saveFromForm);
+  $('ideaTxtBtn').addEventListener('click', function(){
+    try{
+      var blob = new Blob([allIdeasText()], {type:'text/plain;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = '특허_아이디어_목록.txt'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(err){} }, 5000);
+      toast('특허_아이디어_목록.txt 파일로 내려받았습니다.');
+    }catch(err){ toast('내려받기가 안 됐어요.'); }
+  });
+  $('ideaCopyBtn').addEventListener('click', showIdeaText);
+  $('ideaTextClose').addEventListener('click', function(){
+    $('ideaTextPanel').hidden = true;
+    $('ideaCopyBtn').setAttribute('aria-expanded', 'false');
+  });
+  $('memoSaveBtn').addEventListener('click', function(){
+    var txt = $('memoText').value.trim();
+    if(!txt){ toast('메모 내용을 먼저 적어 주세요.'); $('memoText').focus(); return; }
+    var id = 'm' + Date.now().toString(36);
+    if(!storeSet('memo:' + id, JSON.stringify({text: txt, at: new Date().toISOString()}))){
+      toast('저장 공간이 부족해서 저장하지 못했어요.'); return;
+    }
+    $('memoText').value = '';
+    renderMemos();
+    toast('메모를 저장했습니다.');
+  });
+  $('dlAppBtn').addEventListener('click', downloadStandalone);
+  $('termQ').addEventListener('input', filterTerms);
+
+  renderStatusChips();
+  renderIdeas();
+  renderMemos();
+  filterTerms();
+})();
+</script>
 </body>
 </html>

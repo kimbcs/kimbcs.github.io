@@ -1,17 +1,540 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>전기·통신·소방 핵심 자판기 — 세종 똑순이</title>
-<meta name="description" content="현장에서 꺼내 바로 듣는 전기·통신·소방 핵심 30가지.">
+<meta name="color-scheme" content="light dark">
+<title>전기·통신·소방 핵심 자판기</title>
+<style>
+/*
+  이 화면의 모습 — 현장에서 꺼내 드는 「분전함 회로 명판」 편람
+  후보 셋: (1) 회백색 도장(塗裝)한 분전함 함체에 붙은 금속 명판, (2) 노란 가죽 현장 수첩과 3색 색인 탭,
+          (3) 딥블루 제도판 위의 도면 편람.
+  고른 것: (1) 분전함 명판. 바탕은 함체 도장색(회백색), 항목은 판(plate)처럼 놓고, 분야는 함체 표시처럼
+          전기=진한 남색, 통신=청록, 소방=벽돌 빨강. 번호는 명판에 찍은 자리에 둔다. 어두운 모드는 함체 속 어둠.
+  글씨: 제목·번호는 Do Hyeon(간판 글씨), 본문은 Pretendard.
+*/
+:root{
+  --ground:#dcdad2;
+  --surface:#f8f6ee;
+  --surface-2:#efede3;
+  --ink:#182226;
+  --ink-soft:#3f4b50;
+  --line:#b9b5a6;
+  --line-strong:#2a3338;
+  --hair:#8d897a;
+  --shadow:rgba(24,34,38,.12);
+  --focus:#1257b8;
+
+  --elec:#1c3d6e;      --elec-soft:#dde6f1;  --elec-fill:#1c3d6e;  --elec-text:#12305c;
+  --comm:#0b5e5b;      --comm-soft:#d6eae6;  --comm-fill:#0b5e5b;  --comm-text:#084a47;
+  --fire:#8e2b22;      --fire-soft:#f3ddd8;  --fire-fill:#8e2b22;  --fire-text:#75211a;
+  --all-fill:#20292e;
+  --yellow:#f2c230;
+  --yellow-ink:#1b1a10;
+
+  --on-fill:#ffffff;
+  --err:#8e2b22;
+  --err-bg:#f7e3de;
+  --ok:#1c5a3a;
+  --ok-bg:#dcebe0;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#12181c;
+    --surface:#1c252b;
+    --surface-2:#232e35;
+    --ink:#f1f0e6;
+    --ink-soft:#bcc6c9;
+    --line:#3c4a52;
+    --line-strong:#cfd6d2;
+    --hair:#5a6a72;
+    --shadow:rgba(0,0,0,.35);
+    --focus:#8fc0ff;
+
+    --elec:#93b9ec;  --elec-soft:#1f3654;  --elec-fill:#3a66a3;  --elec-text:#a8c8f2;
+    --comm:#79d0c7;  --comm-soft:#163c3a;  --comm-fill:#16726d;  --comm-text:#8fdcd4;
+    --fire:#f19b90;  --fire-soft:#45231f;  --fire-fill:#a03a30;  --fire-text:#f4aca2;
+    --all-fill:#3b4a53;
+    --yellow:#f2c230;
+    --yellow-ink:#1b1a10;
+
+    --on-fill:#ffffff;
+    --err:#f4a79d;
+    --err-bg:#43211d;
+    --ok:#9ad7b0;
+    --ok-bg:#1b3928;
+  }
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ground);
+  color:var(--ink);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  min-height:100vh;
+}
+button,input{font:inherit;}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+
+main{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 14px calc(190px + env(safe-area-inset-bottom));
+}
+
+/* ── 머리판 ── */
+.masthead{
+  margin:0 0 14px;
+  background:var(--all-fill);
+  color:#f4f2e8;
+  border-bottom:6px solid var(--yellow);
+  padding:14px 18px 16px;
+}
+.masthead .when{
+  font-size:13.5px;
+  letter-spacing:.02em;
+  color:#cfd5d3;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.masthead h1{
+  font-family:Do Hyeon,"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-weight:400;
+  font-size:31px;
+  line-height:1.22;
+  margin:6px 0 4px;
+  letter-spacing:-.005em;
+  word-break:keep-all;
+}
+.masthead p{
+  margin:0;
+  font-size:15.5px;
+  color:#e2e5e0;
+  line-height:1.5;
+  word-break:keep-all;
+}
+.tally{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:10px 0 0;
+  font-size:14.5px;
+}
+.tally span{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:6px;
+  padding:2px 9px;
+  color:#f4f2e8;
+}
+
+/* ── 찾기·분야 탭 ── */
+.controls{margin:0 0 12px;}
+.searchbox{
+  display:flex;
+  gap:8px;
+  align-items:stretch;
+  margin:0 0 10px;
+}
+.searchbox input{
+  flex:1;
+  min-width:0;
+  background:var(--surface);
+  color:var(--ink);
+  border:2px solid var(--line-strong);
+  border-radius:9px;
+  padding:10px 13px;
+  font-size:17.5px;
+  min-height:52px;
+}
+.searchbox input::placeholder{color:var(--ink-soft);opacity:1;}
+.searchbox .clear{
+  background:var(--surface-2);
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-radius:9px;
+  min-width:52px;
+  min-height:52px;
+  padding:0 10px;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+}
+.searchbox .clear[hidden]{display:none;}
+
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+}
+.tab{
+  --fill:var(--all-fill);
+  background:var(--surface);
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-bottom:5px solid var(--fill);
+  border-radius:9px 9px 4px 4px;
+  min-height:56px;
+  padding:6px 4px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  line-height:1.2;
+  gap:2px;
+}
+.tab .name{font-size:18px;font-weight:800;}
+.tab .cnt{font-size:13px;color:var(--ink-soft);font-weight:600;}
+.tab[data-cat="elec"]{--fill:var(--elec-fill);}
+.tab[data-cat="comm"]{--fill:var(--comm-fill);}
+.tab[data-cat="fire"]{--fill:var(--fire-fill);}
+.tab[aria-pressed="true"]{
+  background:var(--fill);
+  color:var(--on-fill);
+  border-color:var(--fill);
+  border-bottom-color:var(--yellow);
+}
+.tab[aria-pressed="true"] .cnt{color:#f1f3ef;}
+.tab:active{transform:translateY(1px);}
+
+.quickrow{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:9px 0 0;
+}
+.favtoggle{
+  background:var(--surface);
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-radius:9px;
+  min-height:48px;
+  padding:6px 14px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+}
+.favtoggle[aria-pressed="true"]{
+  background:var(--yellow);
+  color:var(--yellow-ink);
+  border-color:var(--line-strong);
+}
+.shown{
+  font-size:15px;
+  color:var(--ink-soft);
+  font-weight:600;
+}
+
+/* ── 항목 카드 ── */
+#list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+}
+.card{
+  --cat:var(--elec-text);
+  --soft:var(--elec-soft);
+  background:var(--surface);
+  border:2px solid var(--line-strong);
+  border-radius:11px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 56px;
+  align-items:stretch;
+  box-shadow:0 1px 0 var(--shadow);
+  overflow:hidden;
+}
+.card[data-cat="comm"]{--cat:var(--comm-text);--soft:var(--comm-soft);}
+.card[data-cat="fire"]{--cat:var(--fire-text);--soft:var(--fire-soft);}
+.card.playing{
+  border-color:var(--cat);
+  box-shadow:0 0 0 2px var(--cat), 0 1px 0 var(--shadow);
+  background:var(--surface-2);
+}
+.card-main{
+  appearance:none;
+  background:transparent;
+  border:0;
+  color:inherit;
+  text-align:left;
+  padding:12px 12px 11px 13px;
+  cursor:pointer;
+  display:block;
+  min-height:72px;
+  width:100%;
+}
+.card-main:active{background:var(--surface-2);}
+.card-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:0 0 4px;
+}
+.code{
+  display:inline-block;
+  background:var(--soft);
+  color:var(--cat);
+  font-weight:800;
+  font-size:14px;
+  letter-spacing:.02em;
+  border-radius:5px;
+  padding:2px 7px;
+  line-height:1.35;
+  white-space:nowrap;
+}
+.sec{
+  font-size:13.5px;
+  color:var(--ink-soft);
+  font-weight:600;
+}
+.title{
+  display:block;
+  font-family:Do Hyeon,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-weight:400;
+  font-size:23px;
+  line-height:1.28;
+  margin:0 0 4px;
+  word-break:keep-all;
+}
+.body{
+  display:block;
+  font-size:16.5px;
+  line-height:1.58;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.card-foot{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:8px 0 0;
+  font-size:14.5px;
+  font-weight:700;
+  color:var(--cat);
+}
+.card-foot .hint{display:inline-flex;align-items:center;gap:5px;}
+.card-foot .hint svg{width:14px;height:14px;fill:currentColor;}
+.heard-tag{
+  display:none;
+  align-items:center;
+  gap:4px;
+  background:var(--ok-bg);
+  color:var(--ok);
+  border-radius:5px;
+  padding:2px 7px;
+  font-size:13.5px;
+  font-weight:800;
+}
+.card.is-heard .heard-tag{display:inline-flex;}
+.card.is-heard .heard-tag::before{content:"✓";font-weight:900;}
+.star{
+  appearance:none;
+  background:var(--surface-2);
+  border:0;
+  border-left:2px solid var(--line);
+  color:var(--hair);
+  font-size:27px;
+  line-height:1;
+  cursor:pointer;
+  width:56px;
+  min-height:56px;
+}
+.star:active{background:var(--yellow);}
+.star[aria-pressed="true"]{
+  color:var(--yellow-ink);
+  background:var(--yellow);
+}
+.empty{
+  background:var(--surface);
+  border:2px dashed var(--line);
+  border-radius:11px;
+  padding:22px 16px;
+  text-align:center;
+  color:var(--ink-soft);
+  font-size:16.5px;
+  word-break:keep-all;
+}
+.empty b{color:var(--ink);}
+
+/* ── 아래 고정 플레이어 ── */
+.player{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:50;
+  background:var(--all-fill);
+  color:#f4f2e8;
+  border-top:4px solid var(--yellow);
+  padding:0 0 env(safe-area-inset-bottom);
+  box-shadow:0 -2px 10px var(--shadow);
+}
+.bar{
+  height:5px;
+  background:#4a565c;
+}
+.bar i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:var(--yellow);
+  transition:width .2s linear;
+}
+.player-inner{
+  max-width:760px;
+  margin:0 auto;
+  padding:8px 12px 10px;
+}
+.nowrow{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  min-height:24px;
+  margin:0 0 6px;
+}
+.now-k{
+  font-size:12.5px;
+  font-weight:700;
+  color:#cfd5d3;
+  white-space:nowrap;
+}
+.now-title{
+  font-family:Do Hyeon,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:19px;
+  line-height:1.25;
+  color:#f6f4ea;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  min-width:0;
+}
+.now-time{
+  margin-left:auto;
+  font-size:12.5px;
+  color:#cfd5d3;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.pcontrols{
+  display:grid;
+  grid-template-columns:52px 1fr 52px auto auto;
+  gap:7px;
+  align-items:stretch;
+}
+.pbtn{
+  appearance:none;
+  border:2px solid #8fa0a6;
+  background:#2d3a40;
+  color:#f4f2e8;
+  border-radius:9px;
+  min-height:52px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font-weight:700;
+  font-size:15px;
+  padding:0 8px;
+  white-space:nowrap;
+}
+.pbtn svg{width:20px;height:20px;fill:currentColor;}
+.pbtn:active{transform:translateY(1px);}
+.pbtn:disabled{opacity:.45;cursor:default;}
+.pbtn.play{
+  background:var(--yellow);
+  color:var(--yellow-ink);
+  border-color:var(--yellow);
+  font-size:16.5px;
+  min-height:52px;
+}
+.pbtn.small{font-size:15px;padding:0 11px;min-height:52px;}
+.pbtn.toggle[aria-pressed="true"]{
+  background:#f4f2e8;
+  color:#1b242a;
+  border-color:#f4f2e8;
+}
+.pbtn.rate{font-variant-numeric:tabular-nums;min-width:74px;}
+.player-msg{
+  margin:7px 0 0;
+  font-size:14.5px;
+  line-height:1.45;
+  background:var(--err-bg);
+  color:var(--err);
+  border-radius:7px;
+  padding:7px 10px;
+  word-break:keep-all;
+}
+.player-msg[hidden]{display:none;}
+.player-msg.info{
+  background:#2d3a40;
+  color:#e6e9e4;
+}
+
+@media (min-width:900px){
+  main{max-width:1120px;padding-left:22px;padding-right:22px;padding-bottom:calc(150px + env(safe-area-inset-bottom));}
+  .masthead{margin:0 0 18px;padding:18px 24px 18px;border-radius:0 0 12px 12px;}
+  .masthead h1{font-size:38px;}
+  #list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
+  .player-inner{max-width:1120px;padding-left:22px;padding-right:22px;}
+  .pcontrols{grid-template-columns:56px 200px 56px auto auto;justify-content:start;}
+  .body{font-size:17px;}
+  .title{font-size:24px;}
+}
+@media (max-width:380px){
+  .masthead h1{font-size:27px;}
+  .tab .name{font-size:16.5px;}
+  .pcontrols{grid-template-columns:48px minmax(0,1fr) 48px auto auto;gap:5px;}
+  .pbtn.small{padding:0 7px;font-size:14px;}
+}
+@media (max-width:360px){
+  .pcontrols{grid-template-columns:48px minmax(0,1fr) 48px 70px;}
+  #contBtn{grid-column:1 / -1;min-height:46px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;}
+}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:30px 0 0;padding:18px 2px 4px;border-top:3px double var(--line);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:inherit;font-size:23px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink-soft);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--on-fill);text-decoration:none;background:var(--all-fill);border:2px solid var(--all-fill);border-radius:9px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--surface);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--elec);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--ink-soft);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--elec);outline-offset:2px}
+</style>
+<meta name="description" content="세 갈래 각 10개, 항목을 누르면 녹음된 소리가 바로 나옵니다.">
 <link rel="canonical" href="https://kimbcs.github.io/electric-telecom-fire/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🧰 전기·통신·소방 핵심 자판기">
-<meta property="og:description" content="현장에서 꺼내 바로 듣는 전기·통신·소방 핵심 30가지.">
+<meta property="og:title" content="🧰 전기·통신·소방 핵심 자판기 — 현장에서 꺼내 듣는 핵심 30가지">
+<meta property="og:description" content="세 갈래 각 10개, 항목을 누르면 녹음된 소리가 바로 나옵니다.">
 <meta property="og:url" content="https://kimbcs.github.io/electric-telecom-fire/">
 <meta property="og:image" content="https://kimbcs.github.io/electric-telecom-fire/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +542,550 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="전기·통신·소방 핵심 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🧰 전기·통신·소방 핵심 자판기">
-<meta name="twitter:description" content="현장에서 꺼내 바로 듣는 전기·통신·소방 핵심 30가지.">
+<meta name="twitter:title" content="🧰 전기·통신·소방 핵심 자판기 — 현장에서 꺼내 듣는 핵심 30가지">
+<meta name="twitter:description" content="세 갈래 각 10개, 항목을 누르면 녹음된 소리가 바로 나옵니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/electric-telecom-fire/poster.png">
 <meta name="twitter:image:alt" content="전기·통신·소방 핵심 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#8E2B1F;--em:#1B3F73;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="전기·통신·소방 핵심 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🧰</span> 전기·통신·소방 핵심 자판기</h1>
-    <p class="lead">현장에서 꺼내 바로 듣는 전기·통신·소방 핵심 30가지. 세 갈래 각 10개, 항목을 누르면 녹음된 소리가 바로 나옵니다.</p>
-  </header>
-  <ul class="points">
-      <li>전기·통신·소방 각 10개</li>
-      <li>재생 속도와 연속 듣기</li>
-      <li>★ 중요 표시만 모아 보기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+<body>
+<header class="masthead">
+  <div class="when"><span>현장 편람 · 판 1.0</span><span>2026-12-22</span></div>
+  <h1>전기·통신·소방 핵심 자판기</h1>
+  <p>현장에서 바로 꺼내 듣는 30가지. 전기·통신·소방 각 10개, 항목을 누르면 녹음된 소리가 바로 나옵니다.</p>
+  <div class="tally" aria-live="polite">
+    <span id="tallyShown">보이는 항목 30</span>
+    <span id="tallyHeard">들은 항목 0</span>
+    <span id="tallyStar">중요 표시 0</span>
+  </div>
+</header>
+
+<main>
+  <section class="controls" aria-label="찾기와 분야 고르기">
+    <div class="searchbox">
+      <label for="q" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">항목 찾기</label>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="찾기 — 예: 차단기, 유도등, MDF" aria-label="항목 찾기">
+      <button id="clearQ" class="clear" type="button" hidden aria-label="찾은 말 지우기">지움</button>
+    </div>
+    <div class="tabs" role="group" aria-label="분야">
+      <button class="tab" type="button" data-cat="all" aria-pressed="true"><span class="name">전체</span><span class="cnt" id="cntAll">30</span></button>
+      <button class="tab" type="button" data-cat="elec" aria-pressed="false"><span class="name">전기</span><span class="cnt">10</span></button>
+      <button class="tab" type="button" data-cat="comm" aria-pressed="false"><span class="name">통신</span><span class="cnt">10</span></button>
+      <button class="tab" type="button" data-cat="fire" aria-pressed="false"><span class="name">소방</span><span class="cnt">10</span></button>
+    </div>
+    <div class="quickrow">
+      <button id="favOnly" class="favtoggle" type="button" aria-pressed="false">★ 중요 표시만 보기</button>
+      <span class="shown" id="shown" aria-live="polite">30개 보임</span>
+    </div>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
+  <ul id="list" aria-label="핵심 항목"></ul>
+  <div id="empty" class="empty" hidden></div>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
 </main>
+
+<div class="player" id="playerBar" role="region" aria-label="소리 재생기">
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+  <div class="player-inner">
+    <div class="nowrow">
+      <span class="now-k" id="nowK">지금 듣는 항목</span>
+      <span class="now-title" id="nowTitle">위에서 항목을 눌러 주세요</span>
+      <span class="now-time" id="nowTime" aria-hidden="true">0:00 / 0:00</span>
+    </div>
+    <div class="pcontrols">
+      <button class="pbtn" id="prevBtn" type="button" aria-label="이전 항목" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zm4.2 7L20 5v14z"/></svg>
+      </button>
+      <button class="pbtn play" id="playBtn" type="button" aria-label="재생" disabled>
+        <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+        <span id="playLabel">재생</span>
+      </button>
+      <button class="pbtn" id="nextBtn" type="button" aria-label="다음 항목" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM4 5l10.2 7L4 19z"/></svg>
+      </button>
+      <button class="pbtn small rate" id="rateBtn" type="button" aria-label="읽는 속도 바꾸기">속도 1.0×</button>
+      <button class="pbtn small toggle" id="contBtn" type="button" aria-pressed="false" aria-label="연속 듣기 켜고 끄기">연속 듣기</button>
+    </div>
+    <p class="player-msg" id="playerMsg" role="status" aria-live="polite" hidden></p>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = {
+    elec: {name:"전기", fill:"var(--elec-fill)"},
+    comm: {name:"통신"},
+    fire: {name:"소방"}
+  };
+
+  var ITEMS = [
+    {"id": "elec_01", "cat": "elec", "no": 1, "title": "수변전설비", "body": "한전에서 특고압이나 고압 전력을 받아 쓰기 좋은 전압으로 바꾸는 설비입니다. 계통은 수전에서 시작해 변전, 배전, 분전 순서로 내려갑니다. 수전점에서 계량기와 차단기를 거쳐 변압기로 변전하고, 저압으로 받으면 바로 분전반으로 갑니다.", "audio": "audio/elec_01.mp3", "sec": 19},
+    {"id": "elec_02", "cat": "elec", "no": 2, "title": "단선결선도", "body": "전기 계통을 한 줄로 압축해 그린 도면입니다. 수전에서 변전, 배전, 분전반까지 차단기와 변압기, 케이블 번호와 용량을 함께 적습니다. 현장에서는 먼저 도면의 번호와 실제 명판, 차단기가 같은지 대조합니다.", "audio": "audio/elec_02.mp3", "sec": 19},
+    {"id": "elec_03", "cat": "elec", "no": 3, "title": "큐비클(CUB)", "body": "고압 수전설비를 철제 함체 안에 조립해 놓은 큐비클식 수전설비입니다. 수전반과 변압기반, 배전반을 한 몸체로 묶어 부지가 좁은 곳에서 많이 씁니다. 함체 안 절연거리와 통풍, 문 잠금장치를 확인하고, 문을 열 때는 반드시 정전과 검전을 먼저 합니다.", "audio": "audio/elec_03.mp3", "sec": 21},
+    {"id": "elec_04", "cat": "elec", "no": 4, "title": "차단기(ACB·MCCB·ELB)", "body": "ACB는 고압 수전의 주차단기, MCCB는 배선용차단기로 과부하와 단락을 끊습니다. ELB 누전차단기는 지락전류를 잡아 누전을 막고, 감전보호용은 정격감도전류 30mA 이하, 동작시간 0.03초 이내가 기준입니다.", "audio": "audio/elec_04.mp3", "sec": 21},
+    {"id": "elec_05", "cat": "elec", "no": 5, "title": "변압기(TR)", "body": "22.9킬로볼트 같은 고압을 380/220볼트 저압으로 낮추는 설비입니다. 몰드형은 절연유가 없어 지하 전기실에, 유입형은 용량이 큰 곳에 씁니다. 용량은 부하 합계와 수용률로 정하고, 평소에는 절연유 온도와 소음, 누유를 점검합니다.", "audio": "audio/elec_05.mp3", "sec": 21},
+    {"id": "elec_06", "cat": "elec", "no": 6, "title": "비상발전기·ATS", "body": "정전이 되면 자동부하절체장치인 ATS가 부하를 비상발전기 쪽으로 바꿔 줍니다. 발전기는 무정전이 아니라 정전을 감지해 기동하는 방식이라, 소방설비와 비상조명이 먼저 살아납니다. 정기적으로 무부하와 부하운전을 돌려 기동, 연료, 축전지를 점검합니다.", "audio": "audio/elec_06.mp3", "sec": 23},
+    {"id": "elec_07", "cat": "elec", "no": 7, "title": "접지(KEC 통합접지)", "body": "전기와 피뢰, 통신 접지극을 하나로 묶어 같은 전위로 만드는 통합접지방식입니다. KEC 142는 통합접지로 시공하면 서지보호장치를 함께 설치하도록 정하고, 접지저항은 감전보호 기준을 만족해야 합니다. 통신설비 접지저항은 10옴 이하를 기준으로 합니다.", "audio": "audio/elec_07.mp3", "sec": 25},
+    {"id": "elec_08", "cat": "elec", "no": 8, "title": "피뢰·SPD", "body": "피뢰설비는 낙뢰를 피뢰침으로 받아 접지로 흘려보냅니다. SPD 서지보호장치는 전원선과 통신선으로 들어오는 순간 과전압을 낮춰 전자기기를 지킵니다. SPD 연결도체는 50센티미터 이하로 짧게 잡고, 전원 SPD는 배전반에 2등급 이상을 둡니다.", "audio": "audio/elec_08.mp3", "sec": 21},
+    {"id": "elec_09", "cat": "elec", "no": 9, "title": "콘덴서·역률 개선", "body": "전동기 같은 유도성 부하 때문에 낮아진 역률을 콘덴서로 올리는 일입니다. 한전 기준은 주간 지상역률 92% 이상, 야간 진상역률 95% 이상이고 1퍼센트마다 기본요금이 0.2% 가감됩니다. 과보상하면 진상역률이 되어 할증되니 자동역률조정장치로 부하에 맞춰 넣습니다.", "audio": "audio/elec_09.mp3", "sec": 24},
+    {"id": "elec_10", "cat": "elec", "no": 10, "title": "절연저항(메거) 측정", "body": "정전한 뒤 메거로 전선과 대지 사이, 전선 상호 간의 절연을 재는 시험입니다. 380/220볼트 전로는 직류 500볼트로 시험해 1.0메가옴 이상이면 되고, 500볼트를 넘으면 1,000볼트로 잽니다. 서지보호장치와 전자기기는 먼저 떼어내고, 측정이 끝나면 방전을 꼭 합니다.", "audio": "audio/elec_10.mp3", "sec": 24},
+    {"id": "comm_01", "cat": "comm", "no": 1, "title": "구내통신 MDF·IDF", "body": "MDF는 국선이 들어와 갈라지는 주배선반이고, IDF는 층마다 케이블을 다시 나눠 주는 중간배선반입니다. 국선 인입에서 MDF, IDF를 거쳐 각 호실 순서로 연결됩니다. MDF와 IDF실은 습기와 먼지를 막고 접지와 전원을 함께 갖춥니다.", "audio": "audio/comm_01.mp3", "sec": 23},
+    {"id": "comm_02", "cat": "comm", "no": 2, "title": "광케이블·광단자함(FDF)", "body": "빛으로 신호를 보내는 광케이블은 손실이 적어 건물 간 간선에 씁니다. 광단자함 FDF에 광케이블을 정리해 단자에 붙이고 패치코드로 광스위치에 잇습니다. 접속과 연결에서 손실이 가장 커지니 광융착기와 광파워미터로 값을 확인합니다.", "audio": "audio/comm_02.mp3", "sec": 20},
+    {"id": "comm_03", "cat": "comm", "no": 3, "title": "UTP 케이블·패치패널", "body": "UTP 케이블은 4쌍 8가닥 꼬임선으로 음성과 데이터를 나릅니다. Cat5e는 1기가, Cat6와 6A는 10기가까지 쓰지만 한 구간은 100미터를 넘기면 안 됩니다. 단자는 T568B 결선으로 맞추고 패치패널에 포트 번호를 표시해 둡니다.", "audio": "audio/comm_03.mp3", "sec": 20},
+    {"id": "comm_04", "cat": "comm", "no": 4, "title": "PoE 스위치·허브", "body": "PoE는 랜케이블 하나로 데이터와 전원을 함께 보냅니다. 표준은 포트당 802.3af가 15.4와트, 802.3at가 30와트, 802.3bt가 60에서 90와트입니다. 카메라와 공유기, IP전화기는 받는 전력과 스위치 전체 예산을 꼭 맞춰야 합니다.", "audio": "audio/comm_04.mp3", "sec": 24},
+    {"id": "comm_05", "cat": "comm", "no": 5, "title": "IPTV·TV 공청설비", "body": "IPTV는 인터넷 회선으로 보고, 공청설비는 지상파와 위성 안테나 신호를 증폭해 각 세대 TV 단자로 보내는 설비입니다. 공동주택은 방송공동수신설비 설치기준에 맞춰 분배기와 인출구를 시공합니다. TV 단자에서 신호 세기를 재어 인출구마다 차이가 크지 않게 맞춥니다.", "audio": "audio/comm_05.mp3", "sec": 24},
+    {"id": "comm_06", "cat": "comm", "no": 6, "title": "구내방송(PA)·비상방송 연동", "body": "PA는 구내방송이고, 비상방송설비는 화재 때 피난을 알리는 소방설비입니다. 비상방송이 울리면 다른 방송은 자동으로 끊기고, 화재 신호 뒤 10초 안에 방송이 나와야 합니다. 확성기는 층 수평거리 25미터 이하마다 두고, 11층 이상은 우선경보로 발화층과 직상 4개층부터 알립니다.", "audio": "audio/comm_06.mp3", "sec": 24},
+    {"id": "comm_07", "cat": "comm", "no": 7, "title": "CCTV(NVR·IP카메라)", "body": "IP카메라는 랜선으로 영상을 보내고, 녹화기인 NVR이 받아 저장합니다. NVR과 카메라는 같은 네트워크 대역에 두고 카메라 주소는 겹치지 않게 고정합니다. 저장 일수는 저장장치 용량과 카메라 수로 정하고, 기본 비밀번호는 반드시 바꿔 둡니다.", "audio": "audio/comm_07.mp3", "sec": 21},
+    {"id": "comm_08", "cat": "comm", "no": 8, "title": "출입통제·홈네트워크", "body": "출입통제는 카드와 지문으로 문을 여는 설비이고, 홈네트워크는 세대 월패드로 조명과 난방, 현관문, 방문객을 다루는 구내 설비입니다. 공동현관 로비폰과 월패드는 관리실 서버와 같은 통신망에 묶입니다. 통신선과 전원선은 떨어뜨려 포설하고, 세대별 주소를 정확히 넣습니다.", "audio": "audio/comm_08.mp3", "sec": 24},
+    {"id": "comm_09", "cat": "comm", "no": 9, "title": "통신접지·서지보호", "body": "통신설비 접지저항은 10옴 이하가 기준이고, 국선 100회선 이하 주배선반처럼 일부는 100옴 이하까지 허용됩니다. 10옴 이하 기준일 때 접지선은 지름 2.6밀리미터 이상 피복 동선을 씁니다. 통신선으로 들어오는 서지는 통신용 서지보호장치로 잡고, 접지선은 짧고 굵게 시공합니다.", "audio": "audio/comm_09.mp3", "sec": 25},
+    {"id": "comm_10", "cat": "comm", "no": 10, "title": "구내 선로 시험(링크·감쇠·단선)", "body": "구내 배선이 기준대로 시공됐는지 케이블 시험기로 확인하는 일입니다. 링크 시험은 단선과 쇼트, 결선 순서, 길이를 보고 채널 시험은 감쇠와 누화, 100미터 한도를 봅니다. 합격 결과를 케이블 번호와 포트 번호에 맞춰 기록으로 남깁니다.", "audio": "audio/comm_10.mp3", "sec": 23},
+    {"id": "fire_01", "cat": "fire", "no": 1, "title": "자동화재탐지설비(P형·R형 수신기)", "body": "감지기와 발신기의 화재 신호를 받아 경보하는 설비입니다. P형 수신기는 회로 번호로, R형 수신기는 감지기마다 주소로 어느 곳인지 표시합니다. 수신기에는 화재 표시등과 주경종, 지구경종 정지 같은 조작 스위치와 예비전원이 있습니다.", "audio": "audio/fire_01.mp3", "sec": 23},
+    {"id": "fire_02", "cat": "fire", "no": 2, "title": "감지기(열·연기·불꽃)", "body": "열감지기는 정온식과 차동식, 연기감지기는 이온화식과 광전식, 불꽃감지기는 자외선과 적외선으로 나뉩니다. 천장이 높거나 연기가 모이는 곳에는 그에 맞는 종류를 고릅니다. 감지기 사이 거리와 벽 끝 이격 거리는 설치 기준을 지키고, 비가 닿는 곳에는 방수형을 씁니다.", "audio": "audio/fire_02.mp3", "sec": 22},
+    {"id": "fire_03", "cat": "fire", "no": 3, "title": "발신기·시각경보기·경종", "body": "발신기는 사람이 버튼을 눌러 수동으로 화재를 알리는 장치입니다. 경종은 소리로 알리고, 시각경보기는 소리를 듣기 어려운 사람에게 섬광으로 화재를 알립니다. 발신기는 바닥에서 0.8미터 이상 1.5미터 이하 높이에 달고, 시각경보기는 감지기나 발신기와 연동해 켜지게 합니다.", "audio": "audio/fire_03.mp3", "sec": 24},
+    {"id": "fire_04", "cat": "fire", "no": 4, "title": "비상방송설비(우선경보)", "body": "화재를 방송으로 알리는 설비로, 11층, 공동주택은 16층 이상이 우선경보방식입니다. 2층 이상이면 발화층과 직상 4개층에, 1층이면 여기에 지하층까지 경보합니다. 확성기는 층마다 수평거리 25미터 이하로 두고, 조작부는 바닥 0.8~1.5미터 높이에 답니다.", "audio": "audio/fire_04.mp3", "sec": 24},
+    {"id": "fire_05", "cat": "fire", "no": 5, "title": "유도등(2선식·3선식)", "body": "2선식 유도등은 평상시에도 불이 켜져 있는 상시점등형입니다. 3선식은 평상시에는 소등하고 비상전원만 충전하다가 화재 신호 등을 받으면 자동으로 켜집니다. 비상전원은 20분 이상, 11층 이상 같은 건물은 60분 이상 유효하게 켜져야 합니다.", "audio": "audio/fire_05.mp3", "sec": 22},
+    {"id": "fire_06", "cat": "fire", "no": 6, "title": "비상조명등·휴대용 비상조명등", "body": "비상조명등은 정전이 되면 자동으로 켜져 피난 통로를 밝히는 조명입니다. 거실과 복도, 계단에 설치하고 바닥 조도는 1럭스 이상이어야 하며, 예비전원은 20분 이상, 11층 이상은 60분 이상 켜져야 합니다. 휴대용 비상조명등은 상시 충전해 두었다가 정전 때 들고 피난하는 데 씁니다.", "audio": "audio/fire_06.mp3", "sec": 25},
+    {"id": "fire_07", "cat": "fire", "no": 7, "title": "제연설비·배연창 연동", "body": "제연설비는 화재 때 댐퍼와 송풍기를 열어 계단과 복도에 공기를 불어넣어 연기가 들어오지 못하게 합니다. 배연창은 열이나 수신기 신호를 받아 자동으로 열어 연기를 뽑습니다. 화재 신호와 연동해 기동하고, 수동 기동 스위치로도 시험합니다.", "audio": "audio/fire_07.mp3", "sec": 21},
+    {"id": "fire_08", "cat": "fire", "no": 8, "title": "소화설비 연동(스프링클러·압력스위치)", "body": "스프링클러 헤드가 열에 터지면 물이 흐르고, 기동용 수압개폐장치의 압력스위치가 작동해 펌프를 돌리며 수신기에 화재 신호를 보냅니다. 이 신호로 경종과 비상방송, 유도등 같은 다른 소방설비가 함께 작동하도록 연동합니다. 제어반의 신호 회로는 도통시험으로 확인합니다.", "audio": "audio/fire_08.mp3", "sec": 25},
+    {"id": "fire_09", "cat": "fire", "no": 9, "title": "소방전원·내화/내열배선", "body": "소방설비에는 수전방식에 맞춰 주차단기 앞에서 전용 상용전원을 따로 분기합니다. 정전 때 쓰는 비상전원은 자가발전설비나 축전지설비, 전기저장장치로 20분 이상 확보합니다. 배선은 내화배선과 내열배선으로 나누고, 비상전원에서 제어반까지는 내화배선으로 시공합니다.", "audio": "audio/fire_09.mp3", "sec": 25},
+    {"id": "fire_10", "cat": "fire", "no": 10, "title": "소방점검(작동기능·종합정밀점검)", "body": "소방시설법에 따라 관계인은 자체점검을 해야 합니다. 작동점검은 소방설비를 직접 조작해 정상 작동을 보는 점검이고, 종합점검은 여기에 구조기준까지 보는 점검입니다. 둘 다 연 1회 이상이고 특급 대상은 종합점검을 반기에 한 번 하며, 결과는 소방서에 제출하고 지적사항을 고칩니다.", "audio": "audio/fire_10.mp3", "sec": 25}
+  ];
+
+  var byId = {};
+  ITEMS.forEach(function(it){ byId[it.id] = it; });
+
+  /* ── 저장된 값 읽기 (페이지가 시작할 때 저장 값을 덮어쓰지 않는다) ── */
+  function lsGet(k){
+    try{ return localStorage.getItem(k); }catch(e){ return null; }
+  }
+  function lsSet(k, v){
+    try{ localStorage.setItem(k, v); }catch(e){}
+  }
+  var heard = {}, starred = {};
+  ITEMS.forEach(function(it){
+    if (lsGet("heard:" + it.id) === "1") heard[it.id] = true;
+    if (lsGet("star:" + it.id) === "1") starred[it.id] = true;
+  });
+  var rate = (lsGet("cfg:rate") === "0.85") ? 0.85 : 1.0;
+  var continuous = (lsGet("cfg:cont") === "1");
+
+  var listEl = document.getElementById("list");
+  var emptyEl = document.getElementById("empty");
+  var qEl = document.getElementById("q");
+  var clearQ = document.getElementById("clearQ");
+  var favOnlyBtn = document.getElementById("favOnly");
+  var shownEl = document.getElementById("shown");
+  var tallyShown = document.getElementById("tallyShown");
+  var tallyHeard = document.getElementById("tallyHeard");
+  var tallyStar = document.getElementById("tallyStar");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+
+  var audio = document.getElementById("audio");
+  var nowK = document.getElementById("nowK");
+  var nowTitle = document.getElementById("nowTitle");
+  var nowTime = document.getElementById("nowTime");
+  var progress = document.getElementById("progress");
+  var prevBtn = document.getElementById("prevBtn");
+  var playBtn = document.getElementById("playBtn");
+  var playLabel = document.getElementById("playLabel");
+  var playIcon = document.getElementById("playIcon");
+  var nextBtn = document.getElementById("nextBtn");
+  var rateBtn = document.getElementById("rateBtn");
+  var contBtn = document.getElementById("contBtn");
+  var msgEl = document.getElementById("playerMsg");
+
+  var filter = "all";
+  var favOnly = false;
+  var query = "";
+  var curId = null;
+  var isPlaying = false;
+  var loadingId = null;
+
+  var ICON_PLAY = '<path d="M7 4.5v15l12-7.5z"/>';
+  var ICON_PAUSE = '<path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/>';
+
+  function norm(s){ return String(s || "").toLowerCase().replace(/\s+/g, ""); }
+
+  function visibleItems(){
+    var nq = norm(query);
+    return ITEMS.filter(function(it){
+      if (filter !== "all" && it.cat !== filter) return false;
+      if (favOnly && !starred[it.id]) return false;
+      if (nq){
+        var hay = norm((CATS[it.cat] ? CATS[it.cat].name : "") + it.title + it.body + it.id);
+        if (hay.indexOf(nq) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function fmtTime(t){
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function setMsg(text, kind){
+    if (!text){ msgEl.hidden = true; msgEl.textContent = ""; return; }
+    msgEl.hidden = false;
+    msgEl.textContent = text;
+    msgEl.className = "player-msg" + (kind === "info" ? " info" : "");
+  }
+
+  function updateTally(){
+    var hc = 0, sc = 0;
+    ITEMS.forEach(function(it){ if (heard[it.id]) hc++; if (starred[it.id]) sc++; });
+    tallyHeard.textContent = "들은 항목 " + hc;
+    tallyStar.textContent = "중요 표시 " + sc;
+  }
+
+  function refreshCardState(){
+    Array.prototype.forEach.call(listEl.querySelectorAll(".card"), function(card){
+      var id = card.getAttribute("data-id");
+      card.classList.toggle("playing", id === curId);
+      card.classList.toggle("is-heard", !!heard[id]);
+      var sb = card.querySelector(".star");
+      if (sb){
+        var on = !!starred[id];
+        sb.setAttribute("aria-pressed", on ? "true" : "false");
+        sb.setAttribute("aria-label", (byId[id] ? byId[id].title : "") + (on ? " 중요 표시 해제" : " 중요 표시"));
+        sb.textContent = on ? "★" : "☆";
+      }
+      var main = card.querySelector(".card-main");
+      if (main){
+        var it = byId[id];
+        main.setAttribute("aria-label", it.title + (id === curId && isPlaying ? " 일시정지" : " 듣기") + ", 약 " + it.sec + "초");
+      }
+    });
+  }
+
+  function render(){
+    if (favOnly && !favOnlyBtn) return;
+    var items = visibleItems();
+    listEl.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    items.forEach(function(it){
+      var li = document.createElement("li");
+      li.className = "card" + (it.id === curId ? " playing" : "") + (heard[it.id] ? " is-heard" : "");
+      li.setAttribute("data-id", it.id);
+      li.setAttribute("data-cat", it.cat);
+
+      var main = document.createElement("button");
+      main.type = "button";
+      main.className = "card-main";
+      main.setAttribute("aria-label", it.title + " 듣기, 약 " + it.sec + "초");
+
+      var top = document.createElement("span");
+      top.className = "card-top";
+      var code = document.createElement("span");
+      code.className = "code";
+      code.textContent = CATS[it.cat].name + " " + (it.no < 10 ? "0" : "") + it.no;
+      var sec = document.createElement("span");
+      sec.className = "sec";
+      sec.textContent = "약 " + it.sec + "초";
+      top.appendChild(code);
+      top.appendChild(sec);
+
+      var title = document.createElement("span");
+      title.className = "title";
+      title.textContent = it.title;
+
+      var body = document.createElement("span");
+      body.className = "body";
+      body.textContent = it.body;
+
+      var foot = document.createElement("span");
+      foot.className = "card-foot";
+      var hint = document.createElement("span");
+      hint.className = "hint";
+      hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON_PLAY + '</svg><span class="hint-text">눌러서 듣기</span>';
+      var htag = document.createElement("span");
+      htag.className = "heard-tag";
+      htag.textContent = "들음";
+      foot.appendChild(hint);
+      foot.appendChild(htag);
+
+      main.appendChild(top);
+      main.appendChild(title);
+      main.appendChild(body);
+      main.appendChild(foot);
+      main.addEventListener("click", function(){ onCardClick(it.id); });
+
+      var star = document.createElement("button");
+      star.type = "button";
+      star.className = "star";
+      star.textContent = starred[it.id] ? "★" : "☆";
+      star.setAttribute("aria-pressed", starred[it.id] ? "true" : "false");
+      star.setAttribute("aria-label", it.title + (starred[it.id] ? " 중요 표시 해제" : " 중요 표시"));
+      star.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        toggleStar(it.id);
+      });
+
+      li.appendChild(main);
+      li.appendChild(star);
+      frag.appendChild(li);
+    });
+    listEl.appendChild(frag);
+    listEl.hidden = items.length === 0;
+
+    if (items.length === 0){
+      emptyEl.hidden = false;
+      if (favOnly && !starredCount()){
+        emptyEl.innerHTML = "아직 <b>중요 표시(★)</b>한 항목이 없습니다. 항목 오른쪽 ☆를 누르면 여기에 모입니다.";
+      } else {
+        emptyEl.innerHTML = "찾는 항목이 없습니다. <b>찾는 말</b>을 줄이거나 다른 분야를 눌러 보세요.";
+      }
+    } else {
+      emptyEl.hidden = true;
+    }
+    shownEl.textContent = items.length + "개 보임";
+    tallyShown.textContent = "보이는 항목 " + items.length;
+    document.getElementById("cntAll").textContent = ITEMS.length;
+    updateTally();
+    refreshCardState();
+    updatePlayerUI();
+  }
+
+  function starredCount(){
+    var n = 0; ITEMS.forEach(function(it){ if (starred[it.id]) n++; }); return n;
+  }
+
+  function toggleStar(id){
+    if (starred[id]){
+      delete starred[id];
+      lsSet("star:" + id, "0");
+    } else {
+      starred[id] = true;
+      lsSet("star:" + id, "1");
+    }
+    if (favOnly && !starred[id]) render();
+    else { refreshCardState(); updateTally(); }
+  }
+
+  function markHeard(id){
+    if (heard[id]) return;
+    heard[id] = true;
+    lsSet("heard:" + id, "1");
+    updateTally();
+    refreshCardState();
+  }
+
+  /* ── 소리 재생 ── */
+  function updatePlayerUI(){
+    var it = curId ? byId[curId] : null;
+    prevBtn.disabled = !it;
+    nextBtn.disabled = !it;
+    playBtn.disabled = !it;
+    if (it){
+      nowK.textContent = isPlaying ? "지금 듣는 항목" : "멈춘 항목";
+      nowTitle.textContent = it.title;
+      playLabel.textContent = isPlaying ? "일시정지" : "재생";
+      playIcon.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+      playBtn.setAttribute("aria-label", isPlaying ? "일시정지" : "재생");
+    } else {
+      nowK.textContent = "지금 듣는 항목";
+      nowTitle.textContent = "위에서 항목을 눌러 주세요";
+      playLabel.textContent = "재생";
+      playIcon.innerHTML = ICON_PLAY;
+      playBtn.setAttribute("aria-label", "재생");
+    }
+    var dur = audio.duration;
+    if (it && isFinite(dur) && dur > 0){
+      nowTime.textContent = fmtTime(audio.currentTime) + " / " + fmtTime(dur);
+      progress.style.width = Math.max(0, Math.min(100, (audio.currentTime / dur) * 100)) + "%";
+    } else {
+      nowTime.textContent = it ? "0:00 / " + fmtTime(it.sec) : "0:00 / 0:00";
+      progress.style.width = "0%";
+    }
+    rateBtn.textContent = "속도 " + (rate === 1 ? "1.0×" : "0.85×");
+  }
+
+  function failPlayback(){
+    isPlaying = false;
+    loadingId = null;
+    setMsg("소리를 불러오지 못했습니다. 인터넷 연결이나 잠시 뒤 다시 눌러 주세요.", "error");
+    updatePlayerUI();
+    refreshCardState();
+  }
+
+  function playItem(id){
+    var it = byId[id];
+    if (!it){ failPlayback(); return; }
+    setMsg("");
+    curId = id;
+    loadingId = id;
+    isPlaying = false;
+    refreshCardState();
+    try{
+      audio.pause();
+      audio.src = it.audio;
+      audio.playbackRate = rate;
+      try{ audio.currentTime = 0; }catch(e){}
+      audio.load();
+    }catch(e){ failPlayback(); return; }
+    updatePlayerUI();
+    var p;
+    try{ p = audio.play(); }
+    catch(e){ failPlayback(); return; }
+    if (p && typeof p.then === "function"){
+      p.then(function(){
+        if (loadingId === id) loadingId = null;
+        isPlaying = true;
+        markHeard(id);
+        updatePlayerUI();
+        refreshCardState();
+      }).catch(function(){
+        if (loadingId === id) failPlayback();
+      });
+    }
+  }
+
+  function onCardClick(id){
+    if (curId === id && !audio.paused){
+      audio.pause();
+      return;
+    }
+    if (curId === id && audio.src && audio.ended === false && audio.currentTime > 0 && !audio.error){
+      audio.playbackRate = rate;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function(){ playItem(id); });
+      return;
+    }
+    playItem(id);
+  }
+
+  function step(dir){
+    var items = visibleItems();
+    if (items.length === 0) items = ITEMS;
+    var idx = -1;
+    for (var i = 0; i < items.length; i++){ if (items[i].id === curId){ idx = i; break; } }
+    var nextIdx;
+    if (idx < 0){
+      nextIdx = dir > 0 ? 0 : items.length - 1;
+    } else {
+      nextIdx = (idx + dir + items.length) % items.length;
+    }
+    playItem(items[nextIdx].id);
+  }
+
+  playBtn.addEventListener("click", function(){
+    if (!curId) return;
+    if (audio.paused || audio.ended){
+      if (audio.ended || !audio.src){ playItem(curId); return; }
+      setMsg("");
+      audio.playbackRate = rate;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function(){
+        if (!audio.error) playItem(curId); else failPlayback();
+      });
+    } else {
+      audio.pause();
+    }
+  });
+  prevBtn.addEventListener("click", function(){ step(-1); });
+  nextBtn.addEventListener("click", function(){ step(1); });
+
+  rateBtn.addEventListener("click", function(){
+    rate = (rate === 1.0) ? 0.85 : 1.0;
+    lsSet("cfg:rate", rate === 1.0 ? "1.0" : "0.85");
+    try{ audio.playbackRate = rate; }catch(e){}
+    updatePlayerUI();
+    setMsg(rate === 1.0 ? "속도를 보통(1.0×)으로 했습니다." : "속도를 조금 천천히(0.85×)로 했습니다.", "info");
+  });
+
+  contBtn.addEventListener("click", function(){
+    continuous = !continuous;
+    lsSet("cfg:cont", continuous ? "1" : "0");
+    contBtn.setAttribute("aria-pressed", continuous ? "true" : "false");
+    setMsg(continuous ? "연속 듣기 켜짐 — 한 항목이 끝나면 보이는 목록의 다음 항목을 이어서 듣습니다." : "연속 듣기 꺼짐.", "info");
+  });
+
+  audio.addEventListener("playing", function(){
+    isPlaying = true;
+    loadingId = null;
+    if (curId) markHeard(curId);
+    updatePlayerUI();
+    refreshCardState();
+  });
+  audio.addEventListener("pause", function(){
+    if (audio.ended) return;
+    isPlaying = false;
+    updatePlayerUI();
+    refreshCardState();
+  });
+  audio.addEventListener("waiting", function(){
+    isPlaying = false;
+    updatePlayerUI();
+  });
+  audio.addEventListener("timeupdate", function(){
+    var dur = audio.duration;
+    if (isFinite(dur) && dur > 0){
+      nowTime.textContent = fmtTime(audio.currentTime) + " / " + fmtTime(dur);
+      progress.style.width = Math.max(0, Math.min(100, (audio.currentTime / dur) * 100)) + "%";
+    } else {
+      updatePlayerUI();
+    }
+  });
+  audio.addEventListener("loadedmetadata", function(){ updatePlayerUI(); });
+  audio.addEventListener("ended", function(){
+    isPlaying = false;
+    if (curId) markHeard(curId);
+    if (continuous){
+      step(1);
+    } else {
+      updatePlayerUI();
+      refreshCardState();
+    }
+  });
+  audio.addEventListener("error", function(){
+    if (curId){
+      isPlaying = false;
+      loadingId = null;
+      setMsg("소리를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.", "error");
+      updatePlayerUI();
+      refreshCardState();
+    }
+  });
+
+  /* ── 탭·검색·즐겨찾기 ── */
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){
+      filter = t.getAttribute("data-cat");
+      tabs.forEach(function(x){ x.setAttribute("aria-pressed", x === t ? "true" : "false"); });
+      render();
+    });
+  });
+  qEl.addEventListener("input", function(){
+    query = qEl.value || "";
+    clearQ.hidden = query.length === 0;
+    render();
+  });
+  clearQ.addEventListener("click", function(){
+    qEl.value = ""; query = ""; clearQ.hidden = true; render(); qEl.focus();
+  });
+  favOnlyBtn.addEventListener("click", function(){
+    favOnly = !favOnly;
+    favOnlyBtn.setAttribute("aria-pressed", favOnly ? "true" : "false");
+    render();
+  });
+
+  /* 초기 상태 반영 */
+  contBtn.setAttribute("aria-pressed", continuous ? "true" : "false");
+  rateBtn.textContent = "속도 " + (rate === 1 ? "1.0×" : "0.85×");
+  render();
+})();
+</script>
 </body>
 </html>

@@ -1,17 +1,339 @@
-<!DOCTYPE html>
-<html lang="ko">
+<!doctype html>
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>큰글씨 읽어주기 — 세종 똑순이</title>
-<meta name="description" content="눈이 침침해서 글씨가 잘 안 보이시죠?">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>큰글씨 읽어주기</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --text: #111214;
+  --quiet: #5B6068;
+  --faint: #8C929B;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --ok: #15803D;
+  --warn: #B45309;
+  --bad: #B91C1C;
+  --reader-size: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --ok: #4ADE80;
+    --warn: #FBBF24;
+    --bad: #F87171;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 14px;
+}
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 46px;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, background 150ms ease-out;
+}
+.tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--text);
+}
+.tab:active, .btn:active, .pill:active { transform: scale(.97); }
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.doc-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.doc-meta {
+  font-size: 14px;
+  color: var(--quiet);
+  margin: 0;
+}
+.progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--key);
+  margin-top: -8px;
+}
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 10px;
+}
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  min-height: 56px;
+  padding: 0 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 19px;
+}
+.btn.sm {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 11px;
+  padding: 0 12px;
+}
+.row-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.pill.on {
+  background: var(--key);
+  color: var(--on-key);
+}
+.section {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.section-body {
+  margin: 0;
+  font-size: var(--reader-size);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+textarea {
+  appearance: none;
+  width: 100%;
+  min-height: 190px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--reader-size);
+  line-height: 1.65;
+  padding: 14px;
+  resize: vertical;
+}
+textarea:focus {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.status {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--quiet);
+  min-height: 22px;
+}
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+.hidden { display: none !important; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  z-index: 20;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:8px 0 0;padding:16px 4px 0;border-top:3px double var(--fill-2);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--text)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:inherit;font-size:22px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--text);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--quiet);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--on-key);text-decoration:none;background:var(--key);border:2px solid var(--key);border-radius:14px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:8px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--text);border:0;border-radius:20px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:17px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:17px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ok);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:22px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--text);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:17px;font-weight:400;line-height:1.55;color:var(--quiet);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:8px 22px;border:2px solid var(--key);border-radius:12px;background:transparent;color:var(--key);font-family:'Jua','Pretendard',sans-serif;font-size:18px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--key);color:var(--on-key);border-color:var(--key)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+</style>
+<meta name="description" content="붙여 넣은 글을 큰 글씨와 큰 버튼으로 소리 내어 읽어 드립니다.">
 <link rel="canonical" href="https://kimbcs.github.io/big-text-reader/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🔊 큰글씨 읽어주기">
-<meta property="og:description" content="눈이 침침해서 글씨가 잘 안 보이시죠?">
+<meta property="og:title" content="🔊 큰글씨 읽어주기 — 글씨가 작아 안 보이시면 소리로 읽어요">
+<meta property="og:description" content="붙여 넣은 글을 큰 글씨와 큰 버튼으로 소리 내어 읽어 드립니다.">
 <meta property="og:url" content="https://kimbcs.github.io/big-text-reader/">
 <meta property="og:image" content="https://kimbcs.github.io/big-text-reader/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +341,255 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="큰글씨 읽어주기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🔊 큰글씨 읽어주기">
-<meta name="twitter:description" content="눈이 침침해서 글씨가 잘 안 보이시죠?">
+<meta name="twitter:title" content="🔊 큰글씨 읽어주기 — 글씨가 작아 안 보이시면 소리로 읽어요">
+<meta name="twitter:description" content="붙여 넣은 글을 큰 글씨와 큰 버튼으로 소리 내어 읽어 드립니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/big-text-reader/poster.png">
 <meta name="twitter:image:alt" content="큰글씨 읽어주기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#6E2433;--em:#1B4E73;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="큰글씨 읽어주기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🔊</span> 큰글씨 읽어주기</h1>
-    <p class="lead">눈이 침침해서 글씨가 잘 안 보이시죠? 붙여 넣은 글을 큰 글씨와 큰 버튼으로 소리 내어 읽어 드립니다.</p>
+<body>
+<div class="wrap">
+  <header>
+    <h1>큰글씨 읽어주기</h1>
+    <p class="sub">눈 아플 때 큰 버튼 하나 눌러 바로 들으세요. 글자 크기도 키울 수 있어요.</p>
   </header>
-  <ul class="points">
-      <li>글자 크기 보통·크게·아주 크게</li>
-      <li>말하기 속도 느리게·보통·조금 빠르게</li>
-      <li>-10초·+10초로 건너뛰며 듣기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <section id="panel-custom" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div>
+        <h2 class="doc-title">글·텍스트 파일 읽어주기</h2>
+        <p class="doc-meta">글을 붙여 넣거나 휴대폰의 .txt 파일을 골라 듣습니다.</p>
+      </div>
+
+      <div class="file-row">
+        <label class="btn" for="txtFile">.txt 파일 열기</label>
+        <input class="file-input" id="txtFile" type="file" accept=".txt,text/plain,.md">
+        <button class="btn" id="clearText" type="button">비우기</button>
+      </div>
+
+      <textarea id="customText" placeholder="여기에 읽고 싶은 글을 붙여 넣으세요."></textarea>
+
+      <div class="controls">
+        <button class="btn" id="ttsPause" type="button">잠시 멈춤</button>
+        <button class="btn primary" id="ttsPlay" type="button">읽어주기</button>
+        <button class="btn" id="ttsStop" type="button">그만</button>
+      </div>
+
+      <div class="row-group">
+        <span class="label">말하기 속도</span>
+        <div class="pills" id="ttsSpeeds">
+          <button class="pill" data-rate="0.8" type="button">느리게</button>
+          <button class="pill on" data-rate="1" type="button">보통</button>
+          <button class="pill" data-rate="1.2" type="button">조금 빠르게</button>
+        </div>
+      </div>
+
+      <div class="row-group">
+        <span class="label">글자 크기</span>
+        <div class="pills" id="fontPills2">
+          <button class="pill" data-size="17" type="button">보통</button>
+          <button class="pill on" data-size="20" type="button">크게</button>
+          <button class="pill" data-size="24" type="button">아주 크게</button>
+        </div>
+      </div>
+
+      <p class="status" id="ttsStatus"></p>
+
+      <a class="btn" href="prompt:큰글씨 읽어주기 앱에 쓸 새 텍스트를 소리로 읽은 음성 파일로 만들어 주세요.">소리가 안 나면 피클에게 음성 파일 부탁하기</a>
+    </div>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const K_SIZE = 'reader_font_size';
+  const K_TTS_RATE = 'reader_tts_rate';
+  const K_DRAFT = 'reader_custom_text';
+
+  const customText = document.getElementById('customText');
+  const txtFile = document.getElementById('txtFile');
+  const clearText = document.getElementById('clearText');
+  const ttsPlay = document.getElementById('ttsPlay');
+  const ttsPause = document.getElementById('ttsPause');
+  const ttsStop = document.getElementById('ttsStop');
+  const ttsStatus = document.getElementById('ttsStatus');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function fmt(sec) {
+    if (!Number.isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  // 글자 크기
+  function applyFontSize(px, save) {
+    const v = Number(px) || 20;
+    document.documentElement.style.setProperty('--reader-size', v + 'px');
+    document.querySelectorAll('#fontPills1 .pill, #fontPills2 .pill').forEach(p => {
+      p.classList.toggle('on', Number(p.dataset.size) === v);
+    });
+    if (save) {
+      try { localStorage.setItem(K_SIZE, String(v)); } catch {}
+    }
+  }
+  document.querySelectorAll('#fontPills2 .pill').forEach(p => {
+    p.addEventListener('click', () => applyFontSize(p.dataset.size, true));
+  });
+
+  // 복사 안내는 길게 누르기 (WebView clipboard 제한 회피)
+
+  // 기기 TTS (새 글·파일)
+  function hasTTS() {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  }
+  let ttsRate = 1;
+  function applyTtsRate(rate, save) {
+    ttsRate = Number(rate) || 1;
+    document.querySelectorAll('#ttsSpeeds .pill').forEach(p => {
+      p.classList.toggle('on', Number(p.dataset.rate) === ttsRate);
+    });
+    if (save) {
+      try { localStorage.setItem(K_TTS_RATE, String(ttsRate)); } catch {}
+    }
+  }
+  document.querySelectorAll('#ttsSpeeds .pill').forEach(p => {
+    p.addEventListener('click', () => applyTtsRate(p.dataset.rate, true));
+  });
+
+  let isPaused = false;
+  ttsPlay.addEventListener('click', () => {
+    const text = customText.value.trim();
+    if (!text) {
+      ttsStatus.className = 'status warn';
+      ttsStatus.textContent = '먼저 글을 붙여 넣거나 .txt 파일을 열어 주세요.';
+      return;
+    }
+    if (!hasTTS()) {
+      ttsStatus.className = 'status warn';
+      ttsStatus.textContent = '이 화면에서는 기기 음성 읽기가 지원되지 않습니다. 아래 버튼으로 피클에게 음성 파일을 부탁하세요.';
+      return;
+    }
+    try {
+      if (isPaused && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        ttsStatus.className = 'status ok';
+        ttsStatus.textContent = '이어서 읽고 있습니다.';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = ttsRate;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const ko = voices.find(v => /ko[-_]KR/i.test(v.lang)) || voices.find(v => /^ko/i.test(v.lang));
+      if (ko) u.voice = ko;
+      u.onstart = () => {
+        isPaused = false;
+        ttsStatus.className = 'status ok';
+        ttsStatus.textContent = '읽고 있습니다.';
+      };
+      u.onend = () => {
+        isPaused = false;
+        ttsStatus.className = 'status ok';
+        ttsStatus.textContent = '끝까지 다 읽었습니다.';
+      };
+      u.onerror = () => {
+        isPaused = false;
+        ttsStatus.className = 'status warn';
+        ttsStatus.textContent = '소리가 안 나면 아래 버튼으로 피클에게 음성 파일을 부탁하세요.';
+      };
+      window.speechSynthesis.speak(u);
+    } catch {
+      ttsStatus.className = 'status warn';
+      ttsStatus.textContent = '이 화면에서는 기기 음성이 막혀 있습니다. 아래 버튼으로 음성 파일을 부탁하세요.';
+    }
+  });
+  ttsPause.addEventListener('click', () => {
+    if (!hasTTS()) return;
+    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+      window.speechSynthesis.pause();
+      isPaused = true;
+      ttsStatus.className = 'status';
+      ttsStatus.textContent = '잠시 멈췄습니다.';
+    } else if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      isPaused = false;
+      ttsStatus.className = 'status ok';
+      ttsStatus.textContent = '이어서 읽고 있습니다.';
+    }
+  });
+  ttsStop.addEventListener('click', () => {
+    if (hasTTS()) window.speechSynthesis.cancel();
+    isPaused = false;
+    ttsStatus.className = 'status';
+    ttsStatus.textContent = '멈췄습니다.';
+  });
+
+  txtFile.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      customText.value = String(reader.result || '');
+      try { localStorage.setItem(K_DRAFT, customText.value); } catch {}
+      ttsStatus.className = 'status ok';
+      ttsStatus.textContent = f.name + ' 파일을 열었습니다. ‘읽어주기’를 누르세요.';
+    };
+    reader.onerror = () => {
+      ttsStatus.className = 'status bad';
+      ttsStatus.textContent = '파일을 읽지 못했습니다.';
+    };
+    reader.readAsText(f, 'UTF-8');
+  });
+
+  customText.addEventListener('input', () => {
+    try { localStorage.setItem(K_DRAFT, customText.value); } catch {}
+  });
+  clearText.addEventListener('click', () => {
+    customText.value = '';
+    try { localStorage.removeItem(K_DRAFT); } catch {}
+    if (hasTTS()) window.speechSynthesis.cancel();
+    ttsStatus.className = 'status';
+    ttsStatus.textContent = '글을 비웠습니다.';
+  });
+
+  // 초기 복원 (저장값이 있을 때만 읽고 덮어쓰지 않음)
+  try {
+    const savedSize = localStorage.getItem(K_SIZE);
+    if (savedSize) applyFontSize(savedSize, false);
+    const savedTtsRate = localStorage.getItem(K_TTS_RATE);
+    if (savedTtsRate) applyTtsRate(savedTtsRate, false);
+    const savedDraft = localStorage.getItem(K_DRAFT);
+    if (savedDraft) customText.value = savedDraft;
+  } catch {}
+
+  if (!hasTTS()) {
+    ttsStatus.className = 'status warn';
+    ttsStatus.textContent = '이 화면에서는 기기 음성이 제한될 수 있습니다. 아래 버튼으로 음성 파일을 부탁하시면 됩니다.';
+  } else {
+    ttsStatus.textContent = '글을 넣은 뒤 ‘읽어주기’를 누르세요.';
+  }
+})();
+</script>
 </body>
 </html>

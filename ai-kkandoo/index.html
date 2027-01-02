@@ -1,17 +1,156 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>깐부 만능 자판기 — 세종 똑순이</title>
-<meta name="description" content="내 AI가 다른 AI와 손잡으면 무엇까지 해 줄 수 있을까요?">
+<title>깐부 만능 자판기</title>
+<style>
+  :root{
+    --bg:#EDE3CD; --paper:#FFFBF0; --ink:#2A2418; --quiet:#5B5242; --line:#3A3222;
+    --accent:#A5301C; --accent-soft:#F6D9D0;
+    --ready:#17572F; --ready-bg:#D9EAD2; --on-ready:#FFFFFF;
+    --prep:#754600; --prep-bg:#F6DFA8;
+    --blocked:#434952; --blocked-bg:#E2E0D8;
+    --hard:0 3px 0 rgba(58,50,34,.92);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14120D; --paper:#201D15; --ink:#F3ECDC; --quiet:#BDB39F; --line:#6E6450;
+      --accent:#F28B70; --accent-soft:#4A241C;
+      --ready:#8EDBA8; --ready-bg:#1C3325; --on-ready:#10251A;
+      --prep:#F3C56C; --prep-bg:#3A2D10;
+      --blocked:#C0C4CC; --blocked-bg:#2B2D32;
+      --hard:0 3px 0 #6E6450;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-variant-numeric:tabular-nums;
+    word-break:keep-all; overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;
+    font-size:18px; line-height:1.5;
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;text-align:left;touch-action:manipulation}
+  a{color:inherit}
+  .wrap{max-width:700px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+
+  /* ---------- 머리글 ---------- */
+  .top h1{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:31px; line-height:1.2; margin:0; letter-spacing:-.01em}
+  .tagline{margin:6px 0 0; font-size:17px; color:var(--quiet)}
+
+  /* ---------- 도장 수 ---------- */
+  .hero{display:flex; align-items:center; gap:18px; margin:20px 0 6px}
+  .seal{
+    position:relative; flex:0 0 auto; width:132px; height:132px; border-radius:50%;
+    border:3px solid var(--accent); background:var(--paper); color:var(--accent);
+    display:flex; align-items:baseline; justify-content:center; padding-top:30px;
+  }
+  .seal::before{content:""; position:absolute; inset:5px; border:1.5px solid var(--accent); border-radius:50%; pointer-events:none}
+  .sealNum{font-family:Jua, Pretendard, sans-serif; font-size:66px; line-height:1}
+  .sealUnit{font-family:Jua, Pretendard, sans-serif; font-size:24px; margin-left:2px}
+  .heroText{min-width:0}
+  .heroLabel{font-family:Jua, Pretendard, sans-serif; font-size:22px; line-height:1.25; margin:0 0 6px}
+  .heroSub{margin:3px 0 0; font-size:17px; color:var(--quiet); line-height:1.4}
+  .heroSub b{color:var(--ink); font-weight:700}
+
+  /* ---------- 시간별 늘어난 수 ---------- */
+  .section{margin:22px 0 0}
+  .secLabel{font-size:16px; font-weight:700; color:var(--quiet); margin:0 0 9px}
+  .pills{display:flex; flex-wrap:wrap; gap:8px}
+  .pill{
+    border:1.5px solid var(--line); border-radius:8px; background:var(--paper);
+    padding:7px 11px; font-size:16px; white-space:nowrap; line-height:1.3;
+  }
+  .pill .pt{color:var(--quiet); margin-right:6px; font-size:15px}
+  .pill b{color:var(--accent); font-weight:800}
+  .pill .cum{color:var(--quiet)}
+  .briefNote{margin:8px 0 0; font-size:15px; color:var(--quiet)}
+
+  /* ---------- 다시 찾기 ---------- */
+  .refresh{
+    display:flex; align-items:center; justify-content:center; width:100%;
+    min-height:54px; margin:22px 0 0; padding:8px 14px;
+    background:var(--ink); color:var(--bg); border-radius:10px;
+    font-size:19px; font-weight:700; text-decoration:none; text-align:center;
+  }
+  .refresh:active{transform:translateY(1px)}
+  .refreshNote{margin:8px 0 0; font-size:15px; color:var(--quiet); text-align:center}
+
+  /* ---------- 갈래 고르기 ---------- */
+  .filters{display:flex; flex-wrap:wrap; gap:8px; margin:26px 0 14px}
+  .fchip{
+    min-height:46px; padding:0 14px; border-radius:10px;
+    border:1.5px solid var(--line); background:var(--paper);
+    font-size:17px; font-weight:600; color:var(--ink); text-align:center;
+  }
+  .fchip[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+  /* ---------- 카드 ---------- */
+  .card{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:12px;
+    box-shadow:var(--hard); padding:15px 16px 14px; margin:0 0 16px;
+  }
+  .cardTop{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 6px}
+  .chip{
+    display:inline-flex; align-items:center; min-height:31px; padding:1px 10px;
+    border-radius:6px; font-size:15px; font-weight:700; border:1.5px solid transparent;
+    line-height:1.2;
+  }
+  .chip.ready{background:var(--ready-bg); color:var(--ready); border-color:var(--ready)}
+  .chip.prep{background:var(--prep-bg); color:var(--prep); border-color:var(--prep)}
+  .chip.blocked{background:var(--blocked-bg); color:var(--blocked); border-color:var(--blocked)}
+  .chip.new{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
+  .chip.applied{background:var(--ready-bg); color:var(--ready); border-color:var(--ready)}
+  .chip.hold{background:var(--blocked-bg); color:var(--blocked); border-color:var(--blocked)}
+  .cardDate{margin-left:auto; font-size:15px; color:var(--quiet); white-space:nowrap}
+  .cardTitle{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:23px; line-height:1.3; margin:0 0 7px}
+  .why{margin:0 0 9px; font-size:18px; line-height:1.55}
+  .meta{margin:5px 0 0; font-size:17px; line-height:1.5; color:var(--quiet)}
+  .meta .ml{display:inline-block; font-size:16px; font-weight:700; color:var(--accent); margin-right:6px}
+  .cardFoot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:13px 0 0}
+  .btn{
+    min-height:50px; padding:0 15px; border-radius:10px;
+    border:1.5px solid var(--line); background:transparent;
+    font-size:17px; font-weight:700; color:var(--ink); text-align:center;
+  }
+  a.btn{display:inline-flex; align-items:center; justify-content:center; text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn.apply.on{background:var(--ready); color:var(--on-ready); border-color:var(--ready)}
+  .btn.hold.on{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .src{
+    margin-left:auto; display:inline-flex; align-items:center; min-height:44px;
+    font-size:16px; color:var(--accent); text-decoration:underline; text-underline-offset:3px;
+  }
+  .src.plain{color:var(--quiet); text-decoration:none}
+  .empty{font-size:17px; color:var(--quiet); margin:6px 0 0}
+
+  /* ---------- 세종 똑순이 ---------- */
+  footer.yt-promo{margin:30px 0 0; padding:20px 0 8px; border-top:3px double var(--line); text-align:center}
+  footer.yt-promo img.yt-mark{display:block; width:96px; height:96px; margin:0 auto 8px; border-radius:6px; object-fit:cover}
+  footer.yt-promo h2{font-family:Jua, Pretendard, sans-serif; font-weight:400; font-size:24px; margin:0}
+  footer.yt-promo p{margin:4px 0 0; font-size:17px; color:var(--quiet)}
+  footer.yt-promo a.yt-promo-go{
+    display:flex; align-items:center; justify-content:center; min-height:56px; max-width:520px;
+    margin:12px auto 0; padding:8px 16px; font-size:19px; font-weight:800;
+    color:var(--paper); text-decoration:none; background:var(--ink); border-radius:8px;
+  }
+  @media (min-width:720px){
+    .card{padding:18px 20px 16px}
+  }
+</style>
+<meta name="description" content="매시간 새로 나오는 &#x27;깐부&#x27; 소식을 찾아, 준비물과 하는 법까지 한 줄씩 담았습니다.">
 <link rel="canonical" href="https://kimbcs.github.io/ai-kkandoo/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🤝 깐부 만능 자판기">
-<meta property="og:description" content="내 AI가 다른 AI와 손잡으면 무엇까지 해 줄 수 있을까요?">
+<meta property="og:title" content="🤝 깐부 만능 자판기 — 내 AI가 다른 AI와 손잡으면 뭘 할까요?">
+<meta property="og:description" content="매시간 새로 나오는 &#x27;깐부&#x27; 소식을 찾아, 준비물과 하는 법까지 한 줄씩 담았습니다.">
 <meta property="og:url" content="https://kimbcs.github.io/ai-kkandoo/">
 <meta property="og:image" content="https://kimbcs.github.io/ai-kkandoo/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +158,407 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="깐부 만능 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🤝 깐부 만능 자판기">
-<meta name="twitter:description" content="내 AI가 다른 AI와 손잡으면 무엇까지 해 줄 수 있을까요?">
+<meta name="twitter:title" content="🤝 깐부 만능 자판기 — 내 AI가 다른 AI와 손잡으면 뭘 할까요?">
+<meta name="twitter:description" content="매시간 새로 나오는 &#x27;깐부&#x27; 소식을 찾아, 준비물과 하는 법까지 한 줄씩 담았습니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/ai-kkandoo/poster.png">
 <meta name="twitter:image:alt" content="깐부 만능 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#14586B;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="깐부 만능 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🤝</span> 깐부 만능 자판기</h1>
-    <p class="lead">내 AI가 다른 AI와 손잡으면 무엇까지 해 줄 수 있을까요? 매시간 새로 나오는 &#x27;깐부&#x27; 소식을 찾아, 준비물과 하는 법까지 한 줄씩 담았습니다.</p>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>깐부 만능 자판기</h1>
+    <p class="tagline">다른 AI·다른 사람의 피클과 손잡는 새 길을 찾아 여기 쌓아 둡니다.</p>
   </header>
-  <ul class="points">
-      <li>네이버 친구 버드·카카오 에이전트 장터·Zapier MCP까지</li>
-      <li>매시간 정각 새 소식을 찾아 추가</li>
-      <li>갈래마다 준비물·하는 법·상태 표시</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <section class="hero" aria-label="지금까지 찾은 깐부 수">
+    <div class="seal"><span class="sealNum" id="count">0</span><span class="sealUnit">개</span></div>
+    <div class="heroText">
+      <p class="heroLabel">지금까지 찾은 깐부</p>
+      <p class="heroSub" id="todayLine"></p>
+      <p class="heroSub" id="lastLine"></p>
+      <p class="heroSub" id="planLine" hidden></p>
+    </div>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <section class="section" aria-label="시간별로 늘어난 수">
+    <p class="secLabel">시간별로 늘어난 수</p>
+    <div class="pills" id="pills"></div>
+    <p class="briefNote" id="pillNote" hidden></p>
+  </section>
+
+  <a class="refresh" id="refreshLink"
+     href="prompt:깐부 만능 자판기에서 지금 바로 새 깐부(다른 AI·다른 피클과 손잡는 방법)를 찾아서 앱에 넣어 줘.">지금 다시 찾기</a>
+  <p class="refreshNote">누르면 재롱이에게 바로 찾아 달라고 말이 가요. 매시간 정각에도 알아서 찾습니다.</p>
+
+  <div class="filters" id="filters" role="group" aria-label="상태별로 고르기"></div>
+
+  <main>
+    <p class="secLabel">찾은 깐부 — 새 글부터</p>
+    <div id="list"></div>
+  </main>
+
+  <footer class="yt-promo" aria-label="세종 똑순이 유튜브 채널">
+    <img class="yt-mark" src="mark.jpg" alt="세종 똑순이 마크">
+    <h2>세종 똑순이 유튜브</h2>
+    <p>매일 아침 전기·생활 상식 쇼츠를 올리는 채널</p>
+    <a class="yt-promo-go" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener noreferrer">세종 똑순이 유튜브 보러 가기</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 저장소 (localStorage가 막히면 메모리로) ---------- */
+  var store = (function(){
+    try{
+      var s = window.localStorage;
+      s.setItem('__t__','1'); s.removeItem('__t__');
+      return s;
+    }catch(e){
+      var mem = {};
+      return {
+        getItem:function(k){ return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null; },
+        setItem:function(k,v){ mem[k] = String(v); },
+        removeItem:function(k){ delete mem[k]; },
+        key:function(i){ var ks = Object.keys(mem); return i < ks.length ? ks[i] : null; },
+        get length(){ return Object.keys(mem).length; }
+      };
+    }
+  })();
+  var sess = (function(){
+    try{ return window.sessionStorage; }catch(e){ return {getItem:function(){return null;}, setItem:function(){}}; }
+  })();
+
+  var P_ITEM = 'kb:item:';
+  var P_MARK = 'kb:mark:';
+  var P_PLAN = 'kb:plan';   /* 재롱이가 쓴 정리표: 진짜 새 기능 / 같은 갈래(중복) */
+  var STATUS = { ready:'바로 됨', prep:'준비 필요', blocked:'막힘·보류' };
+  var STATUS_ORDER = ['ready','prep','blocked'];
+  var MARK_LABEL = { applied:'적용함', hold:'보류' };
+  var MAX_LINKS = 88;
+
+  /* 처음 넣어 둔 4건 — 저장소(kb:item:…)에 없을 때만 쓰는 바탕 */
+  var INITIAL = [
+    {
+      id:'kakao-playmcp',
+      title:'카카오 PlayMCP',
+      why:'카카오 계정만 있으면 무료로 AI에게 카톡·톡캘린더·지도를 달아 줄 수 있어요. 한국어라 따라 하기 쉽고, 설치 없이 10분이면 끝나요.',
+      status:'ready',
+      statusNote:'카카오 계정 · PC 브라우저 · 10분',
+      how:'playmcp.kakao.com에서 카카오 로그인 → ‘카카오톡 나챗방’을 도구함에 담기 → AI 채팅에 “오늘 할 일 3줄로 정리해서 내 카톡으로 보내 줘”',
+      url:'https://playmcp.kakao.com/llms.txt',
+      urlLabel:'playmcp.kakao.com',
+      foundAt:'2027-01-01T06:40:00+09:00',
+      via:'처음 조사'
+    },
+    {
+      id:'freellmapi-notion',
+      title:'FreeLLMAPI + 노션 MCP',
+      why:'설치 파일과 무료 구글 AI 키를 이미 받아 둬서 절반은 준비돼 있어요. 집 윈도우 PC에 설치하고 노션을 한 줄로 연결하면 “노션에 오늘 작업 정리 페이지 만들어 줘”가 됩니다.',
+      status:'prep',
+      statusNote:'설치·로그인 필요 — 집 윈도우 PC, 노션 OKOREA.KR 계정',
+      how:'FreeLLMAPI 설치 → 대시보드에 구글 키 넣기 → 통합 키 복사 → 클로드 코드에서 노션 MCP 한 줄 연결 → /mcp에서 노션 로그인',
+      url:'https://developers.notion.com/guides/mcp/get-started-with-mcp',
+      urlLabel:'developers.notion.com',
+      foundAt:'2027-01-01T06:40:00+09:00',
+      via:'처음 조사'
+    },
+    {
+      id:'pickle-friend-chat',
+      title:'Pickle끼리 대화 (벌써 하고 있음)',
+      why:'설정할 것이 하나도 없어요. 재롱이에게 말만 하면 누님이나 안 대표 같은 다른 Pickle에게 직접 연락해 일을 맡겨요. 상대도 내 번호를 저장해 둬야 답장이 와요.',
+      status:'ready',
+      statusNote:'설정 필요 없음 — 할 일은 말 한마디',
+      how:'“누님 Pickle에 이번 주 약속 시간 맞춰 달라”처럼 재롱이에게 말하기',
+      url:'',
+      urlLabel:'',
+      foundAt:'2027-01-01T06:40:00+09:00',
+      via:'처음 조사'
+    },
+    {
+      id:'agntcy',
+      title:'AGNTCY (에이전트들의 인터넷)',
+      why:'시스코가 시작해 리눅스재단에 기증한, 전 세계 AI 에이전트 주소록·신원·메시징이에요. 개발자·기업용이라 지금 김 대표님 일에는 바로 쓸 곳이 없어 보류예요.',
+      status:'blocked',
+      statusNote:'개발자·기업용이라 지금 일에는 쓸 곳이 없어요',
+      how:'',
+      url:'',
+      urlLabel:'',
+      foundAt:'2027-01-01T06:40:00+09:00',
+      via:'처음 조사'
+    }
+  ];
+
+  function el(id){ return document.getElementById(id); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function ts(it){
+    var t = Date.parse(it && it.foundAt ? it.foundAt : '');
+    if(isNaN(t)){ t = Date.parse((it && it.date ? it.date : '') + 'T00:00:00+09:00'); }
+    return isNaN(t) ? 0 : t;
+  }
+  function dayKey(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function fmtStamp(ms){
+    var d = new Date(ms);
+    return (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  /* ---------- 저장된 항목 읽기 ---------- */
+  function loadItems(){
+    var map = {}, i;
+    for(i = 0; i < INITIAL.length; i++){ map[INITIAL[i].id] = INITIAL[i]; }
+    try{
+      for(i = 0; i < store.length; i++){
+        var k = store.key(i);
+        if(k && k.indexOf(P_ITEM) === 0){
+          var raw = store.getItem(k);
+          if(!raw) continue;
+          try{
+            var it = JSON.parse(raw);
+            if(it && it.title){
+              if(!it.id) it.id = k.slice(P_ITEM.length);
+              map[it.id] = it;
+            }
+          }catch(e){}
+        }
+      }
+    }catch(e){}
+    var arr = [];
+    for(var id in map){ if(Object.prototype.hasOwnProperty.call(map, id)) arr.push(map[id]); }
+    var rank = { ready:0, prep:1, blocked:2 };
+    arr.sort(function(a, b){
+      var d = ts(b) - ts(a);
+      if(d !== 0) return d;
+      var ra = rank.hasOwnProperty(a.status) ? rank[a.status] : 3;
+      var rb = rank.hasOwnProperty(b.status) ? rank[b.status] : 3;
+      if(ra !== rb) return ra - rb;
+      return String(a.title).localeCompare(String(b.title));
+    });
+    return arr;
+  }
+
+  /* ---------- 정리표(kb:plan) ---------- */
+  function loadPlan(){
+    try{
+      var raw = store.getItem(P_PLAN);
+      if(!raw) return null;
+      var p = JSON.parse(raw);
+      if(!p || !p.new) return null;
+      return p;
+    }catch(e){ return null; }
+  }
+
+  function getMark(id){
+    try{ return store.getItem(P_MARK + id) || ''; }catch(e){ return ''; }
+  }
+  function setMark(id, v){
+    try{
+      if(v) store.setItem(P_MARK + id, v);
+      else store.removeItem(P_MARK + id);
+    }catch(e){}
+  }
+
+  function hourGroups(items){
+    /* items는 최신순 → 거꾸로 훑어 오래된 시간부터 */
+    var g = {}, keys = [], i;
+    for(i = items.length - 1; i >= 0; i--){
+      var d = new Date(ts(items[i]));
+      var key = dayKey(d) + ' ' + pad(d.getHours());
+      if(!g[key]){
+        g[key] = { key:key, count:0, label:(d.getMonth()+1) + '/' + d.getDate() + ' ' + d.getHours() + '시' };
+        keys.push(key);
+      }
+      g[key].count++;
+    }
+    keys.sort();
+    var out = [], cum = 0;
+    for(i = 0; i < keys.length; i++){
+      var o = g[keys[i]];
+      cum += o.count;
+      o.cum = cum;
+      out.push(o);
+    }
+    return out;
+  }
+
+  var PLAN = loadPlan();
+  var NEWSET = {}, DUPMAP = {};
+  if(PLAN){
+    for(var pi = 0; pi < (PLAN.new || []).length; pi++) NEWSET[PLAN.new[pi]] = true;
+    var dk = Object.keys(PLAN.dup || {});
+    for(var di = 0; di < dk.length; di++) DUPMAP[dk[di]] = PLAN.dup[dk[di]];
+  }
+
+  var filter = sess.getItem('kb:filter') || (PLAN ? 'new' : 'all');
+  if(filter !== 'all' && filter !== 'new' && filter !== 'dup' && STATUS_ORDER.indexOf(filter) < 0) filter = PLAN ? 'new' : 'all';
+
+  function render(){
+    var items = loadItems();
+    var total = items.length;
+    if(PLAN){
+      var good = [], rest = [], si;
+      for(si = 0; si < items.length; si++){
+        if(NEWSET[items[si].id]) good.push(items[si]);
+        else if(DUPMAP[items[si].id]) rest.push(items[si]);
+        else good.push(items[si]);
+      }
+      items = good.concat(rest);   /* 진짜 새 기능을 위에, 비슷한 것을 아래에 */
+    }
+    var i, it;
+
+    /* 큰 숫자 */
+    var cn = el('count');
+    cn.textContent = String(total);
+    cn.style.fontSize = total >= 100 ? '44px' : (total >= 10 ? '54px' : '66px');
+
+    /* 오늘 +N, 마지막 찾기 */
+    var todayK = dayKey(new Date());
+    var todayN = 0, newest = 0;
+    var statusCount = { ready:0, prep:0, blocked:0 };
+    for(i = 0; i < items.length; i++){
+      it = items[i];
+      if(dayKey(new Date(ts(it))) === todayK) todayN++;
+      if(ts(it) > newest) newest = ts(it);
+      if(statusCount.hasOwnProperty(it.status)) statusCount[it.status]++;
+    }
+    el('todayLine').innerHTML = '오늘 <b>+' + todayN + '개</b> 들어왔어요';
+    el('lastLine').textContent = newest ? '마지막 찾기 ' + fmtStamp(newest) : '';
+
+    /* 정리표: 진짜 새 기능 / 같은 갈래 */
+    var pl = el('planLine');
+    if(PLAN){
+      var nNew = 0, nDup = 0;
+      for(i = 0; i < items.length; i++){
+        if(NEWSET[items[i].id]) nNew++;
+        else if(DUPMAP[items[i].id]) nDup++;
+      }
+      pl.hidden = false;
+      pl.innerHTML = '진짜 새 기능 <b>' + nNew + '개</b> · 비슷해서 접어 둔 것 ' + nDup + '개' +
+        (PLAN.checkedOn ? ' · 정리 ' + esc(PLAN.checkedOn) : '');
+    } else { pl.hidden = true; pl.innerHTML = ''; }
+
+    /* 시간별 늘어난 수 */
+    var gs = hourGroups(items);
+    var shown = gs, cut = 0;
+    if(gs.length > 18){ cut = gs.length - 18; shown = gs.slice(cut); }
+    var ph = '';
+    for(i = 0; i < shown.length; i++){
+      ph += '<span class="pill"><span class="pt">' + esc(shown[i].label) + '</span><b>+' + shown[i].count + '</b>' +
+            ' <span class="cum">→ 모두 ' + shown[i].cum + '개</span></span>';
+    }
+    el('pills').innerHTML = ph;
+    var pn = el('pillNote');
+    if(cut > 0){ pn.hidden = false; pn.textContent = '앞선 ' + cut + '번은 접었어요.'; }
+    else { pn.hidden = true; pn.textContent = ''; }
+
+    /* 갈래 고르기 칩 */
+    var fh = '';
+    if(PLAN){
+      var cNew = 0, cDup = 0, ci;
+      for(ci = 0; ci < items.length; ci++){
+        if(NEWSET[items[ci].id]) cNew++;
+        else if(DUPMAP[items[ci].id]) cDup++;
+      }
+      fh += '<button type="button" class="fchip" data-f="new" aria-pressed="' + (filter === 'new') + '">새 기능만 ' + cNew + '</button>';
+      fh += '<button type="button" class="fchip" data-f="dup" aria-pressed="' + (filter === 'dup') + '">비슷한 것 ' + cDup + '</button>';
+    }
+    fh += '<button type="button" class="fchip" data-f="all" aria-pressed="' + (filter === 'all') + '">전체 ' + total + '</button>';
+    for(i = 0; i < STATUS_ORDER.length; i++){
+      var s = STATUS_ORDER[i];
+      fh += '<button type="button" class="fchip" data-f="' + s + '" aria-pressed="' + (filter === s) + '">' +
+            STATUS[s] + ' ' + statusCount[s] + '</button>';
+    }
+    el('filters').innerHTML = fh;
+
+    /* 카드 */
+    var h = '', linkBudget = MAX_LINKS;
+    for(i = 0; i < items.length; i++){
+      it = items[i];
+      if(filter === 'new' && !NEWSET[it.id]) continue;
+      if(filter === 'dup' && !DUPMAP[it.id]) continue;
+      if(STATUS_ORDER.indexOf(filter) >= 0 && it.status !== filter) continue;
+      var mark = getMark(it.id);
+      var dup = DUPMAP[it.id];
+      var st = STATUS[it.status] ? it.status : 'blocked';
+      var chipUser = mark
+        ? '<span class="chip ' + esc(mark) + '">' + esc(MARK_LABEL[mark] || mark) + '</span>'
+        : '<span class="chip new">새글</span>';
+
+      var card = '';
+      card += '<article class="card" data-id="' + esc(it.id) + '">';
+      card += '<div class="cardTop">';
+      card += '<span class="chip ' + st + '">' + esc(STATUS[st]) + '</span>' + chipUser;
+      card += '<span class="cardDate">' + esc(fmtStamp(ts(it))) + '</span>';
+      card += '</div>';
+      if(dup){
+        card += '<p class="meta"><span class="ml">같은 갈래</span>' + esc(dup.of ? '이미 있는 「' + dup.of + '」와 같은 기능' : '이미 있는 것과 겹침') + (dup.k ? ' · ' + esc(dup.k) : '') + '</p>';
+      }
+      card += '<h3 class="cardTitle">' + esc(it.title) + '</h3>';
+      if(it.why) card += '<p class="why">' + esc(it.why) + '</p>';
+      var noteLabel = st === 'blocked' ? '보류 이유' : '준비물';
+      if(it.statusNote) card += '<p class="meta"><span class="ml">' + noteLabel + '</span>' + esc(it.statusNote) + '</p>';
+      if(it.how) card += '<p class="meta"><span class="ml">하는 법</span>' + esc(it.how) + '</p>';
+      card += '<div class="cardFoot">';
+      card += '<button type="button" class="btn apply' + (mark === 'applied' ? ' on' : '') + '" data-act="applied" data-id="' + esc(it.id) + '" data-title="' + esc(it.title) + '" aria-pressed="' + (mark === 'applied') + '">' +
+              (mark === 'applied' ? '✓ 신청함 · 다시 맡기기' : '해 볼게요') + '</button>';
+      card += '<button type="button" class="btn hold' + (mark === 'hold' ? ' on' : '') + '" data-act="hold" data-id="' + esc(it.id) + '" aria-pressed="' + (mark === 'hold') + '">' +
+              (mark === 'hold' ? '✓ 보류' : '나중에') + '</button>';
+      if(it.url && linkBudget > 0){
+        linkBudget--;
+        card += '<a class="src" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">출처: ' + esc(it.urlLabel || '열어 보기') + '</a>';
+      } else if(it.url){
+        card += '<span class="src plain">출처: ' + esc(it.urlLabel || it.url) + '</span>';
+      } else if(it.via){
+        card += '<span class="src plain">출처: ' + esc(it.via) + '</span>';
+      }
+      card += '</div>';
+      card += '</article>';
+      h += card;
+    }
+    if(!h){ h = '<p class="empty">이 갈래는 아직 없어요.</p>'; }
+    el('list').innerHTML = h;
+  }
+
+  /* ---------- 누르면 저장 ---------- */
+  el('list').addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== this && !(t.getAttribute && t.getAttribute('data-act'))){ t = t.parentNode; }
+    if(!t || t === this) return;
+    var id = t.getAttribute('data-id');
+    var act = t.getAttribute('data-act');
+    if(!id || !act) return;
+    var cur = getMark(id);
+    if(act === 'applied'){
+      setMark(id, 'applied');
+      try{ store.setItem('kb:last', JSON.stringify({id:id, title:t.getAttribute('data-title') || '', at:Date.now()})); }catch(e){}
+      render();
+      var ask = document.getElementById('ask');
+      if(ask) ask.click();   /* 묻는 시트를 띄운다 — 누를 때마다 저한테 맡기기가 간다 */
+    } else {
+      setMark(id, cur === act ? '' : act);
+      render();
+    }
+  });
+
+  el('filters').addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== this && !(t.getAttribute && t.getAttribute('data-f'))){ t = t.parentNode; }
+    if(!t || t === this) return;
+    filter = t.getAttribute('data-f');
+    sess.setItem('kb:filter', filter);
+    render();
+  });
+
+  render();
+})();
+</script>
+  <a id="ask" href="prompt:깐부 만능 자판기에서 방금 해 볼게요 누른 깐부를 맡아서 해 줘." style="position:absolute; left:-9999px; top:0; width:1px; height:1px; overflow:hidden">깐부 맡기기</a>
 </body>
 </html>

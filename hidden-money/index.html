@@ -1,17 +1,143 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>숨은 돈 자판기 — 세종 똑순이</title>
-<meta name="description" content="정부 지원금, 환급금, 잊고 있던 구독료까지 찾아 주는 자판기.">
+<title>숨은 돈 자판기</title>
+<style>
+:root{
+  --paper:#FFFFFF; --card:#FFFFFF; --sunk:#F2EFE6; --ink:#17160F; --muted:#4E4B41; --faint:#6A6658;
+  --rule:#C7C1AF; --line:#1F1E17; --accent:#1E5A45; --on-accent:#FFFFFF; --warn:#F6E7C2; --warnink:#4E3408;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#131410; --card:#1C1E17; --sunk:#262920; --ink:#F1ECDD; --muted:#C6C1AF; --faint:#9C9886;
+    --rule:#464B3D; --line:#A4A695; --accent:#8ACFB0; --on-accent:#0F231B; --warn:#3A3118; --warnink:#F2DDA0;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:19px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+  font-variant-numeric:tabular-nums}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 14px calc(60px + env(safe-area-inset-bottom))}
+
+/* 맨 위 — 제목 한 줄 + 부제 한 줄 + 검색 + 버튼 */
+header.top{padding:16px 2px 10px;border-bottom:3px double var(--line)}
+header.top h1{font-family:'Hahmlet',serif;font-size:31px;font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+header.top .sub{margin-top:4px;font-size:18px;font-weight:700;color:var(--muted)}
+.searchrow{display:flex;gap:8px;margin:12px 0 0}
+.searchrow input{flex:1;min-width:0;min-height:56px;padding:8px 14px;font-size:21px;font-weight:700;
+  background:var(--card);border:2px solid var(--line);border-radius:8px}
+.searchrow input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.searchrow button{flex:none;min-height:56px;padding:0 16px;font-size:19px;font-weight:800;background:var(--sunk);
+  border:2px solid var(--line);border-radius:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.tools button{min-height:48px;padding:4px 8px;font-size:15px;font-weight:800;line-height:1.25;background:var(--card);
+  border:2px solid var(--rule);border-radius:8px}
+.tools button:active,.searchrow button:active,.catbtn:active,.subbtn:active,.ith:active,.send:active,.cp:active,.cpall:active,.back:active{transform:scale(.98)}
+.cnt-line{margin-top:8px;font-size:15px;color:var(--faint);font-weight:700}
+
+/* 대분류 카드 — 2열 */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media (min-width:720px){ .cats{grid-template-columns:1fr 1fr 1fr} }
+.catbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:104px;padding:12px 12px 11px;
+  text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;transition:transform 100ms ease-out}
+.catbtn .cn{font-size:15px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.catbtn .cname{font-family:'Hahmlet',serif;font-size:20px;font-weight:800;line-height:1.25}
+.catbtn .ccnt{margin-top:auto;font-size:14px;font-weight:700;color:var(--muted)}
+.catbtn.c1{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.catbtn.c1 .cn{background:var(--accent);color:var(--on-accent);padding:0 6px;border-radius:4px}
+
+/* 대분류 화면 */
+.catview{margin-top:14px}
+.cathead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.back{min-height:50px;padding:0 14px;font-size:18px;font-weight:800;background:var(--sunk);border:2px solid var(--line);border-radius:8px}
+.cathead h2{font-family:'Hahmlet',serif;font-size:27px;font-weight:800;line-height:1.25}
+.catdesc{margin:8px 0 4px;font-size:18px;color:var(--muted)}
+
+.subblk{border-bottom:1.5px solid var(--rule);padding:6px 0 8px}
+.subbtn{display:flex;align-items:baseline;gap:10px;width:100%;min-height:60px;padding:8px 2px;text-align:left;background:none;border:0;font-size:21px;font-weight:800;line-height:1.3}
+.subbtn .sn{flex:none;font-size:17px;font-weight:800;color:var(--accent);min-width:52px}
+.subbtn .sname{flex:1;min-width:0}
+.subbtn .scnt{flex:none;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
+.subbtn[aria-expanded="true"] .sn{background:var(--accent);color:var(--on-accent);padding:0 5px;border-radius:4px}
+.sdesc{margin:0 2px 6px 62px;font-size:16px;color:var(--muted)}
+@media (max-width:520px){ .sdesc{margin-left:2px} }
+.items{display:grid;gap:8px;margin:6px 0 10px}
+
+/* 항목 */
+.it{background:var(--card);border:1.5px solid var(--rule);border-radius:8px}
+.it.open{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ith{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no name ar" "no desc ar";column-gap:10px;align-items:center;
+  width:100%;min-height:60px;padding:9px 10px;text-align:left;background:none;border:0}
+.ith .ino{grid-area:no;align-self:start;font-size:14px;font-weight:800;color:var(--muted);padding-top:3px;min-width:56px}
+.ith .iname{grid-area:name;font-size:20px;font-weight:800;line-height:1.3}
+.ith .idesc{grid-area:desc;font-size:16px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ith .iar{grid-area:ar;font-size:18px;color:var(--muted)}
+.it.open .ith .iar{transform:rotate(90deg)}
+.itbody{padding:2px 12px 14px 12px;border-top:1.5px dashed var(--rule)}
+.row{display:grid;grid-template-columns:78px 1fr;gap:8px;margin:10px 0 0;font-size:17px;line-height:1.5}
+.row .k{font-size:15px;font-weight:800;color:var(--muted);padding-top:2px}
+.row .v{min-width:0}
+.links{margin-top:12px;display:grid;gap:8px}
+.lk{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:start;padding:9px 10px;text-decoration:none;color:var(--ink);
+  background:var(--sunk);border:1.5px solid var(--rule);border-radius:8px}
+.lk .lk-k{font-size:14px;font-weight:800;color:var(--on-accent);background:var(--accent);padding:0 6px;border-radius:4px;line-height:1.5;white-space:nowrap}
+.lk .lk-t{font-size:18px;font-weight:800;line-height:1.35;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.lk .lk-go{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}
+.lk .lk-u{grid-column:1 / -1;font-size:14px;color:var(--muted);word-break:break-all;
+  -webkit-user-select:all;user-select:all;-webkit-touch-callout:default}
+.lk .cp{grid-column:1 / -1;justify-self:start;margin-top:2px}
+.cp{min-height:44px;padding:2px 10px;font-size:15px;font-weight:800;background:var(--card);border:2px solid var(--line);border-radius:8px;white-space:nowrap}
+.nolink{margin-top:10px;font-size:16px;font-weight:700;color:var(--faint)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cpall{min-height:50px;padding:4px 14px;font-size:17px;font-weight:800;background:var(--sunk);border:2px solid var(--line);border-radius:8px}
+.send{flex:1;min-width:200px;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:4px 14px;text-align:center;
+  font-size:17px;font-weight:800;color:var(--on-accent);text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:8px}
+
+/* 검색 결과 */
+.searchview{margin-top:14px}
+.searchview h2{font-family:'Hahmlet',serif;font-size:24px;font-weight:800}
+.searchview .sinfo{margin:4px 0 8px;font-size:16px;font-weight:700;color:var(--muted)}
+.res{display:grid;gap:8px}
+.resbtn{display:block;width:100%;text-align:left;min-height:60px;padding:9px 12px;background:var(--card);border:1.5px solid var(--rule);border-radius:8px}
+.resbtn .rno{display:block;font-size:14px;font-weight:800;color:var(--muted);line-height:1.4}
+.resbtn .rname{display:block;font-size:20px;font-weight:800;line-height:1.3}
+.resbtn .rsub{font-size:14px;font-weight:700;color:var(--accent)}
+.resbtn .rdesc{display:-webkit-box;font-size:16px;color:var(--muted);line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.morebtn{min-height:52px;margin-top:8px;font-size:18px;font-weight:800;background:var(--sunk);border:2px solid var(--line);border-radius:8px;width:100%}
+.empty{padding:18px 4px;font-size:18px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;
+  max-width:92vw;padding:12px 18px;font-size:18px;font-weight:800;color:var(--paper);background:var(--ink);border-radius:999px;text-align:center}
+
+:is(button,a,input):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--muted);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="번호만 누르면 대분류 4·소분류 15, 50가지를 한눈에 보여 드립니다.">
 <link rel="canonical" href="https://kimbcs.github.io/hidden-money/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="💰 숨은 돈 자판기">
-<meta property="og:description" content="정부 지원금, 환급금, 잊고 있던 구독료까지 찾아 주는 자판기.">
+<meta property="og:title" content="💰 숨은 돈 자판기 — 숨은 지원금·환급금, 번호만 누르면">
+<meta property="og:description" content="번호만 누르면 대분류 4·소분류 15, 50가지를 한눈에 보여 드립니다.">
 <meta property="og:url" content="https://kimbcs.github.io/hidden-money/">
 <meta property="og:image" content="https://kimbcs.github.io/hidden-money/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +145,726 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="숨은 돈 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="💰 숨은 돈 자판기">
-<meta name="twitter:description" content="정부 지원금, 환급금, 잊고 있던 구독료까지 찾아 주는 자판기.">
+<meta name="twitter:title" content="💰 숨은 돈 자판기 — 숨은 지원금·환급금, 번호만 누르면">
+<meta name="twitter:description" content="번호만 누르면 대분류 4·소분류 15, 50가지를 한눈에 보여 드립니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/hidden-money/poster.png">
 <meta name="twitter:image:alt" content="숨은 돈 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#7A5410;--em:#1B3F73;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="숨은 돈 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">💰</span> 숨은 돈 자판기</h1>
-    <p class="lead">정부 지원금, 환급금, 잊고 있던 구독료까지 찾아 주는 자판기. 번호만 누르면 대분류 4·소분류 15, 50가지를 한눈에 보여 드립니다.</p>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>숨은 돈 자판기</h1>
+    <p class="sub">지원금·환급금·잊은 돈 찾기</p>
+    <div class="searchrow" role="search">
+      <input type="search" id="q" placeholder="지원금, 환급금, 구독, 최저가…" aria-label="항목 찾기" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="qgo">찾기</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="dlList">목록 전체 .txt 내려받기</button>
+      <button type="button" id="dlLinks">링크 모음 .txt 내려받기</button>
+    </div>
+    <p class="cnt-line">대분류 4 · 소분류 15 · 항목 50 — 번호를 누르거나 이름·번호로 찾아보세요.</p>
   </header>
-  <ul class="points">
-      <li>지원금·환급금·숨은 구독료 50가지</li>
-      <li>신청 기간과 신청처까지</li>
-      <li>.txt 내려받기와 링크 모음</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <nav id="home" aria-label="대분류">
+    <div class="cats" id="cats"><button type="button" class="catbtn c1" data-cat="1"><span class="cn">1번</span><span class="cname">숨은 돈 찾기</span><span class="ccnt">소분류 7 · 항목 26</span></button>
+<button type="button" class="catbtn" data-cat="2"><span class="cn">2번</span><span class="cname">세금·신고</span><span class="ccnt">소분류 5 · 항목 13</span></button>
+<button type="button" class="catbtn" data-cat="3"><span class="cn">3번</span><span class="cname">통신·구독</span><span class="ccnt">소분류 2 · 항목 6</span></button>
+<button type="button" class="catbtn" data-cat="4"><span class="cn">4번</span><span class="cname">생활 속 돈</span><span class="ccnt">소분류 1 · 항목 5</span></button></div>
+  </nav>
+
+  <section id="searchview" class="searchview" hidden aria-live="polite">
+    <button type="button" class="back" id="backFromSearch">← 전체 대분류</button>
+    <h2 id="sh">찾은 항목</h2>
+    <p class="sinfo" id="sinfo"></p>
+    <div class="res" id="res"></div>
+    <button type="button" class="morebtn" id="more" hidden>더 보기</button>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <main id="catwrap">
+<section class="catview" id="cat-1" data-cat="1" hidden>
+<div class="cathead"><button type="button" class="back" data-home>← 전체 대분류</button><h2>1. 숨은 돈 찾기</h2></div>
+<p class="catdesc">흘린 돈·잊은 돈·받을 돈 — 정부 지원금, 환급금, 미환급금, 숨은 구독료, 감면, 포인트, 공모전 상금, 부업 수입</p>
+<div class="subblk" id="sub-1-1">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-1</span><span class="sname">정부 지원금·보조금</span><span class="scnt">3개</span></button>
+<p class="sdesc">나라·지자체가 주는 지원금과 보조금을 찾아 신청하는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="1-1-1" data-cat="1" data-name="정부 지원금·혜택 찾기" data-desc="나이·사는 곳·하는 일을 주면 받을 수 있는 정부 지원금과 보조금을 신청 기간·신청처·준비물까지 표로 정리한다. 정부24 보조금24·복지로·기업마당에서 확인한다." data-sub="1-1 정부 지원금·보조금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-1-1</span><span class="iname">정부 지원금·혜택 찾기</span><span class="idesc">나이·사는 곳·하는 일을 주면 받을 수 있는 정부 지원금과 보조금을 신청 기간·신청처·준비물까지 표로 정리한다. 정부24 보조금24·복지로·기업마당에서 확인한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 1번 · 《만능 자판기》 돌려 쓰기 「정부 혜택 챙기기」 · 《스마트 만능 리스트》 2-4-2</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 1번 버튼 「정부 지원금 찾기」 / 파랑새에게: “내 나이·사는 곳·하는 일로 받을 수 있는 정부 지원금과 보조금을 다 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.gov.kr/portal/rcvfvrSvc/svcFind/simpleFindStepOne" target="_blank" rel="noopener noreferrer">보조금24 간편 찾기 (정부24)</a><a class="lk-go" href="https://www.gov.kr/portal/rcvfvrSvc/svcFind/simpleFindStepOne" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.gov.kr/portal/rcvfvrSvc/svcFind/simpleFindStepOne</span><button type="button" class="cp" data-url="https://www.gov.kr/portal/rcvfvrSvc/svcFind/simpleFindStepOne">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.bokjiro.go.kr/" target="_blank" rel="noopener noreferrer">복지로</a><a class="lk-go" href="https://www.bokjiro.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.bokjiro.go.kr/</span><button type="button" class="cp" data-url="https://www.bokjiro.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener noreferrer">기업마당</a><a class="lk-go" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.bizinfo.go.kr/</span><button type="button" class="cp" data-url="https://www.bizinfo.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=ZOQlg2p0p4U" target="_blank" rel="noopener noreferrer">내 보조금 찾는 손쉬운 방법 (보조금24)</a><a class="lk-go" href="https://www.youtube.com/watch?v=ZOQlg2p0p4U" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=ZOQlg2p0p4U</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=ZOQlg2p0p4U">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=AHBjzxE_dzQ" target="_blank" rel="noopener noreferrer">행정안전부 — 혜택알리미</a><a class="lk-go" href="https://www.youtube.com/watch?v=AHBjzxE_dzQ" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=AHBjzxE_dzQ</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=AHBjzxE_dzQ">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-1-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-1-2" data-cat="1" data-name="정부 지원사업 공고 보기" data-desc="기업마당과 지자체에 새로 올라온 지원사업 공고를 찾아 마감 전에 챙긴다. 내 분야에 맞는 공고를 골라 본다." data-sub="1-1 정부 지원금·보조금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-1-2</span><span class="iname">정부 지원사업 공고 보기</span><span class="idesc">기업마당과 지자체에 새로 올라온 지원사업 공고를 찾아 마감 전에 챙긴다. 내 분야에 맞는 공고를 골라 본다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-4-2 · 《정부 지원사업 공고》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">파랑새에게: “기업마당과 지자체에 새로 올라온 지원사업 중 내 분야에 맞는 공고를 마감과 함께 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener noreferrer">기업마당</a><a class="lk-go" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.bizinfo.go.kr/</span><button type="button" class="cp" data-url="https://www.bizinfo.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.sejong.go.kr/" target="_blank" rel="noopener noreferrer">세종특별자치시청</a><a class="lk-go" href="https://www.sejong.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.sejong.go.kr/</span><button type="button" class="cp" data-url="https://www.sejong.go.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-1-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-1-3" data-cat="1" data-name="지원사업 서식" data-desc="지원사업 신청에 내는 사업계획서·신청서 서식을 찾아 채운다." data-sub="1-1 정부 지원금·보조금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-1-3</span><span class="iname">지원사업 서식</span><span class="idesc">지원사업 신청에 내는 사업계획서·신청서 서식을 찾아 채운다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 5-3-3</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 5-3-3 「지원사업 서식」 / 파랑새에게: “지원사업 신청서 서식을 채워 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-1-2">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-2</span><span class="sname">환급금·미환급금</span><span class="scnt">7개</span></button>
+<p class="sdesc">내가 더 냈거나 받지 못한 돈을 돌려받는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="1-2-1" data-cat="1" data-name="정부24 미환급금 통합 조회" data-desc="국세·지방세·건강보험·국민연금·통신·유료방송 미환급금을 정부24에서 한 번에 조회하고, 되는 것만 바로 환급 신청한다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-1</span><span class="iname">정부24 미환급금 통합 조회</span><span class="idesc">국세·지방세·건강보험·국민연금·통신·유료방송 미환급금을 정부24에서 한 번에 조회하고, 되는 것만 바로 환급 신청한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 2번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 2번 버튼 「정부24 남은 환급금 찾기」 / 파랑새에게: “정부24에 남아 있는 내 미환급금을 한 번에 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.gov.kr/portal/service/serviceInfo/174100000054" target="_blank" rel="noopener noreferrer">정부24 미환급금 조회</a><a class="lk-go" href="https://www.gov.kr/portal/service/serviceInfo/174100000054" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.gov.kr/portal/service/serviceInfo/174100000054</span><button type="button" class="cp" data-url="https://www.gov.kr/portal/service/serviceInfo/174100000054">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://www.korea.kr/multi/visualNewsView.do?newsId=148893968" target="_blank" rel="noopener noreferrer">정책브리핑 — 미수령 환급금 &#x27;한번에&#x27; 받는 서비스</a><a class="lk-go" href="https://www.korea.kr/multi/visualNewsView.do?newsId=148893968" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.korea.kr/multi/visualNewsView.do?newsId=148893968</span><button type="button" class="cp" data-url="https://www.korea.kr/multi/visualNewsView.do?newsId=148893968">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://news.kbs.co.kr/news/pc/view/view.do?ncd=7637172" target="_blank" rel="noopener noreferrer">KBS — 잠자는 &#x27;내 돈&#x27; 어디 없을까</a><a class="lk-go" href="https://news.kbs.co.kr/news/pc/view/view.do?ncd=7637172" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://news.kbs.co.kr/news/pc/view/view.do?ncd=7637172</span><button type="button" class="cp" data-url="https://news.kbs.co.kr/news/pc/view/view.do?ncd=7637172">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-2-2" data-cat="1" data-name="국세 환급금 조회 (홈택스)" data-desc="홈택스 「환급금 상세조회」에서 최근 5년 미수령 국세 환급금을 확인하고 본인 명의 계좌로 지급 신청한다. 5년이 지나면 국고로 사라진다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-2</span><span class="iname">국세 환급금 조회 (홈택스)</span><span class="idesc">홈택스 「환급금 상세조회」에서 최근 5년 미수령 국세 환급금을 확인하고 본인 명의 계좌로 지급 신청한다. 5년이 지나면 국고로 사라진다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">홈택스 → 납부·고지·환급 → 국세환급 → 환급금 상세조회 / 파랑새에게: “내 미수령 국세 환급금이 있는지 홈택스에서 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">국세청 홈택스</a><a class="lk-go" href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.hometax.go.kr/</span><button type="button" class="cp" data-url="https://www.hometax.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://openservice.go.kr/refundInquiry" target="_blank" rel="noopener noreferrer">국세 미수령 환급금 조회 (디지털서비스개방)</a><a class="lk-go" href="https://openservice.go.kr/refundInquiry" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://openservice.go.kr/refundInquiry</span><button type="button" class="cp" data-url="https://openservice.go.kr/refundInquiry">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=XoQsTtm6yuI" target="_blank" rel="noopener noreferrer">나도 모르게 잠든 돈, 국세청 환급금 (Tipbox)</a><a class="lk-go" href="https://www.youtube.com/watch?v=XoQsTtm6yuI" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=XoQsTtm6yuI</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=XoQsTtm6yuI">링크 복사</button></div>
+<div class="lk"><span class="lk-k">블로그</span><a class="lk-t" href="https://jangsunote.com/blog/%EA%B5%AD%EC%84%B8-%ED%99%98%EA%B8%89%EA%B8%88-%EC%A1%B0%ED%9A%8C/" target="_blank" rel="noopener noreferrer">장수노트 — 홈택스 국세 환급금 조회 방법</a><a class="lk-go" href="https://jangsunote.com/blog/%EA%B5%AD%EC%84%B8-%ED%99%98%EA%B8%89%EA%B8%88-%EC%A1%B0%ED%9A%8C/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://jangsunote.com/blog/%EA%B5%AD%EC%84%B8-%ED%99%98%EA%B8%89%EA%B8%88-%EC%A1%B0%ED%9A%8C/</span><button type="button" class="cp" data-url="https://jangsunote.com/blog/%EA%B5%AD%EC%84%B8-%ED%99%98%EA%B8%89%EA%B8%88-%EC%A1%B0%ED%9A%8C/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-2-3" data-cat="1" data-name="지방세 환급금 조회 (위택스)" data-desc="위택스 「환급금 빠른조회」에서 지방세 환급금을 확인하고 환급 신청한다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-3</span><span class="iname">지방세 환급금 조회 (위택스)</span><span class="idesc">위택스 「환급금 빠른조회」에서 지방세 환급금을 확인하고 환급 신청한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">위택스 → 환급금 빠른조회 / 파랑새에게: “위택스에서 내 지방세 환급금이 있는지 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">위택스 (지방세)</a><a class="lk-go" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.wetax.go.kr/</span><button type="button" class="cp" data-url="https://www.wetax.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.wetax.go.kr/etq/ett/rfi/f0203/F020301M01.do" target="_blank" rel="noopener noreferrer">위택스 환급금 빠른조회</a><a class="lk-go" href="https://www.wetax.go.kr/etq/ett/rfi/f0203/F020301M01.do" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.wetax.go.kr/etq/ett/rfi/f0203/F020301M01.do</span><button type="button" class="cp" data-url="https://www.wetax.go.kr/etq/ett/rfi/f0203/F020301M01.do">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-3">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-2-4" data-cat="1" data-name="병원비·건강보험료 돌려받을 돈" data-desc="건강보험료 과오납·본인부담금 환급·본인부담상한액 초과금이 있는지 찾아 환급을 신청한다. 환급권은 3년이 지나면 사라진다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-4</span><span class="iname">병원비·건강보험료 돌려받을 돈</span><span class="idesc">건강보험료 과오납·본인부담금 환급·본인부담상한액 초과금이 있는지 찾아 환급을 신청한다. 환급권은 3년이 지나면 사라진다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 3번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 3번 버튼 「병원비·건강보험료 돌려받을 돈」 / 파랑새에게: “국민건강보험공단에서 내가 돌려받을 돈이 있는지 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">국민건강보험공단</a><a class="lk-go" href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.nhis.or.kr/</span><button type="button" class="cp" data-url="https://www.nhis.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://m.ktv.go.kr/news/sphere/T000021/view?content_id=726932" target="_blank" rel="noopener noreferrer">KTV — 건강보험료 환급금, 늦기 전에 찾아가세요</a><a class="lk-go" href="https://m.ktv.go.kr/news/sphere/T000021/view?content_id=726932" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://m.ktv.go.kr/news/sphere/T000021/view?content_id=726932</span><button type="button" class="cp" data-url="https://m.ktv.go.kr/news/sphere/T000021/view?content_id=726932">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-4">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-2-5" data-cat="1" data-name="국민연금 과오납금 조회" data-desc="국민연금 보험료를 두 번 냈거나 자격이 바뀌어 남은 돈(과오납금)을 조회하고 환급을 신청한다. 권리는 5년이 지나면 사라진다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-5</span><span class="iname">국민연금 과오납금 조회</span><span class="idesc">국민연금 보험료를 두 번 냈거나 자격이 바뀌어 남은 돈(과오납금)을 조회하고 환급을 신청한다. 권리는 5년이 지나면 사라진다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">국민연금공단 전자민원 → 조회 → 과오납금 조회 / 파랑새에게: “내 국민연금 과오납금이 있는지 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.nps.or.kr/" target="_blank" rel="noopener noreferrer">국민연금공단</a><a class="lk-go" href="https://www.nps.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.nps.or.kr/</span><button type="button" class="cp" data-url="https://www.nps.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">블로그</span><a class="lk-t" href="https://nedonsalim.com/national-pension-refund-inquiry/" target="_blank" rel="noopener noreferrer">내돈살림 — 국민연금 환급금 조회·신청</a><a class="lk-go" href="https://nedonsalim.com/national-pension-refund-inquiry/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://nedonsalim.com/national-pension-refund-inquiry/</span><button type="button" class="cp" data-url="https://nedonsalim.com/national-pension-refund-inquiry/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-5">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-2-6" data-cat="1" data-name="통신 미환급금 조회" data-desc="해지·번호이동 뒤 통신사에 남은 미환급액(과오납·보증금)을 스마트초이스에서 한 번에 조회하고 본인 계좌로 환급 신청한다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-6</span><span class="iname">통신 미환급금 조회</span><span class="idesc">해지·번호이동 뒤 통신사에 남은 미환급액(과오납·보증금)을 스마트초이스에서 한 번에 조회하고 본인 계좌로 환급 신청한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트초이스 → 통신 미환급액 정보조회 / 파랑새에게: “통신사 해지 뒤 남은 미환급금이 있는지 조회해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.smartchoice.or.kr/smc/service/refundKait.do" target="_blank" rel="noopener noreferrer">스마트초이스 통신 미환급액 조회</a><a class="lk-go" href="https://www.smartchoice.or.kr/smc/service/refundKait.do" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.smartchoice.or.kr/smc/service/refundKait.do</span><button type="button" class="cp" data-url="https://www.smartchoice.or.kr/smc/service/refundKait.do">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=LFUW_83zjpk" target="_blank" rel="noopener noreferrer">유료방송·통신사 미환급금 확인 방법</a><a class="lk-go" href="https://www.youtube.com/watch?v=LFUW_83zjpk" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=LFUW_83zjpk</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=LFUW_83zjpk">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-6">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-2-7" data-cat="1" data-name="한전 고객보증금 찾기 (휴면 고객보증금)" data-desc="계약이 끝난 전기 사용 장소(임시전력·사업장)의 한전 보증금을 한전ON에서 조회해 돌려받는다." data-sub="1-2 환급금·미환급금"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-2-7</span><span class="iname">한전 고객보증금 찾기 (휴면 고객보증금)</span><span class="idesc">계약이 끝난 전기 사용 장소(임시전력·사업장)의 한전 보증금을 한전ON에서 조회해 돌려받는다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">한전ON → 고객환불금찾기 / 파랑새에게: “한전ON에서 내가 돌려받지 않은 전기 보증금이 있는지 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://online.kepco.co.kr/" target="_blank" rel="noopener noreferrer">한전ON</a><a class="lk-go" href="https://online.kepco.co.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://online.kepco.co.kr/</span><button type="button" class="cp" data-url="https://online.kepco.co.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">블로그</span><a class="lk-t" href="https://chaengio.com/benefits/kepco-dormant-deposit/" target="_blank" rel="noopener noreferrer">챙기오 — 한전 휴면보증금 찾기</a><a class="lk-go" href="https://chaengio.com/benefits/kepco-dormant-deposit/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://chaengio.com/benefits/kepco-dormant-deposit/</span><button type="button" class="cp" data-url="https://chaengio.com/benefits/kepco-dormant-deposit/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-2-7">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-1-3">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-3</span><span class="sname">숨은 포인트·휴면 금융</span><span class="scnt">5개</span></button>
+<p class="sdesc">잊고 있던 포인트·휴면예금·숨은 보험금을 찾는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="1-3-1" data-cat="1" data-name="카드포인트 통합조회·계좌입금" data-desc="카드사에 흩어진 포인트를 한 번에 조회해 1포인트=1원으로 본인 계좌에 받는다. 입금 신청은 00:30~23:30, 카드사별 1일 1회." data-sub="1-3 숨은 포인트·휴면 금융"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-3-1</span><span class="iname">카드포인트 통합조회·계좌입금</span><span class="idesc">카드사에 흩어진 포인트를 한 번에 조회해 1포인트=1원으로 본인 계좌에 받는다. 입금 신청은 00:30~23:30, 카드사별 1일 1회.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">cardpoint.or.kr → 통합조회&amp;계좌입금 / 파랑새에게: “내 카드포인트를 다 찾아서 계좌로 받을 수 있게 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.cardpoint.or.kr/" target="_blank" rel="noopener noreferrer">카드포인트 통합조회·계좌입금 (여신금융협회)</a><a class="lk-go" href="https://www.cardpoint.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.cardpoint.or.kr/</span><button type="button" class="cp" data-url="https://www.cardpoint.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=sHNiYJ4ZvA0" target="_blank" rel="noopener noreferrer">카드포인트 소멸, 12월에 확인 (3분 정보통)</a><a class="lk-go" href="https://www.youtube.com/watch?v=sHNiYJ4ZvA0" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=sHNiYJ4ZvA0</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=sHNiYJ4ZvA0">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=lRI7Y15S0FU" target="_blank" rel="noopener noreferrer">숨어 있던 카드 포인트 현금으로 받는 법 (MS투데이)</a><a class="lk-go" href="https://www.youtube.com/watch?v=lRI7Y15S0FU" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=lRI7Y15S0FU</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=lRI7Y15S0FU">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-3-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-3-2" data-cat="1" data-name="휴면예금 찾기 (휴면예금찾아줌)" data-desc="5년 넘게 찾지 않은 예금·보험금·자기앞수표를 서민금융진흥원 「휴면예금찾아줌」에서 본인 인증으로 조회하고 지급 신청한다." data-sub="1-3 숨은 포인트·휴면 금융"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-3-2</span><span class="iname">휴면예금 찾기 (휴면예금찾아줌)</span><span class="idesc">5년 넘게 찾지 않은 예금·보험금·자기앞수표를 서민금융진흥원 「휴면예금찾아줌」에서 본인 인증으로 조회하고 지급 신청한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">sleepmoney.kinfa.or.kr → 본인 인증 → 조회 → 지급신청 / 파랑새에게: “내 이름으로 잠든 휴면예금이 있는지 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://sleepmoney.kinfa.or.kr/" target="_blank" rel="noopener noreferrer">휴면예금찾아줌 (서민금융진흥원)</a><a class="lk-go" href="https://sleepmoney.kinfa.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://sleepmoney.kinfa.or.kr/</span><button type="button" class="cp" data-url="https://sleepmoney.kinfa.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://www.fsc.go.kr/edu/cardnews?cnId=2871" target="_blank" rel="noopener noreferrer">금융위원회 카드뉴스 — 숨은 금융자산 휴면예금</a><a class="lk-go" href="https://www.fsc.go.kr/edu/cardnews?cnId=2871" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.fsc.go.kr/edu/cardnews?cnId=2871</span><button type="button" class="cp" data-url="https://www.fsc.go.kr/edu/cardnews?cnId=2871">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-3-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-3-3" data-cat="1" data-name="내 계좌 한눈에 (어카운트인포)" data-desc="은행·보험·카드에 있는 내 계좌와 잔액, 자동이체·카드자동납부를 한 화면에서 확인한다." data-sub="1-3 숨은 포인트·휴면 금융"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-3-3</span><span class="iname">내 계좌 한눈에 (어카운트인포)</span><span class="idesc">은행·보험·카드에 있는 내 계좌와 잔액, 자동이체·카드자동납부를 한 화면에서 확인한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">payinfo.or.kr → 내계좌한눈에 / 파랑새에게: “내 이름의 계좌와 잔액을 한눈에 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.payinfo.or.kr/main/main.do" target="_blank" rel="noopener noreferrer">어카운트인포 (내 계좌 한눈에)</a><a class="lk-go" href="https://www.payinfo.or.kr/main/main.do" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.payinfo.or.kr/main/main.do</span><button type="button" class="cp" data-url="https://www.payinfo.or.kr/main/main.do">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=L6nwBkf-JoY" target="_blank" rel="noopener noreferrer">금융감독원 — 어카운트인포 자동이체 조회·변경</a><a class="lk-go" href="https://www.youtube.com/watch?v=L6nwBkf-JoY" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=L6nwBkf-JoY</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=L6nwBkf-JoY">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-3-3">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-3-4" data-cat="1" data-name="숨은 보험금 찾기 (내보험찾아줌)" data-desc="가입한 보험과 청구하지 않은 숨은 보험금(미청구·휴면보험금)을 내보험찾아줌에서 조회하고 청구한다. 2026년 기준 약 10조 3천억 원이 잠들어 있다." data-sub="1-3 숨은 포인트·휴면 금융"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-3-4</span><span class="iname">숨은 보험금 찾기 (내보험찾아줌)</span><span class="idesc">가입한 보험과 청구하지 않은 숨은 보험금(미청구·휴면보험금)을 내보험찾아줌에서 조회하고 청구한다. 2026년 기준 약 10조 3천억 원이 잠들어 있다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">cont.insure.or.kr → 조회하기 → 본인 인증 / 파랑새에게: “내보험찾아줌에서 내 숨은 보험금이 있는지 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://cont.insure.or.kr/" target="_blank" rel="noopener noreferrer">내보험찾아줌</a><a class="lk-go" href="https://cont.insure.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://cont.insure.or.kr/</span><button type="button" class="cp" data-url="https://cont.insure.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://www.fsc.go.kr/po010103/87270" target="_blank" rel="noopener noreferrer">금융위원회 — 잠자고 있는 보험금 10조 3천억 원</a><a class="lk-go" href="https://www.fsc.go.kr/po010103/87270" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.fsc.go.kr/po010103/87270</span><button type="button" class="cp" data-url="https://www.fsc.go.kr/po010103/87270">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://www.ktv.go.kr/news/major/view?content_id=757580" target="_blank" rel="noopener noreferrer">KTV — 잠자는 보험금 10조 원, 정부가 먼저 찾아준다</a><a class="lk-go" href="https://www.ktv.go.kr/news/major/view?content_id=757580" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.ktv.go.kr/news/major/view?content_id=757580</span><button type="button" class="cp" data-url="https://www.ktv.go.kr/news/major/view?content_id=757580">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=kkvLyJRxo3w" target="_blank" rel="noopener noreferrer">금융위원회 — 숨은 보험금 찾아가세요</a><a class="lk-go" href="https://www.youtube.com/watch?v=kkvLyJRxo3w" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=kkvLyJRxo3w</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=kkvLyJRxo3w">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://youtu.be/eSAKDeJr7o0" target="_blank" rel="noopener noreferrer">반값 보험료 만들기 543 — 내보험찾아줌</a><a class="lk-go" href="https://youtu.be/eSAKDeJr7o0" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://youtu.be/eSAKDeJr7o0</span><button type="button" class="cp" data-url="https://youtu.be/eSAKDeJr7o0">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-3-4">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-3-5" data-cat="1" data-name="네이버페이 포인트 확인" data-desc="NAVER 앱 → 네이버페이 → 포인트에서 잔액과 소멸 예정 포인트를 본다." data-sub="1-3 숨은 포인트·휴면 금융"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-3-5</span><span class="iname">네이버페이 포인트 확인</span><span class="idesc">NAVER 앱 → 네이버페이 → 포인트에서 잔액과 소멸 예정 포인트를 본다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">NAVER 앱 → 네이버페이 → 포인트 / 파랑새에게: “네이버페이에 남은 포인트와 소멸 예정을 알려 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://pay.naver.com/" target="_blank" rel="noopener noreferrer">네이버페이</a><a class="lk-go" href="https://pay.naver.com/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://pay.naver.com/</span><button type="button" class="cp" data-url="https://pay.naver.com/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-3-5">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-1-4">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-4</span><span class="sname">숨은 구독료·자동결제</span><span class="scnt">2개</span></button>
+<p class="sdesc">매달 조용히 빠져나가는 정기 구독료와 자동이체를 찾아 끊는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="1-4-1" data-cat="1" data-name="정기 구독 찾아서 해지" data-desc="카드 결제 내역과 이메일 영수증에서 정기 구독을 다 찾아 목록으로 보여 주고, 내가 고른 것만 해지한다. 해지 전에 환불 조건을 알려 준다." data-sub="1-4 숨은 구독료·자동결제"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-4-1</span><span class="iname">정기 구독 찾아서 해지</span><span class="idesc">카드 결제 내역과 이메일 영수증에서 정기 구독을 다 찾아 목록으로 보여 주고, 내가 고른 것만 해지한다. 해지 전에 환불 조건을 알려 준다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 24번 · 《만능 자판기》 일 5 「메일·구독 점검」</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 24번 버튼 「정기 구독 찾아서 해지」 / 파랑새에게: “내 카드와 이메일에서 정기 구독을 다 찾아 해지 목록을 만들어 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=PjlV-l2gXkQ" target="_blank" rel="noopener noreferrer">숨은 정기결제 찾는 순서 (잇슈 한스푼)</a><a class="lk-go" href="https://www.youtube.com/watch?v=PjlV-l2gXkQ" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=PjlV-l2gXkQ</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=PjlV-l2gXkQ">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=P5AvSpi8rgE" target="_blank" rel="noopener noreferrer">앱 지웠는데도 결제돼요? 구독 해지 (찰지식)</a><a class="lk-go" href="https://www.youtube.com/watch?v=P5AvSpi8rgE" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=P5AvSpi8rgE</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=P5AvSpi8rgE">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.payinfo.or.kr/main/main.do" target="_blank" rel="noopener noreferrer">어카운트인포 (내 계좌 한눈에)</a><a class="lk-go" href="https://www.payinfo.or.kr/main/main.do" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.payinfo.or.kr/main/main.do</span><button type="button" class="cp" data-url="https://www.payinfo.or.kr/main/main.do">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-4-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-4-2" data-cat="1" data-name="자동이체·카드자동납부 통합 점검" data-desc="어카운트인포의 「계좌자동이체 통합관리·카드자동납부 통합관리」에서 등록된 자동이체를 한 화면에 모아 보고 안 쓰는 것을 정리한다." data-sub="1-4 숨은 구독료·자동결제"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-4-2</span><span class="iname">자동이체·카드자동납부 통합 점검</span><span class="idesc">어카운트인포의 「계좌자동이체 통합관리·카드자동납부 통합관리」에서 등록된 자동이체를 한 화면에 모아 보고 안 쓰는 것을 정리한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">payinfo.or.kr → 계좌자동이체·카드자동납부 통합관리 / 파랑새에게: “내 자동이체와 카드 자동납부를 다 찾아 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.payinfo.or.kr/main/main.do" target="_blank" rel="noopener noreferrer">어카운트인포 (내 계좌 한눈에)</a><a class="lk-go" href="https://www.payinfo.or.kr/main/main.do" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.payinfo.or.kr/main/main.do</span><button type="button" class="cp" data-url="https://www.payinfo.or.kr/main/main.do">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=PjlV-l2gXkQ" target="_blank" rel="noopener noreferrer">숨은 정기결제 찾는 순서 (잇슈 한스푼)</a><a class="lk-go" href="https://www.youtube.com/watch?v=PjlV-l2gXkQ" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=PjlV-l2gXkQ</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=PjlV-l2gXkQ">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=L6nwBkf-JoY" target="_blank" rel="noopener noreferrer">금융감독원 — 어카운트인포 자동이체 조회·변경</a><a class="lk-go" href="https://www.youtube.com/watch?v=L6nwBkf-JoY" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=L6nwBkf-JoY</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=L6nwBkf-JoY">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-4-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-1-5">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-5</span><span class="sname">감면·할인</span><span class="scnt">3개</span></button>
+<p class="sdesc">내기만 하는 요금·세금을 깎아 주는 제도</p>
+<div class="items" hidden>
+<div class="it" data-no="1-5-1" data-cat="1" data-name="전기요금 복지할인" data-desc="장애인·국가유공자·기초수급자·차상위·대가족·3자녀·출산가구가 전기요금을 월 최대 1만 6천 원(여름 2만 원) 깎는다. 신청한 날부터 계산한다." data-sub="1-5 감면·할인"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-5-1</span><span class="iname">전기요금 복지할인</span><span class="idesc">장애인·국가유공자·기초수급자·차상위·대가족·3자녀·출산가구가 전기요금을 월 최대 1만 6천 원(여름 2만 원) 깎는다. 신청한 날부터 계산한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">한전ON → 복지할인 신청 / 파랑새에게: “내가 전기요금 복지할인 대상인지 확인하고 신청 방법을 알려 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.gov.kr/portal/rcvfvrSvc/dtlEx/B41000200003" target="_blank" rel="noopener noreferrer">정부24 보조금24 — 전기요금 복지할인</a><a class="lk-go" href="https://www.gov.kr/portal/rcvfvrSvc/dtlEx/B41000200003" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.gov.kr/portal/rcvfvrSvc/dtlEx/B41000200003</span><button type="button" class="cp" data-url="https://www.gov.kr/portal/rcvfvrSvc/dtlEx/B41000200003">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://online.kepco.co.kr/" target="_blank" rel="noopener noreferrer">한전ON</a><a class="lk-go" href="https://online.kepco.co.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://online.kepco.co.kr/</span><button type="button" class="cp" data-url="https://online.kepco.co.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=egcvmxRBAgM" target="_blank" rel="noopener noreferrer">한국전력 — 전기요금 복지할인</a><a class="lk-go" href="https://www.youtube.com/watch?v=egcvmxRBAgM" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=egcvmxRBAgM</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=egcvmxRBAgM">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-5-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-5-2" data-cat="1" data-name="에너지바우처" data-desc="기초수급 + 노인·영유아·장애인·임산부 세대에 냉난방비를 1인 295,200원~4인 이상 701,300원 준다. 2026년 신청은 12월 31일까지." data-sub="1-5 감면·할인"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-5-2</span><span class="iname">에너지바우처</span><span class="idesc">기초수급 + 노인·영유아·장애인·임산부 세대에 냉난방비를 1인 295,200원~4인 이상 701,300원 준다. 2026년 신청은 12월 31일까지.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">주소지 읍·면·동 행정복지센터 또는 복지로 / 파랑새에게: “우리 집이 에너지바우처 대상인지 확인하고 신청 방법을 알려 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.energyv.or.kr/" target="_blank" rel="noopener noreferrer">에너지바우처 (한국에너지공단)</a><a class="lk-go" href="https://www.energyv.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.energyv.or.kr/</span><button type="button" class="cp" data-url="https://www.energyv.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=KybFTpV4n_s" target="_blank" rel="noopener noreferrer">2026년도 에너지바우처 홍보 영상 (한국에너지공단)</a><a class="lk-go" href="https://www.youtube.com/watch?v=KybFTpV4n_s" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=KybFTpV4n_s</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=KybFTpV4n_s">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=dHk7n2km4Q0" target="_blank" rel="noopener noreferrer">2026 에너지바우처 12월 31일 마감 정리 (아빠의 생활머니)</a><a class="lk-go" href="https://www.youtube.com/watch?v=dHk7n2km4Q0" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=dHk7n2km4Q0</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=dHk7n2km4Q0">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-5-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-5-3" data-cat="1" data-name="자동차세 연납 할인" data-desc="1월에 1년치 자동차세를 미리 내면 약 4.58%(3·6·9월에는 그보다 적게) 깎인다. 위택스에서 신청하고 직접 납부해야 한다." data-sub="1-5 감면·할인"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-5-3</span><span class="iname">자동차세 연납 할인</span><span class="idesc">1월에 1년치 자동차세를 미리 내면 약 4.58%(3·6·9월에는 그보다 적게) 깎인다. 위택스에서 신청하고 직접 납부해야 한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">위택스 → 납부 → 연세액 납부 → 자동차세 연세액 납부 신청 / 파랑새에게: “내 차 자동차세 연납으로 얼마 아끼는지 계산해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">위택스 (지방세)</a><a class="lk-go" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.wetax.go.kr/</span><button type="button" class="cp" data-url="https://www.wetax.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://www.yna.co.kr/view/AKR20260129089500530" target="_blank" rel="noopener noreferrer">연합뉴스 — 자동차세 연납 마감, 5% 공제</a><a class="lk-go" href="https://www.yna.co.kr/view/AKR20260129089500530" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.yna.co.kr/view/AKR20260129089500530</span><button type="button" class="cp" data-url="https://www.yna.co.kr/view/AKR20260129089500530">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=xqcijyJYJHM" target="_blank" rel="noopener noreferrer">자동차세 연납 폐지? 속지 마세요 (돈캘)</a><a class="lk-go" href="https://www.youtube.com/watch?v=xqcijyJYJHM" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=xqcijyJYJHM</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=xqcijyJYJHM">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-5-3">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-1-6">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-6</span><span class="sname">공모전·상금·응모</span><span class="scnt">3개</span></button>
+<p class="sdesc">상금이 걸린 공모전과 응모 이벤트로 돈을 버는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="1-6-1" data-cat="1" data-name="무료 공모전 찾기" data-desc="매일 새 무료 공모전을 모아 마감 전에 챙긴다. 상금이 큰 것부터 마감과 함께 정리한다." data-sub="1-6 공모전·상금·응모"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-6-1</span><span class="iname">무료 공모전 찾기</span><span class="idesc">매일 새 무료 공모전을 모아 마감 전에 챙긴다. 상금이 큰 것부터 마감과 함께 정리한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《무료 공모전 수집》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">파랑새에게: “이번 주 마감인 무료 공모전을 마감·상금·응모 조건과 함께 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.thinkcontest.com/thinkgood/user/contest/index.do" target="_blank" rel="noopener noreferrer">씽굿 공모전</a><a class="lk-go" href="https://www.thinkcontest.com/thinkgood/user/contest/index.do" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.thinkcontest.com/thinkgood/user/contest/index.do</span><button type="button" class="cp" data-url="https://www.thinkcontest.com/thinkgood/user/contest/index.do">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.wevity.com/" target="_blank" rel="noopener noreferrer">위비티 공모전</a><a class="lk-go" href="https://www.wevity.com/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.wevity.com/</span><button type="button" class="cp" data-url="https://www.wevity.com/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.contestkorea.com/" target="_blank" rel="noopener noreferrer">콘테스트코리아</a><a class="lk-go" href="https://www.contestkorea.com/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.contestkorea.com/</span><button type="button" class="cp" data-url="https://www.contestkorea.com/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-6-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-6-2" data-cat="1" data-name="커피 쿠폰·경품 응모" data-desc="매일 응모할 수 있는 커피 쿠폰·기프티콘·상품권 이벤트를 찾아 신청한다. 주민등록번호·계좌번호까지 요구하는 이벤트는 뺀다." data-sub="1-6 공모전·상금·응모"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-6-2</span><span class="iname">커피 쿠폰·경품 응모</span><span class="idesc">매일 응모할 수 있는 커피 쿠폰·기프티콘·상품권 이벤트를 찾아 신청한다. 주민등록번호·계좌번호까지 요구하는 이벤트는 뺀다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 10번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 10번 버튼 「커피 쿠폰·경품 응모」 / 파랑새에게: “매일 응모할 수 있는 커피 쿠폰·기프티콘 이벤트를 찾아서 응모해 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-6-3" data-cat="1" data-name="체험단 신청" data-desc="블로그 주소를 주면 조건에 맞는 체험단을 찾아 신청까지 한다. 후기 조건(사진 장수·글자 수·방문 기한)을 먼저 알려 준다." data-sub="1-6 공모전·상금·응모"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-6-3</span><span class="iname">체험단 신청</span><span class="idesc">블로그 주소를 주면 조건에 맞는 체험단을 찾아 신청까지 한다. 후기 조건(사진 장수·글자 수·방문 기한)을 먼저 알려 준다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 9번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 9번 버튼 「체험단 신청」 / 파랑새에게: “내 블로그 조건에 맞는 체험단을 찾아서 신청해 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-1-7">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">1-7</span><span class="sname">부업·수입 만들기</span><span class="scnt">3개</span></button>
+<p class="sdesc">경력과 시간을 돈으로 바꾸는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="1-7-1" data-cat="1" data-name="단기 일감 찾기" data-desc="경력에 맞는 단기(기간제) 일감을 찾는다." data-sub="1-7 부업·수입 만들기"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-7-1</span><span class="iname">단기 일감 찾기</span><span class="idesc">경력에 맞는 단기(기간제) 일감을 찾는다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-3-1</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-3-1 「단기 일감 찾기」 / 파랑새에게: “내 경력으로 할 수 있는 단기 일감을 찾아 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-7-2" data-cat="1" data-name="도면 판매" data-desc="도면·설계 외주 상품을 만들어 크몽에 판다." data-sub="1-7 부업·수입 만들기"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-7-2</span><span class="iname">도면 판매</span><span class="idesc">도면·설계 외주 상품을 만들어 크몽에 판다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-3-2</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-3-2 「도면 판매」 / 파랑새에게: “크몽에 올릴 도면 외주 상품을 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://kmong.com/" target="_blank" rel="noopener noreferrer">크몽</a><a class="lk-go" href="https://kmong.com/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://kmong.com/</span><button type="button" class="cp" data-url="https://kmong.com/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-7-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="1-7-3" data-cat="1" data-name="강의 수입" data-desc="실무 강의·전자책·VOD로 수입을 만든다." data-sub="1-7 부업·수입 만들기"><button type="button" class="ith" aria-expanded="false"><span class="ino">1-7-3</span><span class="iname">강의 수입</span><span class="idesc">실무 강의·전자책·VOD로 수입을 만든다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-3-4</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-3-4 「강의 수입」 / 파랑새에게: “실무 강의·전자책으로 수입 만드는 방법을 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://class101.net/" target="_blank" rel="noopener noreferrer">클래스101</a><a class="lk-go" href="https://class101.net/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://class101.net/</span><button type="button" class="cp" data-url="https://class101.net/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://kmong.com/" target="_blank" rel="noopener noreferrer">크몽</a><a class="lk-go" href="https://kmong.com/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://kmong.com/</span><button type="button" class="cp" data-url="https://kmong.com/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="1-7-3">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+</section>
+<section class="catview" id="cat-2" data-cat="2" hidden>
+<div class="cathead"><button type="button" class="back" data-home>← 전체 대분류</button><h2>2. 세금·신고</h2></div>
+<p class="catdesc">연말정산·보험 청구·정부24 증명서·대출·카드·청약 — 서류와 신고가 필요한 일</p>
+<div class="subblk" id="sub-2-1">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">2-1</span><span class="sname">연말정산·소득세</span><span class="scnt">1개</span></button>
+<p class="sdesc">연말정산과 소득세를 미리 계산하고 돌려받을 세금을 챙기는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="2-1-1" data-cat="2" data-name="연말정산 미리 계산" data-desc="올해 소득과 쓴 돈을 넣으면 돌려받을 세금(또는 낼 세금)을 예상해 주고, 12월 안에 챙길 서류와 공제를 정리한다." data-sub="2-1 연말정산·소득세"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-1-1</span><span class="iname">연말정산 미리 계산</span><span class="idesc">올해 소득과 쓴 돈을 넣으면 돌려받을 세금(또는 낼 세금)을 예상해 주고, 12월 안에 챙길 서류와 공제를 정리한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 5번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 5번 버튼 「연말정산 미리 계산」 / 파랑새에게: “2026년 귀속 연말정산을 미리 계산해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">국세청 홈택스</a><a class="lk-go" href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.hometax.go.kr/</span><button type="button" class="cp" data-url="https://www.hometax.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=vdh5h644JZc" target="_blank" rel="noopener noreferrer">연말정산 미리보기 4단계 따라하기 (연금생활 길잡이)</a><a class="lk-go" href="https://www.youtube.com/watch?v=vdh5h644JZc" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=vdh5h644JZc</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=vdh5h644JZc">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=fbAB2xuza38" target="_blank" rel="noopener noreferrer">연말정산 미리보기로 세금 절약하기 (국세청)</a><a class="lk-go" href="https://www.youtube.com/watch?v=fbAB2xuza38" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=fbAB2xuza38</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=fbAB2xuza38">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-1-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-2-2">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">2-2</span><span class="sname">보험·의료비</span><span class="scnt">1개</span></button>
+<p class="sdesc">실손보험 청구처럼 병원비를 돌려받는 서류 일</p>
+<div class="items" hidden>
+<div class="it" data-no="2-2-1" data-cat="2" data-name="실손보험 청구" data-desc="영수증 사진을 주면 청구서 내용을 채워 실손보험 청구를 돕는다. 병원급은 실손24 전산 전송, 의원·약국·진단서는 사진 첨부." data-sub="2-2 보험·의료비"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-2-1</span><span class="iname">실손보험 청구</span><span class="idesc">영수증 사진을 주면 청구서 내용을 채워 실손보험 청구를 돕는다. 병원급은 실손24 전산 전송, 의원·약국·진단서는 사진 첨부.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 4번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 4번 버튼 「실손보험 청구」 / 파랑새에게: “이 영수증 사진으로 실손보험 청구서를 채워 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.silson24.or.kr/claim/web/" target="_blank" rel="noopener noreferrer">실손24 (실손의료보험 청구)</a><a class="lk-go" href="https://www.silson24.or.kr/claim/web/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.silson24.or.kr/claim/web/</span><button type="button" class="cp" data-url="https://www.silson24.or.kr/claim/web/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=2FNO4SZGu9M" target="_blank" rel="noopener noreferrer">보험개발원 — 실손24 사용방법 (실손보험금 청구)</a><a class="lk-go" href="https://www.youtube.com/watch?v=2FNO4SZGu9M" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=2FNO4SZGu9M</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=2FNO4SZGu9M">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-2-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-2-3">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">2-3</span><span class="sname">정부24·증명서·서류</span><span class="scnt">5개</span></button>
+<p class="sdesc">증명서 발급과 공공 신청, 서류 정리</p>
+<div class="items" hidden>
+<div class="it" data-no="2-3-1" data-cat="2" data-name="증명서·공공 신청" data-desc="주민등록등본·건강보험 자격득실확인서처럼 필요한 증명서를 떼고 공공 서비스를 신청한다." data-sub="2-3 정부24·증명서·서류"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-3-1</span><span class="iname">증명서·공공 신청</span><span class="idesc">주민등록등본·건강보험 자격득실확인서처럼 필요한 증명서를 떼고 공공 서비스를 신청한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《만능 자판기》 일 7 「증명서·공공 신청」</span></p><p class="row"><span class="k">실행 방법</span><span class="v">만능 자판기 → 일 7 「증명서·공공 신청」 / 파랑새에게: “주민등록등본과 건강보험 자격득실확인서를 떼 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24</a><a class="lk-go" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.gov.kr/</span><button type="button" class="cp" data-url="https://www.gov.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-3-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-3-2" data-cat="2" data-name="정부24" data-desc="정부·지자체 민원(증명서 발급, 신청, 납부)을 한 창구에서 본다." data-sub="2-3 정부24·증명서·서류"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-3-2</span><span class="iname">정부24</span><span class="idesc">정부·지자체 민원(증명서 발급, 신청, 납부)을 한 창구에서 본다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 8-3-1</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 8-3-1 「정부24」 / 파랑새에게: “정부24에서 내 민원을 확인해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24</a><a class="lk-go" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.gov.kr/</span><button type="button" class="cp" data-url="https://www.gov.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-3-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-3-3" data-cat="2" data-name="홈택스" data-desc="세금 신고·납부·환급·연말정산 간소화를 한다." data-sub="2-3 정부24·증명서·서류"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-3-3</span><span class="iname">홈택스</span><span class="idesc">세금 신고·납부·환급·연말정산 간소화를 한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 8-3-2</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 8-3-2 「홈택스」 / 파랑새에게: “홈택스에서 내 세금 내역을 확인해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">국세청 홈택스</a><a class="lk-go" href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.hometax.go.kr/</span><button type="button" class="cp" data-url="https://www.hometax.go.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-3-3">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-3-4" data-cat="2" data-name="위택스" data-desc="지방세 고지·납부·환급·자동차세 연납을 한다." data-sub="2-3 정부24·증명서·서류"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-3-4</span><span class="iname">위택스</span><span class="idesc">지방세 고지·납부·환급·자동차세 연납을 한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 8-3-3</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 8-3-3 「위택스」 / 파랑새에게: “위택스에서 내 지방세를 확인해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">위택스 (지방세)</a><a class="lk-go" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.wetax.go.kr/</span><button type="button" class="cp" data-url="https://www.wetax.go.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-3-4">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-3-5" data-cat="2" data-name="압류·체납 조회" data-desc="위택스·정부24·이파인에서 차량 압류·과태료·체납을 확인한다." data-sub="2-3 정부24·증명서·서류"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-3-5</span><span class="iname">압류·체납 조회</span><span class="idesc">위택스·정부24·이파인에서 차량 압류·과태료·체납을 확인한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-1-3</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-1-3 「압류·체납 조회」 / 파랑새에게: “위택스와 정부24에서 내 차 압류·체납을 확인해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">위택스 (지방세)</a><a class="lk-go" href="https://www.wetax.go.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.wetax.go.kr/</span><button type="button" class="cp" data-url="https://www.wetax.go.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24</a><a class="lk-go" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.gov.kr/</span><button type="button" class="cp" data-url="https://www.gov.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-3-5">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-2-4">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">2-4</span><span class="sname">대출·카드·빚 정리</span><span class="scnt">5개</span></button>
+<p class="sdesc">대출 서류와 카드값·빚을 정리하는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="2-4-1" data-cat="2" data-name="돈·대출 서류" data-desc="대출에 낼 서류를 정리하고 필요한 것과 이미 있는 것을 표로 나눈다. 1397·신용회복위원회 상담도 함께 본다." data-sub="2-4 대출·카드·빚 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-4-1</span><span class="iname">돈·대출 서류</span><span class="idesc">대출에 낼 서류를 정리하고 필요한 것과 이미 있는 것을 표로 나눈다. 1397·신용회복위원회 상담도 함께 본다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《만능 자판기》 일 1 「돈·대출 서류」</span></p><p class="row"><span class="k">실행 방법</span><span class="v">만능 자판기 → 일 1 「돈·대출 서류」 / 파랑새에게: “대출에 낼 서류를 정리해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.kinfa.or.kr/" target="_blank" rel="noopener noreferrer">서민금융진흥원 (1397)</a><a class="lk-go" href="https://www.kinfa.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.kinfa.or.kr/</span><button type="button" class="cp" data-url="https://www.kinfa.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.ccrs.or.kr/" target="_blank" rel="noopener noreferrer">신용회복위원회</a><a class="lk-go" href="https://www.ccrs.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.ccrs.or.kr/</span><button type="button" class="cp" data-url="https://www.ccrs.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=Zf_46Y_s7S0" target="_blank" rel="noopener noreferrer">금융위원회 — 서민금융통합지원센터 상담 (1397)</a><a class="lk-go" href="https://www.youtube.com/watch?v=Zf_46Y_s7S0" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=Zf_46Y_s7S0</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=Zf_46Y_s7S0">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-4-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-4-2" data-cat="2" data-name="빚·고정지출 정리표" data-desc="카드값·대출·구독을 한 표로 정리한다." data-sub="2-4 대출·카드·빚 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-4-2</span><span class="iname">빚·고정지출 정리표</span><span class="idesc">카드값·대출·구독을 한 표로 정리한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-1-1</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-1-1 「빚·고정지출 정리표」</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-4-3" data-cat="2" data-name="카드·대출 일정 관리" data-desc="결제일·이자일·납기를 달력처럼 추적한다." data-sub="2-4 대출·카드·빚 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-4-3</span><span class="iname">카드·대출 일정 관리</span><span class="idesc">결제일·이자일·납기를 달력처럼 추적한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-1-2</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-1-2 「카드·대출 일정 관리」</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-4-4" data-cat="2" data-name="대출 조건 비교" data-desc="금리·기간별 월 상환액을 표로 비교한다." data-sub="2-4 대출·카드·빚 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-4-4</span><span class="iname">대출 조건 비교</span><span class="idesc">금리·기간별 월 상환액을 표로 비교한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-2-1</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-2-1 「대출 조건 비교」 / 파랑새에게: “대출 조건을 금리와 월 상환액으로 비교해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.kinfa.or.kr/" target="_blank" rel="noopener noreferrer">서민금융진흥원 (1397)</a><a class="lk-go" href="https://www.kinfa.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.kinfa.or.kr/</span><button type="button" class="cp" data-url="https://www.kinfa.or.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-4-4">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="2-4-5" data-cat="2" data-name="카드사 협의" data-desc="결제일 변경·분할납부·리본 상담 대본을 만든다." data-sub="2-4 대출·카드·빚 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-4-5</span><span class="iname">카드사 협의</span><span class="idesc">결제일 변경·분할납부·리본 상담 대본을 만든다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 2-2-2</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 2-2-2 「카드사 협의」 / 파랑새에게: “카드사 상담 전화 대본을 써 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-2-5">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">2-5</span><span class="sname">청약</span><span class="scnt">1개</span></button>
+<p class="sdesc">내 조건에 맞는 청약 공고 찾기</p>
+<div class="items" hidden>
+<div class="it" data-no="2-5-1" data-cat="2" data-name="조건 맞는 청약 공고 찾기" data-desc="지역·평형·자격을 주면 새 청약 공고 중 맞는 것만 골라 신청 기간·분양가와 함께 알려 준다(매주 월요일 예약)." data-sub="2-5 청약"><button type="button" class="ith" aria-expanded="false"><span class="ino">2-5-1</span><span class="iname">조건 맞는 청약 공고 찾기</span><span class="idesc">지역·평형·자격을 주면 새 청약 공고 중 맞는 것만 골라 신청 기간·분양가와 함께 알려 준다(매주 월요일 예약).</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 7번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 7번 버튼 「조건 맞는 청약 공고 찾기」 / 파랑새에게: “내 조건에 맞는 청약 공고를 매주 월요일마다 알려 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.applyhome.co.kr/" target="_blank" rel="noopener noreferrer">청약홈 (한국부동산원)</a><a class="lk-go" href="https://www.applyhome.co.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.applyhome.co.kr/</span><button type="button" class="cp" data-url="https://www.applyhome.co.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">유튜브</span><a class="lk-t" href="https://www.youtube.com/watch?v=WtKLyzS2KOI" target="_blank" rel="noopener noreferrer">청약신청 쉽게 따라하기 — 청약홈 사용법 (할미언니)</a><a class="lk-go" href="https://www.youtube.com/watch?v=WtKLyzS2KOI" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.youtube.com/watch?v=WtKLyzS2KOI</span><button type="button" class="cp" data-url="https://www.youtube.com/watch?v=WtKLyzS2KOI">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="2-5-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+</section>
+<section class="catview" id="cat-3" data-cat="3" hidden>
+<div class="cathead"><button type="button" class="back" data-home>← 전체 대분류</button><h2>3. 통신·구독</h2></div>
+<p class="catdesc">통신 요금·멤버십, 안 쓰는 사이트와 정기 구독 정리 — 매달 새는 돈을 막는 일</p>
+<div class="subblk" id="sub-3-1">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">3-1</span><span class="sname">통신 요금·멤버십</span><span class="scnt">4개</span></button>
+<p class="sdesc">통신사 요금·혜택·포인트를 챙기는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="3-1-1" data-cat="3" data-name="통신사 장기 고객 혜택" data-desc="오래 쓴 통신사 고객에게 주는 혜택(추가 데이터·멤버십 등급·VIP PICK·장기고객 프로그램)을 찾아 신청한다. 대리 전화 상담은 통신 3사가 받지 않는다." data-sub="3-1 통신 요금·멤버십"><button type="button" class="ith" aria-expanded="false"><span class="ino">3-1-1</span><span class="iname">통신사 장기 고객 혜택</span><span class="idesc">오래 쓴 통신사 고객에게 주는 혜택(추가 데이터·멤버십 등급·VIP PICK·장기고객 프로그램)을 찾아 신청한다. 대리 전화 상담은 통신 3사가 받지 않는다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 6번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 6번 버튼 「통신사 장기 고객 혜택」 / 파랑새에게: “내가 오래 쓴 통신사 고객 혜택을 다 찾아 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://sktmembership.co.kr/" target="_blank" rel="noopener noreferrer">T 멤버십 (SK텔레콤)</a><a class="lk-go" href="https://sktmembership.co.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://sktmembership.co.kr/</span><button type="button" class="cp" data-url="https://sktmembership.co.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.smartchoice.or.kr/" target="_blank" rel="noopener noreferrer">스마트초이스 (통신요금 정보포털)</a><a class="lk-go" href="https://www.smartchoice.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.smartchoice.or.kr/</span><button type="button" class="cp" data-url="https://www.smartchoice.or.kr/">링크 복사</button></div>
+<div class="lk"><span class="lk-k">뉴스</span><a class="lk-t" href="https://zdnet.co.kr/view/?no=20261224102103" target="_blank" rel="noopener noreferrer">ZDNet — 통신 3사, 장기 가입자 우대 경쟁</a><a class="lk-go" href="https://zdnet.co.kr/view/?no=20261224102103" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://zdnet.co.kr/view/?no=20261224102103</span><button type="button" class="cp" data-url="https://zdnet.co.kr/view/?no=20261224102103">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="3-1-1">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="3-1-2" data-cat="3" data-name="T멤버십·VIP PICK 확인" data-desc="T멤버십 앱에서 T 플러스포인트·VIP PICK(연 12회)·쿠폰함을 확인한다. 연 ○회 혜택은 달이 바뀌면 초기화된다." data-sub="3-1 통신 요금·멤버십"><button type="button" class="ith" aria-expanded="false"><span class="ino">3-1-2</span><span class="iname">T멤버십·VIP PICK 확인</span><span class="idesc">T멤버십 앱에서 T 플러스포인트·VIP PICK(연 12회)·쿠폰함을 확인한다. 연 ○회 혜택은 달이 바뀌면 초기화된다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">T멤버십 앱 → 나의 T멤버십 → VIP PICK·쿠폰함 / 파랑새에게: “T멤버십에 남은 이번 달 혜택을 알려 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://sktmembership.co.kr/" target="_blank" rel="noopener noreferrer">T 멤버십 (SK텔레콤)</a><a class="lk-go" href="https://sktmembership.co.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://sktmembership.co.kr/</span><button type="button" class="cp" data-url="https://sktmembership.co.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="3-1-2">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="3-1-3" data-cat="3" data-name="OK캐쉬백 포인트 확인·현금 상환" data-desc="OK캐쉬백 포인트 잔액과 소멸 예정을 보고, 5만 점 이상이면 현금 상환을 신청한다." data-sub="3-1 통신 요금·멤버십"><button type="button" class="ith" aria-expanded="false"><span class="ino">3-1-3</span><span class="iname">OK캐쉬백 포인트 확인·현금 상환</span><span class="idesc">OK캐쉬백 포인트 잔액과 소멸 예정을 보고, 5만 점 이상이면 현금 상환을 신청한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《숨은 돈 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">OK캐쉬백 앱 → 포인트 조회 / 파랑새에게: “OK캐쉬백 포인트 잔액과 현금 상환 방법을 알려 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.okcashbag.com/" target="_blank" rel="noopener noreferrer">OK캐쉬백</a><a class="lk-go" href="https://www.okcashbag.com/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.okcashbag.com/</span><button type="button" class="cp" data-url="https://www.okcashbag.com/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="3-1-3">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="3-1-4" data-cat="3" data-name="통신 요금제·결합상품 비교" data-desc="스마트초이스에서 내 조건에 맞는 요금제·결합 할인을 비교한다." data-sub="3-1 통신 요금·멤버십"><button type="button" class="ith" aria-expanded="false"><span class="ino">3-1-4</span><span class="iname">통신 요금제·결합상품 비교</span><span class="idesc">스마트초이스에서 내 조건에 맞는 요금제·결합 할인을 비교한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《통신요금 정보포털 스마트초이스》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">smartchoice.or.kr → 요금제 비교 / 파랑새에게: “내 통신 사용량에 맞는 요금제를 비교해 줘.”</span></p>
+<div class="links">
+<div class="lk"><span class="lk-k">공식</span><a class="lk-t" href="https://www.smartchoice.or.kr/" target="_blank" rel="noopener noreferrer">스마트초이스 (통신요금 정보포털)</a><a class="lk-go" href="https://www.smartchoice.or.kr/" target="_blank" rel="noopener noreferrer">열기 ▸</a><span class="lk-u">https://www.smartchoice.or.kr/</span><button type="button" class="cp" data-url="https://www.smartchoice.or.kr/">링크 복사</button></div>
+</div>
+<div class="acts"><button type="button" class="cpall" data-no="3-1-4">링크 복사</button><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+<div class="subblk" id="sub-3-2">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">3-2</span><span class="sname">구독·사이트 정리</span><span class="scnt">2개</span></button>
+<p class="sdesc">안 쓰는 사이트와 정기 결제를 정리하는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="3-2-1" data-cat="3" data-name="안 쓰는 사이트 탈퇴" data-desc="가입해 놓고 안 쓰는 사이트를 찾아서, 내가 고른 것만 탈퇴한다." data-sub="3-2 구독·사이트 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">3-2-1</span><span class="iname">안 쓰는 사이트 탈퇴</span><span class="idesc">가입해 놓고 안 쓰는 사이트를 찾아서, 내가 고른 것만 탈퇴한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 8번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 만능 자판기 8번 버튼 「안 쓰는 사이트 탈퇴」 / 파랑새에게: “내가 가입해 놓고 안 쓰는 사이트를 찾아서 탈퇴를 도와줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="3-2-2" data-cat="3" data-name="정기 구독 전수 점검" data-desc="카드·이메일·앱스토어에서 정기 결제를 전수 조사해 살아 있는 구독과 월 구독료 합계를 한눈에 정리한다." data-sub="3-2 구독·사이트 정리"><button type="button" class="ith" aria-expanded="false"><span class="ino">3-2-2</span><span class="iname">정기 구독 전수 점검</span><span class="idesc">카드·이메일·앱스토어에서 정기 결제를 전수 조사해 살아 있는 구독과 월 구독료 합계를 한눈에 정리한다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《정기 구독 정리》</span></p><p class="row"><span class="k">실행 방법</span><span class="v">파랑새에게: “지금 살아 있는 내 정기 구독을 전부 조사해서 월 금액과 해지 추천 순위로 정리해 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+</section>
+<section class="catview" id="cat-4" data-cat="4" hidden>
+<div class="cathead"><button type="button" class="back" data-home>← 전체 대분류</button><h2>4. 생활 속 돈</h2></div>
+<p class="catdesc">최저가·중고·항공권·시세 — 살 때 아끼는 돈</p>
+<div class="subblk" id="sub-4-1">
+<button type="button" class="subbtn" aria-expanded="false"><span class="sn">4-1</span><span class="sname">돈 되는 생활 꿀팁</span><span class="scnt">5개</span></button>
+<p class="sdesc">사기 전에 제일 싼 곳을 찾고, 중고로 싸게 사고, 시세를 알아 아끼는 일</p>
+<div class="items" hidden>
+<div class="it" data-no="4-1-1" data-cat="4" data-name="최저가 주문 (쇼핑 최저가)" data-desc="물건을 말하면 가격을 비교해 제일 싼 곳을 찾고, 결제 전에 사이트·가격·배송비를 보고받는다. 버드(네이버)에게 맡기면 가격 비교·장바구니 담기가 빠르다." data-sub="4-1 돈 되는 생활 꿀팁"><button type="button" class="ith" aria-expanded="false"><span class="ino">4-1-1</span><span class="iname">최저가 주문 (쇼핑 최저가)</span><span class="idesc">물건을 말하면 가격을 비교해 제일 싼 곳을 찾고, 결제 전에 사이트·가격·배송비를 보고받는다. 버드(네이버)에게 맡기면 가격 비교·장바구니 담기가 빠르다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 11번 · 《만능 자판기》 일 3 「쇼핑 최저가」</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 자판기 11번 버튼 「최저가 주문」 / 파랑새에게: “이 물건을 제일 싼 곳에서 주문해 줘. 결제 전에 알려 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="4-1-2" data-cat="4" data-name="당근·번개장터 중고 찾기" data-desc="원하는 물건과 가격대를 주면 당근마켓·번개장터 매물을 조사한다. 올리기·구매는 안 된다." data-sub="4-1 돈 되는 생활 꿀팁"><button type="button" class="ith" aria-expanded="false"><span class="ino">4-1-2</span><span class="iname">당근·번개장터 중고 찾기</span><span class="idesc">원하는 물건과 가격대를 주면 당근마켓·번개장터 매물을 조사한다. 올리기·구매는 안 된다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 13번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 자판기 13번 버튼 「당근·번개장터 중고 찾기」 / 파랑새에게: “당근하고 번개장터에서 원하는 중고 물건을 찾아 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="4-1-3" data-cat="4" data-name="항공권 최저가 찾기" data-desc="가는 날·오는 날·도착지를 주면 수하물 포함 가격으로 제일 싼 항공권을 찾는다." data-sub="4-1 돈 되는 생활 꿀팁"><button type="button" class="ith" aria-expanded="false"><span class="ino">4-1-3</span><span class="iname">항공권 최저가 찾기</span><span class="idesc">가는 날·오는 날·도착지를 주면 수하물 포함 가격으로 제일 싼 항공권을 찾는다.</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《피클 활용 만능 자판기》 14번</span></p><p class="row"><span class="k">실행 방법</span><span class="v">피클 활용 자판기 14번 버튼 「항공권 최저가 찾기」 / 파랑새에게: “인천에서 제주까지 가는 항공권을 제일 싼 걸로 찾아 줘.”</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="4-1-4" data-cat="4" data-name="항공권·기차" data-desc="항공권과 기차표를 찾아 가격을 비교한다(코레일 자동 예매는 막혀 있다)." data-sub="4-1 돈 되는 생활 꿀팁"><button type="button" class="ith" aria-expanded="false"><span class="ino">4-1-4</span><span class="iname">항공권·기차</span><span class="idesc">항공권과 기차표를 찾아 가격을 비교한다(코레일 자동 예매는 막혀 있다).</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 8-2-4</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 8-2-4 「항공권·기차」</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+<div class="it" data-no="4-1-5" data-cat="4" data-name="부품·자재 시세" data-desc="전선·차단기 같은 부품·자재의 시세와 단가" data-sub="4-1 돈 되는 생활 꿀팁"><button type="button" class="ith" aria-expanded="false"><span class="ino">4-1-5</span><span class="iname">부품·자재 시세</span><span class="idesc">전선·차단기 같은 부품·자재의 시세와 단가</span><span class="iar">▸</span></button><div class="itbody" hidden><p class="row"><span class="k">출처 앱</span><span class="v">《스마트 만능 리스트》 8-2-2</span></p><p class="row"><span class="k">실행 방법</span><span class="v">스마트 만능 리스트 → 8-2-2 「부품·자재 시세」</span></p>
+<p class="nolink">링크 없음</p>
+<div class="acts"><a class="send" href="prompt:숨은 돈 자판기에서 고른 항목을 도와줘.">파랑새에게 보내기</a></div>
+</div></div>
+</div></div>
+</section>
+  </main>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function(){
+  'use strict';
+  var ITEMS = Array.prototype.slice.call(document.querySelectorAll('.it'));
+  var BYNO = {};
+  ITEMS.forEach(function(el){ BYNO[el.getAttribute('data-no')] = el; });
+  var subs = Array.prototype.slice.call(document.querySelectorAll('.subblk'));
+  var cats = Array.prototype.slice.call(document.querySelectorAll('.catview'));
+  var home = document.getElementById('home');
+  var sview = document.getElementById('searchview');
+  var catwrap = document.getElementById('catwrap');
+
+  /* 알림 */
+  var tTimer = null;
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.hidden = false;
+    if (tTimer) clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ t.hidden = true; }, 2600);
+  }
+
+  /* 대분류 열기/닫기 */
+  function closeAllCats(){
+    cats.forEach(function(c){ c.hidden = true; });
+    home.hidden = false;
+  }
+  function openCat(no){
+    sview.hidden = true;
+    cats.forEach(function(c){ c.hidden = (c.getAttribute('data-cat') !== String(no)); });
+    home.hidden = true;
+    var c = document.getElementById('cat-' + no);
+    if (c) c.scrollIntoView({block:'start'});
+  }
+  document.querySelectorAll('.catbtn').forEach(function(b){
+    b.addEventListener('click', function(){ openCat(b.getAttribute('data-cat')); });
+  });
+  document.querySelectorAll('.back[data-home]').forEach(function(b){
+    b.addEventListener('click', function(){ closeAllCats(); window.scrollTo({top:0}); });
+  });
+
+  /* 소분류 펼치기 */
+  function openSub(subEl, open){
+    var btn = subEl.querySelector('.subbtn');
+    var list = subEl.querySelector('.items');
+    var on = (open === undefined) ? (list.hidden) : open;
+    list.hidden = !on;
+    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  subs.forEach(function(sb){
+    var btn = sb.querySelector('.subbtn');
+    if (btn) btn.addEventListener('click', function(){ openSub(sb); });
+  });
+
+  /* 항목 펼치기 — 하나만 열어 둔다 */
+  function closeItem(el){
+    el.classList.remove('open');
+    var h = el.querySelector('.ith'), b = el.querySelector('.itbody');
+    if (h) h.setAttribute('aria-expanded', 'false');
+    if (b) b.hidden = true;
+  }
+  function savePick(el){
+    try {
+      var pick = {번호: el.getAttribute('data-no'), 이름: el.getAttribute('data-name'), 설명: el.getAttribute('data-desc'),
+        소분류: el.getAttribute('data-sub'), 대분류: el.getAttribute('data-cat'), 고른시각: new Date().toISOString()};
+      localStorage.setItem('hidden-money:pick', JSON.stringify(pick));
+    } catch(e){}
+  }
+  function toggleItem(el, noSave){
+    var wasOpen = el.classList.contains('open');
+    ITEMS.forEach(function(x){ if (x.classList.contains('open')) closeItem(x); });
+    if (!wasOpen){
+      el.classList.add('open');
+      var h = el.querySelector('.ith'), b = el.querySelector('.itbody');
+      if (h) h.setAttribute('aria-expanded', 'true');
+      if (b) b.hidden = false;
+      if (!noSave) savePick(el);
+    }
+  }
+  /* 보내기 링크를 누르는 순간의 항목을 'hidden-money:pick'에 담는다 (prompt: 링크는 모든 항목이 같은 문장) */
+  document.querySelectorAll('a.send').forEach(function(a){
+    a.addEventListener('click', function(){ savePick(a.closest('.it')); });
+  });
+  ITEMS.forEach(function(el){
+    var h = el.querySelector('.ith');
+    if (h) h.addEventListener('click', function(){ toggleItem(el); });
+  });
+
+  /* 번호로 항목 열기 (검색 결과에서) */
+  function goItem(no){
+    var el = BYNO[no];
+    if (!el) return;
+    var cat = el.getAttribute('data-cat');
+    var subEl = el.closest('.subblk');
+    openCat(cat);
+    if (subEl) openSub(subEl, true);
+    if (!el.classList.contains('open')) toggleItem(el);
+    setTimeout(function(){ el.scrollIntoView({block:'center', behavior:'smooth'}); }, 30);
+  }
+
+  /* 복사 — 선택+execCommand → 클립보드 API → 그래도 안 되면 선택해 두고 길게 눌러 복사 안내 */
+  function selectEl(el){
+    try {
+      if (!el) return;
+      var r = document.createRange(); r.selectNodeContents(el);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    } catch(e){}
+  }
+  function copyText(text, okMsg, elForSelect){
+    var ok = false;
+    try {
+      if (elForSelect) selectEl(elForSelect);
+      else {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        if (ta.parentNode) ta.parentNode.removeChild(ta);
+        if (ok && elForSelect) selectEl(elForSelect);
+      }
+      if (elForSelect) ok = document.execCommand('copy');
+    } catch(e){ ok = false; }
+    if (ok) { toast(okMsg || '복사했어요. 카톡·문자에 붙여넣어 보내면 돼요.'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        toast(okMsg || '복사했어요. 카톡·문자에 붙여넣어 보내면 돼요.');
+      }, function(){
+        selectEl(elForSelect);
+        toast('길게 눌러 복사해 주세요 — 주소가 선택됐어요.');
+      });
+    } else {
+      selectEl(elForSelect);
+      toast('길게 눌러 복사해 주세요 — 주소가 선택됐어요.');
+    }
+  }
+  document.querySelectorAll('.cp').forEach(function(b){
+    b.addEventListener('click', function(ev){
+      ev.preventDefault();
+      var box = b.closest('.lk');
+      var url = b.getAttribute('data-url') || (box ? (box.querySelector('.lk-u') || {}).textContent : '') || '';
+      copyText(url.trim(), '링크를 복사했어요. 카톡·문자에 붙여넣으세요.', box ? box.querySelector('.lk-u') : null);
+    });
+  });
+  document.querySelectorAll('.cpall').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = BYNO[b.getAttribute('data-no')];
+      if (!el) return;
+      var urls = Array.prototype.map.call(el.querySelectorAll('.links .lk .lk-t'), function(a){ return a.getAttribute('href'); });
+      if (!urls.length) { toast('이 항목에는 링크가 없어요.'); return; }
+      copyText(urls.join('\n'), '링크 ' + urls.length + '개를 복사했어요. 카톡·문자에 붙여넣으세요.', el.querySelector('.links'));
+    });
+  });
+
+  /* 검색 */
+  var q = document.getElementById('q');
+  var resBox = document.getElementById('res');
+  var sinfo = document.getElementById('sinfo');
+  var sh = document.getElementById('sh');
+  var moreBtn = document.getElementById('more');
+  var PAGE = 40;
+  var lastQ = '', lastHits = [], shown = 0;
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function doSearch(str){
+    str = String(str || '').trim().toLowerCase();
+    if (!str){ sview.hidden = true; if (!cats.some(function(c){ return !c.hidden; })) home.hidden = false; return; }
+    if (str === lastQ) return;
+    lastQ = str;
+    cats.forEach(function(c){ c.hidden = true; });
+    home.hidden = true;
+    sview.hidden = false;
+    var terms = str.split(/\s+/).filter(Boolean);
+    var hits = [];
+    for (var i = 0; i < ITEMS.length; i++) {
+      var el = ITEMS[i];
+      var hay = (el.getAttribute('data-no') + ' ' + el.getAttribute('data-name') + ' ' + el.getAttribute('data-desc') + ' ' + el.getAttribute('data-sub')).toLowerCase();
+      var ok = true;
+      for (var k = 0; k < terms.length; k++) { if (hay.indexOf(terms[k]) < 0) { ok = false; break; } }
+      if (ok) hits.push(el);
+    }
+    lastHits = hits; shown = 0; resBox.innerHTML = '';
+    sh.textContent = '「' + str + '」 찾은 항목';
+    sinfo.textContent = hits.length ? (hits.length + '개 — 항목을 누르면 그 자리로 가서 펼쳐져요.') : '찾는 항목이 없어요. 다른 말로 찾아보세요. (예: 지원금, 환급금, 구독, 최저가, 연말정산)';
+    if (!hits.length){ moreBtn.hidden = true; return; }
+    showMore();
+    window.scrollTo({top:0});
+  }
+  function showMore(){
+    var frag = document.createDocumentFragment();
+    var end = Math.min(lastHits.length, shown + PAGE);
+    for (var i = shown; i < end; i++) {
+      var el = lastHits[i];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'resbtn';
+      b.innerHTML = '<span class="rno">' + esc(el.getAttribute('data-no')) + ' · <span class="rsub">' + esc(el.getAttribute('data-sub')) + '</span></span>'
+        + '<span class="rname">' + esc(el.getAttribute('data-name')) + '</span>'
+        + '<span class="rdesc">' + esc(el.getAttribute('data-desc')) + '</span>';
+      (function(no){ b.addEventListener('click', function(){ goItem(no); }); })(el.getAttribute('data-no'));
+      frag.appendChild(b);
+    }
+    resBox.appendChild(frag);
+    shown = end;
+    moreBtn.hidden = shown >= lastHits.length;
+    moreBtn.textContent = '더 보기 (' + (lastHits.length - shown) + '개 남음)';
+  }
+  moreBtn.addEventListener('click', showMore);
+  var qTimer = null;
+  q.addEventListener('input', function(){
+    if (qTimer) clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ doSearch(q.value); }, 140);
+  });
+  q.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); if (qTimer) clearTimeout(qTimer); lastQ = ''; doSearch(q.value); q.blur(); }
+  });
+  document.getElementById('qgo').addEventListener('click', function(){ lastQ = ''; doSearch(q.value); });
+  document.getElementById('backFromSearch').addEventListener('click', function(){
+    sview.hidden = true; q.value = ''; lastQ = ''; closeAllCats();
+  });
+
+  /* 내려받기 — 화면을 한 장짜리 텍스트로 */
+  function download(name, text){
+    try {
+      var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('내려받았어요: ' + name);
+    } catch(e){ toast('내려받기가 안 됐어요.'); }
+  }
+  document.getElementById('dlList').addEventListener('click', function(){
+    var out = ['숨은 돈 자판기 — 자판기 목록 전체', ''];
+    cats.forEach(function(cv){
+      var h = cv.querySelector('h2'); if (h) { out.push('■ ' + h.textContent.trim()); }
+      var cd = cv.querySelector('.catdesc'); if (cd) out.push('  ' + cd.textContent.trim());
+      cv.querySelectorAll('.subblk').forEach(function(sb){
+        var sn = sb.querySelector('.subbtn .sn'), snm = sb.querySelector('.subbtn .sname');
+        if (sn && snm) out.push('  ' + sn.textContent.trim() + ' ' + snm.textContent.trim());
+        sb.querySelectorAll('.it').forEach(function(it){
+          out.push('    ' + it.getAttribute('data-no') + ' ' + it.getAttribute('data-name') + ' — ' + it.getAttribute('data-desc'));
+        });
+      });
+      out.push('');
+    });
+    download('숨은돈찾아주는_만능_자판기_목록.txt', out.join('\n') + '\n');
+  });
+  document.getElementById('dlLinks').addEventListener('click', function(){
+    var out = ['숨은 돈 자판기 — 링크 모음', ''];
+    ITEMS.forEach(function(it){
+      var ls = it.querySelectorAll('.links .lk');
+      if (!ls.length) return;
+      out.push('[' + it.getAttribute('data-no') + '] ' + it.getAttribute('data-name'));
+      Array.prototype.forEach.call(ls, function(box){
+        var k = box.querySelector('.lk-k'), t = box.querySelector('.lk-t'), u = box.querySelector('.lk-u');
+        out.push('  · [' + (k ? k.textContent : '') + '] ' + (t ? t.textContent : '') + ' — ' + (u ? u.textContent.trim() : (t ? t.getAttribute('href') : '')));
+      });
+      out.push('');
+    });
+    download('숨은돈찾아주는_만능_자판기_링크모음.txt', out.join('\n') + '\n');
+  });
+
+  /* 처음: 대분류만 보이게 */
+  cats.forEach(function(c){ c.hidden = true; });
+})();
+</script>
 </body>
 </html>

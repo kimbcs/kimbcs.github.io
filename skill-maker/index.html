@@ -1,17 +1,130 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>스킬 만드는 만능 자판기 — 세종 똑순이</title>
-<meta name="description" content="매번 같은 설명 다시 하지 마시고, 한 장에 맡겨 두세요.">
+<title>스킬 만드는 만능 자판기</title>
+<style>
+:root{
+  --paper:#FAF8F2; --card:#FFFFFF; --sunk:#F0EBDF; --ink:#1A1913; --muted:#4A473C; --faint:#6E6A5C;
+  --rule:#C9C2AE; --line:#23221A; --accent:#A63E22; --accent-ink:#FFFFFF; --ok:#1F5B43; --warn:#F5E6C3; --warn-ink:#4B3306;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12130F; --card:#1B1D16; --sunk:#252821; --ink:#F0EBDB; --muted:#C4BFAE; --faint:#98937F;
+    --rule:#474B3D; --line:#A6A794; --accent:#D9704E; --accent-ink:#180A05; --ok:#8ED0B0; --warn:#3A3018; --warn-ink:#F2DDA0;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:19px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+h1,h2,h3,p,ul,ol{margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+.mini{min-width:0}
+
+header.top{padding:18px 2px 12px;border-bottom:3px double var(--line)}
+header.top h1{font-family:'Hahmlet',serif;font-size:32px;font-weight:700;line-height:1.22}
+header.top .sub{margin-top:6px;font-size:18px;color:var(--muted)}
+
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;min-height:48px;padding:8px 14px;background:transparent;color:var(--muted);
+  border:2px solid var(--rule);border-radius:2px;font-weight:700;font-size:17px}
+nav.tabs button[aria-selected="true"]{background:var(--line);color:var(--paper);border-color:var(--line)}
+
+.step{margin-top:18px;background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:14px}
+.step h2{display:flex;align-items:baseline;gap:10px;font-size:21px;font-weight:800;line-height:1.35}
+.step h2 .no{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:800}
+.step .hint{margin:6px 0 10px;font-size:16px;color:var(--faint)}
+
+label.fld{display:block;margin-top:10px}
+label.fld span.lb{display:block;font-size:16px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input[type=text],textarea,select{width:100%;min-height:52px;padding:10px 12px;background:var(--sunk);color:var(--ink);
+  border:2px solid var(--rule);border-radius:3px;font-size:19px}
+textarea{min-height:92px;resize:vertical;line-height:1.55}
+input[type=text]:focus,textarea:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips button{min-height:46px;padding:7px 13px;background:var(--card);color:var(--ink);border:2px solid var(--rule);
+  border-radius:22px;font-size:17px;font-weight:600;line-height:1.3}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+ol.steps{list-style:none;padding:0;margin:8px 0 0}
+ol.steps li{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+ol.steps li .num{flex:0 0 auto;width:28px;height:28px;margin-top:10px;font-weight:800;color:var(--accent);text-align:center;font-size:17px}
+ol.steps li input{flex:1 1 auto}
+ol.steps li .mv{display:flex;flex-direction:column;gap:2px}
+ol.steps li .mv button,.rm{width:40px;height:32px;background:var(--sunk);border:1px solid var(--rule);border-radius:3px;
+  font-size:15px;line-height:1;color:var(--muted)}
+.rm{width:auto;height:44px;padding:0 10px;font-size:16px;font-weight:700}
+
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 18px;
+  border-radius:3px;font-size:19px;font-weight:800;text-decoration:none;border:2px solid var(--line);
+  background:var(--line);color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:active{transform:scale(.99)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.out{margin-top:14px;background:var(--sunk);border:2px dashed var(--rule);border-radius:3px;padding:12px}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono','Pretendard',monospace;
+  font-size:15.5px;line-height:1.6;color:var(--ink)}
+
+.cards{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media (min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:12px 14px}
+.card h3{font-size:20px;font-weight:800;line-height:1.35}
+.card p{margin-top:5px;font-size:16.5px;color:var(--muted)}
+.card .go{margin-top:10px;min-height:48px;padding:7px 14px;background:transparent;border:2px solid var(--line);
+  border-radius:3px;font-weight:700;font-size:17px;color:var(--ink)}
+.saved{border-left:5px solid var(--ok)}
+.empty{padding:18px 4px;color:var(--faint);font-size:17px}
+
+.rules{margin-top:14px;background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:14px}
+.rules ol{padding-left:26px}
+.rules li{margin-bottom:9px}
+.rules b{color:var(--accent)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));
+  background:var(--line);color:var(--paper);padding:12px 18px;border-radius:3px;font-size:17px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .18s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+
+footer.yt-promo{margin:26px 0 0;padding:20px 0 8px;border-top:3px double var(--line);text-align:center}
+footer.yt-promo img.yt-mark{display:block;width:96px;height:96px;margin:0 auto 8px;border-radius:6px;object-fit:cover}
+footer.yt-promo h2{font-family:'Hahmlet',serif;font-size:23px;font-weight:700}
+footer.yt-promo p{margin-top:4px;font-size:17px;color:var(--muted)}
+footer.yt-promo a.yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;
+  margin:12px auto 0;padding:8px 16px;font-size:19px;font-weight:800;color:var(--accent-ink);text-decoration:none;
+  background:var(--accent);border-radius:3px}
+footer.yt-promo .site{margin-top:10px;font-size:15px;color:var(--faint)}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--muted);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="자주 시키는 일을 스킬로 만들어 두면 다음부터는 한 마디로 끝납니다.">
 <link rel="canonical" href="https://kimbcs.github.io/skill-maker/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🧩 스킬 만드는 만능 자판기">
-<meta property="og:description" content="매번 같은 설명 다시 하지 마시고, 한 장에 맡겨 두세요.">
+<meta property="og:title" content="🧩 스킬 만드는 만능 자판기 — 자주 시키는 일, 한 마디로 끝내는 법">
+<meta property="og:description" content="자주 시키는 일을 스킬로 만들어 두면 다음부터는 한 마디로 끝납니다.">
 <meta property="og:url" content="https://kimbcs.github.io/skill-maker/">
 <meta property="og:image" content="https://kimbcs.github.io/skill-maker/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +132,483 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="스킬 만드는 만능 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🧩 스킬 만드는 만능 자판기">
-<meta name="twitter:description" content="매번 같은 설명 다시 하지 마시고, 한 장에 맡겨 두세요.">
+<meta name="twitter:title" content="🧩 스킬 만드는 만능 자판기 — 자주 시키는 일, 한 마디로 끝내는 법">
+<meta name="twitter:description" content="자주 시키는 일을 스킬로 만들어 두면 다음부터는 한 마디로 끝납니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/skill-maker/poster.png">
 <meta name="twitter:image:alt" content="스킬 만드는 만능 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1E5A45;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="스킬 만드는 만능 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🧩</span> 스킬 만드는 만능 자판기</h1>
-    <p class="lead">매번 같은 설명 다시 하지 마시고, 한 장에 맡겨 두세요. 자주 시키는 일을 스킬로 만들어 두면 다음부터는 한 마디로 끝납니다.</p>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>스킬 만드는 만능 자판기</h1>
+    <p class="sub">매번 다시 설명하는 일을, 한 장의 지시문으로 만들어 두고 다시 쓰세요.</p>
   </header>
-  <ul class="points">
-      <li>예시 12가지 스킬</li>
-      <li>내 서랍에 저장</li>
-      <li>.txt 내려받기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="make" aria-selected="true">① 스킬 만들기</button>
+    <button type="button" role="tab" data-tab="ex" aria-selected="false">② 예시 12가지</button>
+    <button type="button" role="tab" data-tab="box" aria-selected="false">③ 내 스킬 서랍 <span id="boxCount"></span></button>
+    <button type="button" role="tab" data-tab="rule" aria-selected="false">④ 좋은 스킬 6원칙</button>
+  </nav>
+
+  <!-- ① 만들기 -->
+  <section id="tab-make">
+
+    <div class="step">
+      <h2><span class="no">1</span> 어떤 일을 자꾸 다시 시키시나요?</h2>
+      <p class="hint">한 문장으로. 예: 현장 안전 점검 보고서 정리</p>
+      <input type="text" id="f-what" placeholder="예) 아파트 수변전실 도면 검토 의견 정리">
+      <div class="chips" id="chips-what"></div>
+    </div>
+
+    <div class="step">
+      <h2><span class="no">2</span> 스킬 이름</h2>
+      <p class="hint">앱에서 고를 때 보이는 이름이에요. 짧게.</p>
+      <input type="text" id="f-name" placeholder="예) 수변전실 도면 검토">
+    </div>
+
+    <div class="step">
+      <h2><span class="no">3</span> 언제 쓰는 스킬인가요?</h2>
+      <p class="hint">이 말을 하면 이 스킬이 나와야 한다, 를 적어 보세요.</p>
+      <input type="text" id="f-when" placeholder="예) 도면을 보내며 '검토해 줘'라고 할 때">
+      <div class="chips" id="chips-when"></div>
+    </div>
+
+    <div class="step">
+      <h2><span class="no">4</span> 준비물은 무엇인가요?</h2>
+      <p class="hint">없으면 스킬이 멈추고 되물어야 해요. 여러 개 고르시면 돼요.</p>
+      <div class="chips" id="chips-need"></div>
+      <label class="fld"><span class="lb">따로 있을 것이 있으면</span>
+        <input type="text" id="f-need-etc" placeholder="예) 지난번 현장 점검표"></label>
+    </div>
+
+    <div class="step">
+      <h2><span class="no">5</span> 순서</h2>
+      <p class="hint">일이 늘어놓지 말고 짧게. 3~6단계가 알맞아요.</p>
+      <ol class="steps" id="stepList"></ol>
+      <div class="btnrow"><button type="button" class="btn ghost" id="addStep">+ 단계 하나 더</button></div>
+    </div>
+
+    <div class="step">
+      <h2><span class="no">6</span> 결과물은 어떤 모양인가요?</h2>
+      <p class="hint">여러 개 고르셔도 돼요.</p>
+      <div class="chips" id="chips-out"></div>
+      <label class="fld"><span class="lb">따로 원하는 모양이 있으면</span>
+        <input type="text" id="f-out-etc" placeholder="예) 두 장짜리 보고서, 맨 앞에 결론"></label>
+    </div>
+
+    <div class="step">
+      <h2><span class="no">7</span> 하면 안 되는 것</h2>
+      <p class="hint">이게 제일 중요해요. 이것이 없으면 스킬이 사람을 망치게 합니다.</p>
+      <div class="chips" id="chips-no"></div>
+      <label class="fld"><span class="lb">따로 금지할 것이 있으면</span>
+        <input type="text" id="f-no-etc" placeholder="예) 내 이름·번호를 밖으로 내보내지 말기"></label>
+    </div>
+
+    <div class="step">
+      <h2><span class="no">✓</span> 만들어진 스킬</h2>
+      <p class="hint">그대로 복사해서 피클·ChatGPT·클로드 어디에든 붙여 넣으면 돼요.</p>
+      <div class="out"><pre id="out">위 7개를 채우면 여기에 스킬이 만들어집니다.</pre></div>
+      <div class="btnrow">
+        <button type="button" class="btn acc" id="copyBtn">복사하기</button>
+        <button type="button" class="btn ghost" id="saveBtn">내 서랍에 저장</button>
+        <button type="button" class="btn ghost" id="dlBtn">.txt로 내려받기</button>
+      </div>
+      <div class="btnrow">
+        <a class="btn ghost" id="promptLink" href="prompt:스킬 만드는 자판기에서 만든 스킬을 내 스킬 서랍에 저장해 주세요.">피클에게 보내서 저장 맡기기</a>
+      </div>
+    </div>
+
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <!-- ② 예시 -->
+  <section id="tab-ex" hidden>
+    <p class="hint" style="margin-top:14px">현장·문서·콘텐츠에서 자주 되풀이되는 일을 미리 담아 뒀어요. 하나를 고르면 ①번 칸에 그대로 올라갑니다. 고친 뒤에 저장하세요.</p>
+    <div class="cards" id="exList"></div>
+  </section>
+
+  <!-- ③ 서랍 -->
+  <section id="tab-box" hidden>
+    <p class="hint" style="margin-top:14px">저장한 스킬이에요. 폰을 바꿔도 그대로 남습니다.</p>
+    <div class="cards" id="savedList"></div>
+  </section>
+
+  <!-- ④ 원칙 -->
+  <section id="tab-rule" hidden>
+    <div class="rules">
+      <ol>
+        <li><b>한 문장에 한 가지.</b> 스킬 하나가 두 가지 일을 하면 둘 다 엉성해집니다.</li>
+        <li><b>결론을 먼저.</b> 첫 줄에 답을 쓰게 하세요. 설명은 그 뒤에.</li>
+        <li><b>없는 것을 만들지 않게.</b> “모르면 모른다고 말한다”를 꼭 넣으세요.</li>
+        <li><b>되물을 때를 정해 두기.</b> 준비물이 없으면 지어내지 말고 물어보게 하세요.</li>
+        <li><b>결과물 모양을 정해 주기.</b> 표·목록·글자 수·파일 이름까지.</li>
+        <li><b>돈·사람·파일은 마지막에 확인.</b> 결제·발송·삭제 앞에서는 반드시 물어보게 하세요.</li>
+      </ol>
+    </div>
+  </section>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var WHAT = ['현장 안전 점검 보고서','수변전실 도면 검토','견적서·산출 정리','쇼츠 대본 쓰기','영상 링크 분석','미수금 장부 정리'];
+  var WHEN = ['자료를 보내며 "봐 줘"라고 할 때','매일 아침 알려 달라고 할 때','주말에만 몰아서 할 때'];
+  var NEED = ['사진','도면·파일','링크','숫자·표','지난 기록','날짜·장소'];
+  var OUT  = ['보고서(한 장)','표','목록·체크리스트','짧은 글(3~4줄)','복사용 .txt','음성으로 읽어 주기'];
+  var NO   = ['모르면 모른다고 말하기','숫자·이름 지어내지 않기','결제 전 꼭 물어보기','남의 정보 밖으로 내보내지 않기'];
+
+  var built = null;
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  /* 칩 만들기 */
+  function makeChips(host, list, single){
+    host.innerHTML = '';
+    list.forEach(function(label){
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-pressed','false'); b.textContent = label;
+      b.addEventListener('click', function(){
+        if(single){
+          Array.prototype.forEach.call(host.querySelectorAll('button'), function(o){
+            if(o !== b) o.setAttribute('aria-pressed','false');
+          });
+          b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        } else {
+          b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        }
+        build();
+      });
+      host.appendChild(b);
+    });
+  }
+  function picked(host){
+    return Array.prototype.map.call(host.querySelectorAll('button[aria-pressed="true"]'), function(b){return b.textContent;});
+  }
+  function setPicked(host, vals){
+    Array.prototype.forEach.call(host.querySelectorAll('button'), function(b){
+      b.setAttribute('aria-pressed', vals.indexOf(b.textContent) >= 0 ? 'true' : 'false');
+    });
+  }
+
+  /* 순서 칸 */
+  function addStepRow(val){
+    var li = document.createElement('li');
+    var no = document.createElement('span'); no.className = 'num';
+    var input = document.createElement('input'); input.type = 'text';
+    input.placeholder = '예) 도면을 계통 순서(수전→변전→배전)로 넘긴다';
+    input.value = val || '';
+    input.addEventListener('input', build);
+    var mv = document.createElement('span'); mv.className = 'mv';
+    var up = document.createElement('button'); up.type='button'; up.textContent='▲'; up.title='위로';
+    var dn = document.createElement('button'); dn.type='button'; dn.textContent='▼'; dn.title='아래로';
+    up.addEventListener('click', function(){ if(li.previousElementSibling) li.parentNode.insertBefore(li, li.previousElementSibling); build(); });
+    dn.addEventListener('click', function(){ if(li.nextElementSibling) li.parentNode.insertBefore(li.nextElementSibling, li); build(); });
+    var rm = document.createElement('button'); rm.type='button'; rm.className='rm'; rm.textContent='삭제';
+    rm.addEventListener('click', function(){ li.remove(); build(); });
+    mv.appendChild(up); mv.appendChild(dn);
+    li.appendChild(no); li.appendChild(input); li.appendChild(mv); li.appendChild(rm);
+    $('stepList').appendChild(li);
+    return li;
+  }
+  function stepValues(){
+    return Array.prototype.map.call($('stepList').querySelectorAll('input'), function(i){return i.value.trim();})
+      .filter(function(v){return v.length > 0;});
+  }
+  function renumber(){
+    Array.prototype.forEach.call($('stepList').children, function(li, i){
+      li.querySelector('.num').textContent = (i+1);
+    });
+  }
+
+  /* 스킬 만들기 */
+  function build(){
+    renumber();
+    var what = $('f-what').value.trim();
+    var name = $('f-name').value.trim() || what;
+    var when = $('f-when').value.trim() || picked($('chips-when')).join(', ');
+    var need = picked($('chips-need'));
+    var needEtc = $('f-need-etc').value.trim();
+    if(needEtc) need.push(needEtc);
+    var steps = stepValues();
+    var out = picked($('chips-out'));
+    var outEtc = $('f-out-etc').value.trim();
+    if(outEtc) out.push(outEtc);
+    var no = picked($('chips-no'));
+    var noEtc = $('f-no-etc').value.trim();
+    if(noEtc) no.push(noEtc);
+
+    if(!what && steps.length === 0){
+      $('out').textContent = '위 7개를 채우면 여기에 스킬이 만들어집니다.';
+      built = null;
+      return;
+    }
+
+    var L = [];
+    L.push('# 스킬: ' + (name || '이름 없는 스킬'));
+    L.push('');
+    L.push('## 하는 일');
+    L.push((what || '아래에 정한 일') + '을 한다.');
+    L.push('');
+    L.push('## 언제 나타나야 하나');
+    L.push(when || '사용자가 이 일을 맡겼을 때.');
+    L.push('');
+    L.push('## 첫 줄 규칙');
+    L.push('결론을 먼저 한 문장으로 쓴다. 설명과 근거는 그 다음에.');
+    L.push('');
+    L.push('## 준비물');
+    if(need.length) need.forEach(function(n){ L.push('- ' + n); });
+    else L.push('- 없음');
+    L.push('');
+    L.push('## 순서');
+    if(steps.length){
+      steps.forEach(function(s, i){ L.push((i+1) + '. ' + s); });
+    } else {
+      L.push('1. 맡은 일을 알렸다.');
+      L.push('2. 할 수 있는 범위 안에서 끝까지 한다.');
+      L.push('3. 결과만 간추려 알리고, 남은 결재를 짚는다.');
+    }
+    L.push('');
+    L.push('## 결과물');
+    if(out.length) out.forEach(function(o){ L.push('- ' + o); });
+    else L.push('- 짧은 글로 간추려 보고');
+    L.push('');
+    L.push('## 하지 말 것');
+    var base = no.slice();
+    if(base.indexOf('모르면 모른다고 말하기') < 0) base.unshift('모르면 모른다고 말하기');
+    base.forEach(function(n){ L.push('- ' + n); });
+    L.push('');
+    L.push('## 막혔을 때');
+    L.push('준비물이 없거나 확인이 안 되면, 지어내지 말고 무엇이 없어서 안 되는지만 한 줄로 알리고 멈춘다.');
+    L.push('');
+    L.push('---');
+    L.push('이 스킬을 실행하기 전에: ' + (when || '사용자가 요청했을 때') + ' 지금 이 파일을 그대로 따른다.');
+
+    $('out').textContent = L.join('\n');
+    built = { name: name || what || '이름 없는 스킬', what: what, text: L.join('\n') };
+  }
+
+  /* 복사·저장·내려받기 */
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    setTimeout(function(){ t.classList.remove('on'); }, 1600);
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(res, rej){
+      try{
+        var ta = document.createElement('textarea'); ta.value = text;
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta); res();
+      }catch(e){ rej(e); }
+    });
+  }
+  $('copyBtn').addEventListener('click', function(){
+    var text = $('out').textContent;
+    if(!built){ toast('먼저 위 칸을 채워 주세요.'); return; }
+    copyText(text).then(function(){ toast('복사했어요. 어디든 붙여 넣으세요.'); })
+      .catch(function(){ toast('복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.'); });
+  });
+  $('dlBtn').addEventListener('click', function(){
+    if(!built){ toast('먼저 위 칸을 채워 주세요.'); return; }
+    var blob = new Blob([built.text], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (built.name || '스킬').replace(/[\\/:*?"<>|]/g, '') + '.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+    toast('파일로 내려받았어요.');
+  });
+  $('saveBtn').addEventListener('click', function(){
+    if(!built){ toast('먼저 위 칸을 채워 주세요.'); return; }
+    var id = 'skill:' + Date.now();
+    try{
+      localStorage.setItem(id, JSON.stringify({name: built.name, text: built.text, at: new Date().toISOString()}));
+    }catch(e){
+      toast('저장 공간이 찾아서 저장하지 못했어요.');
+      return;
+    }
+    toast('서랍에 저장했어요.');
+    renderSaved();
+  });
+
+  /* 서랍 */
+  function savedSkills(){
+    var arr = [];
+    try{
+      for(var i=0; i<localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('skill:') === 0){
+          try{
+            var v = JSON.parse(localStorage.getItem(k));
+            if(v && v.text) arr.push({key:k, name:v.name || '이름 없는 스킬', text:v.text, at:v.at || ''});
+          }catch(e){}
+        }
+      }
+    }catch(e){}
+    arr.sort(function(a,b){ return (b.at || '').localeCompare(a.at || ''); });
+    return arr;
+  }
+  function renderSaved(){
+    var list = savedSkills();
+    var host = $('savedList');
+    $('boxCount').textContent = list.length ? '(' + list.length + ')' : '';
+    host.innerHTML = '';
+    if(!list.length){
+      var p = document.createElement('p'); p.className = 'empty';
+      p.textContent = '아직 저장한 스킬이 없어요. ①에서 만들어 보세요.';
+      host.appendChild(p);
+      return;
+    }
+    list.forEach(function(s){
+      var card = document.createElement('div'); card.className = 'card saved';
+      var h = document.createElement('h3'); h.textContent = s.name;
+      var p = document.createElement('p');
+      var preview = s.text.split('\n').filter(function(x){ return x && x.indexOf('#') !== 0; })[0] || '';
+      p.textContent = preview;
+      var row = document.createElement('div'); row.className = 'btnrow';
+      var c = document.createElement('button'); c.type='button'; c.className='go'; c.textContent = '복사';
+      c.addEventListener('click', function(){
+        copyText(s.text).then(function(){ toast('복사했어요.'); }).catch(function(){ toast('복사가 안 됐어요.'); });
+      });
+      var d = document.createElement('button'); d.type='button'; d.className='go'; d.textContent = '지우기';
+      d.addEventListener('click', function(){
+        if(d.getAttribute('data-armed') === '1'){
+          localStorage.removeItem(s.key); renderSaved(); toast('지웠어요.');
+        } else {
+          d.setAttribute('data-armed','1'); d.textContent = '정말 지울까요?';
+          setTimeout(function(){ d.removeAttribute('data-armed'); d.textContent='지우기'; }, 2500);
+        }
+      });
+      row.appendChild(c); row.appendChild(d);
+      card.appendChild(h); card.appendChild(p); card.appendChild(row);
+      host.appendChild(card);
+    });
+  }
+
+  /* 예시 */
+  var EX = [
+    {name:'현장 안전 점검 보고서', what:'현장 사진과 메모로 안전 점검 보고서를 만는다', when:'현장 사진을 보내며 "점검 보고서 써 줘"라고 할 때',
+     need:['사진','숫자·표'], out:['보고서(한 장)','표'], no:['숫자·이름 지어내지 않기','안전 조치를 확인 없이 합격이라고 하지 않기'],
+     steps:['사진을 날짜·위치별로 나눈다.','위험한 것과 조치한 것을 따로 적는다.','조치가 필요한 것은 누가 언제까지 할지를 한 줄로 붙인다.','맨 위에 결론 한 줄: 합격 / 보완 필요 / 즉시 조치']},
+    {name:'수변전실 도면 검토', what:'수변전설비 단선결선도를 읽고 검토 의견을 정리한다', when:'도면을 보내며 "검토해 줘"라고 할 때',
+     need:['도면·파일','숫자·표'], out:['보고서(한 장)','표'], no:['도면에 없는 설비를 상상해 넣지 않기','법 기준은 근거(조항)와 함께'],
+     steps:['계통 순서를 수전→변전→배전→분전으로 넘긴다.','보호게기·차단기 정격과 용량을 짝지어 본다.','표로: 항목 / 도면 상태 / 문제점 / 고칠 것','결론 앞에 결론 한 줄.']},
+    {name:'견적서·산출 정리', what:'물량과 단가를 받아 견적서와 산출내역서를 만든다', when:'단가표를 보내며 "견적 써 줘"라고 할 때',
+     need:['숫자·표'], out:['표','보고서(한 장)'], no:['숫자·이름 지어내지 않기','부가세·노무비 빠뜨리지 않기'],
+     steps:['물량과 단가를 그대로 받아 적는다.','노무·경비·부가세를 각각 줄로 세운다.','합계와 항목별 소계를 둘 다 낸다.','단가가 빠진 항목은 빈칸으로 두고 알린다.']},
+    {name:'쇼츠 대본 42초', what:'한 가지 꿀팁으로 42초 쇼츠 대본을 만든다', when:'주제만 던지며 "쇼츠 하나 만들어 줘"라고 할 때',
+     need:['날짜·장소'], out:['짧은 글(3~4줄)','복사용 .txt'], no:['숫자·이름 지어내지 않기','과장된 말로 사람 놀래키지 않기'],
+     steps:['후크: 첫 3초에 질문 하나.','본문: 한 가지 팁을 3개 장면으로 나온다.','자막은 한 줄 14자 안쪽.','끝: 오늘 할 일 한 마디 + 채널 안내']},
+    {name:'영상 링크 깊이 분석', what:'유튜브 링크를 받아 그대로 따라 하기까지 분석한다', when:'영상 링크만 보낼 때',
+     need:['링크'], out:['보고서(한 장)','복사용 .txt'], no:['영상에 없는 내용 추측하지 않기','화면 확인 못 한 부분은 미확인이라고 적기'],
+     steps:['제목·채널·길이·조회수를 적는다.','처음 3초·중간·끝맺음을 나눠 본다.','왜 통하는지 한 줄로 잡는다.','우리 것으로 바꾸는 안을 2개 낸다.']},
+    {name:'미수금 장부 정리', what:'거래처별 미수금을 정리해 먼저 받을 곳을 정한다', when:'장부를 보내며 "정리해 줘"라고 할 때',
+     need:['숫자·표','지난 기록'], out:['표','보고서(한 장)'], no:['금액·거래처 이름 지어내지 않기','독촉 연락은 내가 승인한 뒤에'],
+     steps:['거래처별 금액·날짜·마지막 연락을 표로 적는다.','오래된 것·금액 큰 것 순으로 줄을 세운다.','먼저 받을 3곳과 이유를 적는다.','연락 문안은 초안만 만들고 결재를 받는다.']},
+    {name:'현장 사진 정리', what:'현장 사진을 층·위치별로 나누고 이름을 붙인다', when:'사진을 잔뜩 보낼 때',
+     need:['사진'], out:['목록·체크리스트','표'], no:['사진에 없는 것을 적지 않기'],
+     steps:['사진을 동·층·위치별로 나온다.','각 사진에 한 줄 설명을 붙인다.',"안전·시공·하자로 나눠 표시한다.","보고서에 넣을 사진은 따로 표시."]},
+    {name:'유튜브 제목·썸네일', what:'영상 주제로 제목 후보와 썸네일 문구를 만든다', when:'영상을 올리기 전에',
+     need:[], out:['목록·체크리스트'], no:['조회수 보장한다고 말하지 않기'],
+     steps:['시청자가 검색할 밀을 5개 적는다.','제목 후보 5개를 만든다(숫자·질문·반전).','썸네일에 올릴 6~12자 문구 3개.','가장 셀 것 같은 하나와 이유.']},
+    {name:'매일 아침 브리핑', what:'날짜·일정·할 일을 한 장으로 정리해 전한다', when:'매일 아침 첫 대화 때',
+     need:['날짜·장소','지난 기록'], out:['짧은 글(3~4줄)','음성으로 읽어 주기'], no:['확인 안 된 일정을 지어내지 않기'],
+     steps:['오늘 날짜·요일·날씨를 적는다.','시간이 정해진 일을 먼전 적는다.','돈이 나가는 일·마감을 짚는다.','맨 위에 한 줄: 오늘 제일 중요한 하나']},
+    {name:'돌아온 메일 정리', what:'메일·문자를 읽고 답할 것·버릴 것·보관할 것으로 나눈다', when:'메일함을 보내며 "정리해 줘"라고 할 때',
+     need:['지난 기록'], out:['목록·체크리스트'], no:['본인 이름으로 바로 답장 보내지 않기'],
+     steps:['돈이 걸린 것을 먼저 세운다.','답장할 것·버릴 것·보관할 것을 나눈다.','답장 초안은 3줄 이내로.','발송은 결재 받은 뒤에만.']},
+    {name:'스마트팜 부품 견적', what:'같은 부품을 여러 곳에서 비교해 가장 싼 곳을 정한다', when:'부품을 사기 전에',
+     need:['숫자·표'], out:['표'], no:['가격 어림해 말하지 않기(본 가격만)'],
+     steps:['필요 부품을 규격까지 적는다.','판매처 3곳 가격·배송비를 표로.','배송비 포함 총액으로 줄을 세운다.','고를 것을 하나 짚고 이유 한 줄.']},
+    {name:'문서 큰글씨 읽어주기', what:'받은 글을 쉬운 말로 고치고 큰 글씨 카드로 만든다', when:'글을 보내며 "읽어 줘"라고 할 때',
+     need:[], out:['짧은 글(3~4줄)','음성으로 읽어 주기'], no:['원문에 없는 내용 더하지 않기'],
+     steps:['원문의 결론을 먼저 찾는다.','어려운 말을 쉬운 말로 바꾼다.','한 문장 40자 안쪽으로 나는다.','맨 위에 한 줄 요약, 그 밑에 본문.']}
+  ];
+
+  function renderEx(){
+    var host = $('exList'); host.innerHTML = '';
+    EX.forEach(function(e){
+      var c = document.createElement('div'); c.className = 'card';
+      var h = document.createElement('h3'); h.textContent = e.name;
+      var p = document.createElement('p'); p.textContent = e.what;
+      var b = document.createElement('button'); b.type='button'; b.className='go'; b.textContent = '이 예시로 시작하기';
+      b.addEventListener('click', function(){
+        loadExample(e);
+        switchTab('make');
+        toast('①번에 불러왔어요. 고치고 저장하세요.');
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+      c.appendChild(h); c.appendChild(p); c.appendChild(b);
+      host.appendChild(c);
+    });
+  }
+  function loadExample(e){
+    $('f-what').value = e.what; $('f-name').value = e.name; $('f-when').value = e.when;
+    $('f-need-etc').value = ''; $('f-out-etc').value = ''; $('f-no-etc').value = '';
+    setPicked($('chips-need'), e.need || []);
+    setPicked($('chips-out'), e.out || []);
+    setPicked($('chips-no'), e.no || []);
+    var list = $('stepList'); list.innerHTML = '';
+    (e.steps || e.steps || []).forEach(function(s){ addStepRow(s); });
+    build();
+  }
+
+  /* 탭 */
+  function switchTab(name){
+    ['make','ex','box','rule'].forEach(function(t){
+      var sec = $('tab-' + t); if(sec) sec.hidden = (t !== name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function(b){
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function(b){
+    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
+  });
+
+  /* 시작 */
+  makeChips($('chips-what'), WHAT, true);
+  makeChips($('chips-when'), WHEN, true);
+  makeChips($('chips-need'), NEED, false);
+  makeChips($('chips-out'), OUT, false);
+  makeChips($('chips-no'), NO, false);
+
+  $('chips-what').addEventListener('click', function(){
+    var v = picked($('chips-what'))[0]; if(v && !$('f-what').value.trim()){ $('f-what').value = v; build(); }
+  });
+  $('chips-when').addEventListener('click', function(){
+    var v = picked($('chips-when'))[0]; if(v && !$('f-when').value.trim()){ $('f-when').value = v; build(); }
+  });
+
+  ['f-what','f-name','f-when','f-need-etc','f-out-etc','f-no-etc'].forEach(function(id){
+    $(id).addEventListener('input', build);
+  });
+
+  $('addStep').addEventListener('click', function(){ addStepRow(''); });
+
+  ['사진을 날짜·위치별로 나눈다.','문제점과 조치할 것을 따로 적는다.','맨 위에 결론 한 줄을 쓴다.'].forEach(function(s){ addStepRow(s); });
+
+  renderEx();
+  renderSaved();
+  build();
+})();
+</script>
 </body>
 </html>

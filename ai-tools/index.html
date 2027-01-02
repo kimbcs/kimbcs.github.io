@@ -1,17 +1,335 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>AI 도구 자판기 — 세종 똑순이</title>
-<meta name="description" content="무엇을 시킬지 몰라도, 일만 고르면 맡길 AI와 할 말을 뽑아 드립니다.">
+<title>만능 자판기</title>
+<style>
+  :root{
+    --paper:#f2eee3;
+    --face:#fcf9f1;
+    --ink:#1f2a22;
+    --ink-soft:#4c574d;
+    --line:#c9c2b0;
+    --green:#2f6244;
+    --green-soft:#e2eadf;
+    --amber:#b06a1f;
+    --amber-soft:#f6e8cf;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:17px;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .strip{
+    background:var(--green);
+    color:#f3f1e6;
+    font-size:13px;
+    letter-spacing:.02em;
+    padding:7px 16px;
+  }
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:18px 16px calc(34px + env(safe-area-inset-bottom));
+  }
+  h1{
+    font-family:Jua,"Apple SD Gothic Neo",sans-serif;
+    font-size:32px;
+    line-height:1.2;
+    margin:6px 0 6px;
+    letter-spacing:-.01em;
+  }
+  .lead{
+    margin:0 0 22px;
+    color:var(--ink-soft);
+    font-size:16px;
+  }
+  h2{
+    font-size:21px;
+    line-height:1.35;
+    margin:0 0 12px;
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+  }
+  .num{
+    display:inline-block;
+    min-width:26px;
+    height:26px;
+    border-radius:50%;
+    background:var(--ink);
+    color:var(--face);
+    font-size:15px;
+    text-align:center;
+    line-height:26px;
+    flex:none;
+  }
+  section{margin:0 0 30px;}
+  .cabinet{
+    background:var(--face);
+    border:2px solid var(--ink);
+    border-radius:16px;
+    padding:16px 14px 18px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+  }
+  .chip{
+    font:inherit;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    min-height:58px;
+    padding:8px 10px;
+    text-align:left;
+    line-height:1.35;
+    cursor:pointer;
+    transition:background .12s, border-color .12s;
+  }
+  .chip:active{transform:translateY(1px);}
+  .chip[aria-pressed="true"]{
+    background:var(--green-soft);
+    border-color:var(--green);
+    border-width:2px;
+  }
+  .slot{
+    margin-top:15px;
+    border-top:2px dashed var(--line);
+    padding-top:15px;
+  }
+  .slot[hidden]{display:none;}
+  .slot-head{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0 0 2px;
+  }
+  .slot-agent{
+    font-family:Jua,"Apple SD Gothic Neo",sans-serif;
+    font-size:24px;
+    margin:0 0 4px;
+  }
+  .slot-why{margin:0 0 12px;font-size:16px;}
+  .prompt{
+    background:#fff;
+    border:1.5px solid var(--ink);
+    border-radius:10px;
+    padding:12px 13px;
+    font-size:16.5px;
+    line-height:1.6;
+    margin:0 0 12px;
+    white-space:pre-wrap;
+    word-break:keep-all;
+  }
+  .row{display:flex;flex-wrap:wrap;gap:9px;}
+  .btn{
+    font:inherit;
+    font-size:16px;
+    font-weight:700;
+    border-radius:10px;
+    min-height:48px;
+    padding:11px 17px;
+    border:2px solid var(--ink);
+    background:var(--ink);
+    color:var(--face);
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{
+    background:#fff;
+    color:var(--ink);
+  }
+  .done{
+    font-size:15px;
+    color:var(--green);
+    font-weight:700;
+    align-self:center;
+  }
+  .agents{display:grid;gap:10px;}
+  .agent{
+    background:var(--face);
+    border:1.5px solid var(--line);
+    border-left:none;
+    border-radius:12px;
+    padding:13px 14px 14px;
+  }
+  .agent-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .agent-name{
+    font-family:Jua,"Apple SD Gothic Neo",sans-serif;
+    font-size:21px;
+    margin:0;
+  }
+  .agent-tag{font-size:13px;color:var(--ink-soft);flex:none;}
+  .agent-desc{margin:5px 0 9px;font-size:16px;}
+  .agent-list{margin:0 0 10px;padding-left:19px;font-size:15.5px;color:var(--ink-soft);}
+  .agent-list li{margin:2px 0;}
+  .weak{
+    background:var(--amber-soft);
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:15px;
+    color:#6d4310;
+    margin:0 0 11px;
+  }
+  .chain{
+    background:var(--face);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin:0 0 10px;
+  }
+  .chain h3{
+    font-size:17.5px;
+    margin:0 0 9px;
+  }
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;}
+  ol.steps li{
+    counter-increment:s;
+    position:relative;
+    padding:0 0 10px 34px;
+    font-size:16px;
+  }
+  ol.steps li:last-child{padding-bottom:0;}
+  ol.steps li::before{
+    content:counter(s);
+    position:absolute;
+    left:0;
+    top:1px;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:var(--green);
+    color:#fff;
+    font-size:14px;
+    font-weight:700;
+    text-align:center;
+    line-height:24px;
+  }
+  ol.steps b{font-weight:700;}
+  .rule{
+    background:var(--green-soft);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:16px;
+    margin:12px 0 0;
+  }
+  .foot{
+    text-align:center;
+    margin-top:6px;
+  }
+  .foot a{
+    display:inline-block;
+    background:var(--green);
+    color:#f6f3e8;
+    text-decoration:none;
+    font-weight:700;
+    font-size:16.5px;
+    padding:14px 20px;
+    border-radius:12px;
+    min-height:48px;
+  }
+  .note{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:14px 0 0;
+    text-align:center;
+  }
+  .chiprow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:0 0 12px;
+  }
+  .chiprow h2{margin:0;}
+  .micbtn{
+    font:inherit;
+    font-size:15.5px;
+    font-weight:700;
+    color:var(--green);
+    background:#fff;
+    border:1.5px solid var(--green);
+    border-radius:10px;
+    min-height:44px;
+    padding:8px 13px;
+    cursor:pointer;
+    white-space:nowrap;
+    letter-spacing:-.01em;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .micbtn:active{background:var(--green-soft);}
+  .micbtn.on{background:var(--amber);border-color:var(--amber);color:#fff;}
+  .btn.ratebtn{font-size:14.5px;padding:11px 12px;}
+  .btn[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--ink);}
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(22px + env(safe-area-inset-bottom));
+    z-index:90;
+    transform:translate(-50%,8px);
+    max-width:min(92vw,540px);
+    padding:12px 16px;
+    border-radius:11px;
+    background:var(--ink);
+    color:var(--face);
+    font-size:15.5px;
+    line-height:1.5;
+    text-align:center;
+    word-break:keep-all;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s,transform .18s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (min-width:700px){
+    .grid{grid-template-columns:1fr 1fr 1fr;}
+    .agents{grid-template-columns:1fr 1fr;}
+    main{max-width:860px;}
+  }
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:26px 0 0;padding:16px 2px 4px;border-top:3px double var(--line);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:"Jua",sans-serif;font-size:24px;font-weight:400;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink-soft);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--face);text-decoration:none;background:var(--green);border:2px solid var(--green);border-radius:11px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--face);color:var(--ink);border:2px solid var(--line);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--green);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--ink-soft);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--green);color:var(--face);border-color:var(--green)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+</style>
+<meta name="description" content="폰에 있는 여섯 AI와 정부의 모두의 AI까지, 9가지 일에 맞춰 골라 줍니다.">
 <link rel="canonical" href="https://kimbcs.github.io/ai-tools/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🎛️ AI 도구 자판기">
-<meta property="og:description" content="무엇을 시킬지 몰라도, 일만 고르면 맡길 AI와 할 말을 뽑아 드립니다.">
+<meta property="og:title" content="🎛️ AI 도구 자판기 — 무슨 일이세요? 맡길 AI와 할 말을 뽑아요">
+<meta property="og:description" content="폰에 있는 여섯 AI와 정부의 모두의 AI까지, 9가지 일에 맞춰 골라 줍니다.">
 <meta property="og:url" content="https://kimbcs.github.io/ai-tools/">
 <meta property="og:image" content="https://kimbcs.github.io/ai-tools/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +337,526 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AI 도구 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🎛️ AI 도구 자판기">
-<meta name="twitter:description" content="무엇을 시킬지 몰라도, 일만 고르면 맡길 AI와 할 말을 뽑아 드립니다.">
+<meta name="twitter:title" content="🎛️ AI 도구 자판기 — 무슨 일이세요? 맡길 AI와 할 말을 뽑아요">
+<meta name="twitter:description" content="폰에 있는 여섯 AI와 정부의 모두의 AI까지, 9가지 일에 맞춰 골라 줍니다.">
 <meta name="twitter:image" content="https://kimbcs.github.io/ai-tools/poster.png">
 <meta name="twitter:image:alt" content="AI 도구 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1E1C14;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="AI 도구 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🎛️</span> AI 도구 자판기</h1>
-    <p class="lead">무엇을 시킬지 몰라도, 일만 고르면 맡길 AI와 할 말을 뽑아 드립니다. 폰에 있는 여섯 AI와 정부의 모두의 AI까지, 9가지 일에 맞춰 골라 줍니다.</p>
-  </header>
-  <ul class="points">
-      <li>일 9가지·기계 7대</li>
-      <li>그대로 쓰는 말을 골라 두고 읽어 주기</li>
-      <li>약한 곳까지 솔직하게 안내</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+<body>
+<div class="strip">판 1.3 · 2026-12-22 · 기계 7대 · 일 9가지 · 음성 안내</div>
+<main>
+  <h1>만능 자판기</h1>
+  <p class="lead">폰에 있는 여섯 AI와 정부가 만든 모두의 AI까지. 무슨 일인지 고르면 맡길 기계와 그대로 쓰실 말을 뽑아 드립니다.</p>
+
+  <section class="cabinet">
+    <div class="chiprow">
+      <h2><span class="num">1</span>무슨 일이세요?</h2>
+      <button class="micbtn" id="micBtn" type="button" aria-pressed="false" aria-label="음성으로 고르기">🎤 음성으로 고르기</button>
+    </div>
+    <div class="grid" id="tasks"></div>
+
+    <div class="slot" id="slot" hidden>
+      <p class="slot-head">이 기계가 나왔습니다</p>
+      <p class="slot-agent" id="slotAgent"></p>
+      <p class="slot-why" id="slotWhy"></p>
+      <div class="prompt" id="slotPrompt"></div>
+      <div class="row">
+        <button class="btn" id="copyBtn" type="button">이 말 골라 두기</button>
+        <button class="btn ghost" id="ttsBtn" type="button" aria-pressed="false">🔊 읽어주기</button>
+        <button class="btn ghost ratebtn" id="rateBtn" type="button" aria-label="읽기 속도 바꾸기">속도 1.0×</button>
+        <a class="btn ghost" id="slotOpen" href="https://gemini.google.com/app" hidden>기계 열기</a>
+      </div>
+    </div>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
+  <section>
+    <h2><span class="num">2</span>일곱 대 기계</h2>
+    <div class="agents">
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">모두의 AI</p><span class="agent-tag">정부·통섭3사</span></div>
+        <p class="agent-desc">정부와 SKT·카카오·KT가 함께 만든 무료 AI입니다. 앱이 없어도 전화 한 통, 문자 한 줄로 부를 수 있습니다.</p>
+        <ul class="agent-list">
+          <li>전화·문자 1532-1000 — 에이닷올</li>
+          <li>카카오톡에서 — 톡톡박사</li>
+          <li>전화 100번·TV·다음 — 이음큐브</li>
+          <li>증명서 발급, KTX 예매, 공공 혜택 신청</li>
+        </ul>
+        <p class="weak">약한 곳: 금융거래나 계좌번호가 오가는 일은 맡기지 않습니다. 기본 대화와 공공 서비스는 무료입니다.</p>
+        <div class="row">
+          <a class="btn ghost" href="tel:15321000">1532-1000 전화</a>
+          <a class="btn ghost" href="https://all.adot.ai">에이닷올</a>
+          <a class="btn ghost" href="https://ai4all.kakao.com">톡톡박사</a>
+          <a class="btn ghost" href="https://eeumcube.daum.net/moai">이음큐브</a>
+        </div>
+      </div>
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">피클</p><span class="agent-tag">내 비서</span></div>
+        <p class="agent-desc">내 일을 기억하고, 전화·예약·메일·문서·앱까지 실제로 끝내는 일꾼입니다.</p>
+        <ul class="agent-list">
+          <li>전화 걸기, 예약, 결제 직전까지 준비</li>
+          <li>매일 챙기기 — 일정, 기상 전화, 미수금</li>
+          <li>문서·미니앱·쇼츠 만들기</li>
+        </ul>
+        <p class="weak">약한 곳: 남의 사이트에 제 비밀번호로 들어갈 수는 없습니다.</p>
+        <a class="btn ghost" href="prompt:만능 자판기에서 고른 일을 피클에게 맡기고 싶어요">피클에게 말하기</a>
+      </div>
+
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">Gemini</p><span class="agent-tag">구글</span></div>
+        <p class="agent-desc">검색과 유튜브를 뒤져 최신 것을 찾고, 긴 문서·영상·사진을 읽어 정리합니다.</p>
+        <ul class="agent-list">
+          <li>최신 뉴스·지원사업 조사</li>
+          <li>유튜브 영상, 긴 PDF 요약</li>
+          <li>사진 읽고 설명하기</li>
+        </ul>
+        <p class="weak">약한 곳: 대신 전화를 걸거나 결제하는 일은 못 합니다.</p>
+        <a class="btn ghost" href="https://gemini.google.com/app">Gemini 열기</a>
+      </div>
+
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">Muse</p><span class="agent-tag">Meta</span></div>
+        <p class="agent-desc">메일·일정·구독료를 살펴 챙기고, 최저가 추적과 운동 계획까지 스스로 처리합니다.</p>
+        <ul class="agent-list">
+          <li>구독·가계부 점검, 해지 도움</li>
+          <li>메일·일정 정리와 알림</li>
+          <li>앱을 닫아도 계속 챙기기</li>
+        </ul>
+        <p class="weak">약한 곳: Meta 계정이 필요하고, 결제는 직접 하셔야 합니다. 폰의 Muse 앱에서 여세요.</p>
+      </div>
+
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">버드</p><span class="agent-tag">네이버</span></div>
+        <p class="agent-desc">네이버 쇼핑·예약·지도·캘린더와 붙어 있어 찾고 예약하는 일이 빠릅니다.</p>
+        <ul class="agent-list">
+          <li>최저가 비교, 장바구니 담기</li>
+          <li>식당·숙소 예약 준비</li>
+          <li>약속 잡기, 항공권 가격 지켜보기</li>
+        </ul>
+        <p class="weak">약한 곳: 초대받은 분부터 쓸 수 있고, 결제·본인인증은 직접 하십니다.</p>
+        <a class="btn ghost" href="https://ebird.ai">버드 안내 열기</a>
+      </div>
+
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">Genspark</p><span class="agent-tag">에이전트</span></div>
+        <p class="agent-desc">답만 주지 않고 슬라이드·시트·문서를 한 번에 만들어 내놓습니다.</p>
+        <ul class="agent-list">
+          <li>조사해서 발표자료까지</li>
+          <li>표·문서 초안 만들기</li>
+          <li>여러 곳 자료 모아 정리</li>
+        </ul>
+        <p class="weak">약한 곳: 만든 결과를 내 말투로 다듬는 건 손이 필요합니다.</p>
+        <a class="btn ghost" href="https://www.genspark.ai">Genspark 열기</a>
+      </div>
+
+      <div class="agent">
+        <div class="agent-top"><p class="agent-name">ChatGPT</p><span class="agent-tag">OpenAI</span></div>
+        <p class="agent-desc">무엇이든 물어보는 대화 상대. 글 다듬기, 그림 만들기, 코딩까지 폭이 넓습니다.</p>
+        <ul class="agent-list">
+          <li>제목·문구·사유서 다듬기</li>
+          <li>이미지·썸네일 만들기</li>
+          <li>코드 짜고 고치기</li>
+        </ul>
+        <p class="weak">약한 곳: 내 일을 기억하지 못하니 매번 설명하셔야 합니다.</p>
+        <a class="btn ghost" href="https://chatgpt.com">ChatGPT 열기</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>돌려 쓰기</h2>
+
+    <div class="chain">
+      <h3>돈을 아껴야 하는 달</h3>
+      <ol class="steps">
+        <li><b>버드</b> — 카드·구독 내역과 쓸 수 있는 혜택을 확인</li>
+        <li><b>ChatGPT</b> — 은행에 낼 사유서와 상환계획 문장을 다듬기</li>
+        <li><b>피클</b> — 전화 걸기, 서류 만들기, 마감일 챙기기</li>
+      </ol>
+    </div>
+
+    <div class="chain">
+      <h3>작은 사업 키우기</h3>
+      <ol class="steps">
+        <li><b>Gemini</b> — 정부 지원사업과 특허 사례 조사</li>
+        <li><b>Genspark</b> — 사업계획서·발표자료 초안 만들기</li>
+        <li><b>버드</b> — 부품 최저가 찾아 장바구니 담기</li>
+        <li><b>피클</b> — 주문과 신청, 일정까지 마무리</li>
+      </ol>
+    </div>
+
+    <div class="chain">
+      <h3>정부 혜택 챙기기</h3>
+      <ol class="steps">
+        <li><b>모두의 AI</b> — 1532-1000에 전화해 내가 받을 혜택을 묻기</li>
+        <li><b>Genspark</b> — 신청에 낼 사업계획서 초안 만들기</li>
+        <li><b>피클</b> — 서류 만들고 마감일 챙겨 신청까지</li>
+      </ol>
+    </div>
+
+    <div class="chain">
+      <h3>쇼츠 한 편</h3>
+      <ol class="steps">
+        <li><b>피클</b> — 영상 만들고 자막·목소리 입히기</li>
+        <li><b>ChatGPT</b> — 제목·설명·고정 댓글 다듬기</li>
+        <li><b>Gemini</b> — 이번 주 주제 자료 찾기</li>
+      </ol>
+    </div>
+
+    <p class="rule">같은 일을 두 대에 같이 시켜 견줘 보셔도 좋습니다. 돈이 나가거나 남에게 나가는 일은 마지막에 피클에게 모으시면 됩니다.</p>
+  </section>
+
+  <p class="foot"><a href="prompt:만능 자판기에서 고른 일을 피클에게 맡기고 싶어요">고른 일을 피클에게 맡기기</a></p>
+  <p class="note">이 자판기는 제가 만들었습니다. 모두의 AI는 앱 없이 1532-1000 전화로도 부를 수 있습니다.</p>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="narr" preload="none"></audio>
+
+<script>
+(function(){
+  var TASKS = [
+    {label:"돈·대출 서류", agent:"피클", link:"", audio:"audio/01.mp3",
+     say:"돈, 대출 서류. 피클 추천입니다. 서류 만드는 일과 은행에 전화하는 일을 한 사람이 해야 합니다. 제가 맡겠습니다. 맡길 말은, 은행 대출에 낼 서류를 정리해 줘.",
+     why:"서류 만드는 일과 은행에 전화하는 일을 한 사람이 해야 합니다. 제가 맡겠습니다.",
+     prompt:"은행 대출에 낼 서류를 정리해 줘. 필요한 것과 이미 있는 것을 표로 나누고, 오늘 만들 수 있는 것부터 만들어 줘."},
+    {label:"최신 정보 조사", agent:"Gemini", link:"https://gemini.google.com/app", audio:"audio/02.mp3",
+     say:"최신 정보 조사. 제미니 추천입니다. 검색과 유튜브를 직접 뒤지는 쪽이 가장 빠릅니다.",
+     why:"검색과 유튜브를 직접 뒤지는 쪽이 가장 빠릅니다.",
+     prompt:"내 사업 분야에서 받을 수 있는 2027년 지원사업을 최신 자료로 찾아서, 신청 자격·마감·지원금을 표로 정리해 줘."},
+    {label:"쇼핑 최저가", agent:"버드", link:"https://ebird.ai", audio:"audio/03.mp3",
+     say:"쇼핑 최저가. 버드 추천입니다. 네이버 쇼핑과 붙어 있어 가격 비교와 장바구니 담기가 빠릅니다.",
+     why:"네이버 쇼핑과 붙어 있어 가격 비교와 장바구니 담기가 빠릅니다.",
+     prompt:"사무실에 쓸 12V 소형 펌프와 전동 공구 배터리를 최저가로 찾아서, 배송비까지 넣은 가격으로 비교해 장바구니에 담아 줘."},
+    {label:"식당·숙소 예약", agent:"버드", link:"https://ebird.ai", audio:"audio/04.mp3",
+     say:"식당, 숙소 예약. 버드 추천입니다. 예약과 지도까지 한 번에 붙는 건 네이버 쪽입니다. 맡길 말은, 다음 주 평일 저녁 7시에 손님 여섯 분 모시고 갈 한정식집을 찾아 줘.",
+     why:"예약과 지도까지 한 번에 붙는 건 네이버 쪽입니다.",
+     prompt:"다음 주 평일 저녁 7시에 손님 여섯 분 모시고 갈 한정식집을 동네에서 찾아 줘. 주차가 되는 곳으로 세 곳만 골라 줘."},
+    {label:"메일·구독 점검", agent:"Muse", link:"", audio:"audio/05.mp3",
+     say:"메일, 구독 점검. 뮤즈 추천입니다. 구독료와 메일을 살펴 안 쓰는 것부터 짚어 주는 데 강합니다. 맡길 말은, 제 구독 결제를 죄다 점검해서, 3개월 동안 안 쓴 것부터 해지 목록으로 정리해 줘.",
+     why:"구독료와 메일을 살펴 안 쓰는 것부터 짚어 주는 데 강합니다.",
+     prompt:"제 구독 결제를 죄다 점검해서, 3개월 동안 안 쓴 것부터 해지 목록으로 정리해 줘. 금액 큰 순서로 보여 줘."},
+    {label:"보고서·발표자료", agent:"Genspark", link:"https://www.genspark.ai", audio:"audio/06.mp3",
+     say:"보고서, 발표자료. 젠스파크 추천입니다. 조사한 것을 슬라이드와 표로 바로 만들어 내놓습니다. 맡길 말은, 우리 동네 가게를 소개하는 발표자료 8장을 만들어 줘.",
+     why:"조사한 것을 슬라이드와 표로 바로 만들어 내놓습니다.",
+     prompt:"우리 동네 가게를 소개하는 발표자료 8장을 만들어 줘. 가게의 특징, 손님 혜택, 찾아오는 길 순서로."},
+    {label:"증명서·공공 신청", agent:"모두의 AI", link:"https://all.adot.ai", audio:"audio/07.mp3",
+     say:"증명서, 공공 신청. 모두의 AI 추천입니다. 정부 서비스와 바로 이어져 있어 증명서 발급과 신청이 가장 빠릅니다. 전화로도 됩니다.",
+     why:"정부 서비스와 바로 이어져 있어 증명서 발급과 신청이 가장 빠릅니다. 전화로도 됩니다.",
+     prompt:"주민등록등본이랑 건강보험 자격득실확인서 한 부씩 떼 줘. 그리고 내가 받을 수 있는 정부 혜택도 알려 줘."},
+    {label:"이미지·썸네일", agent:"ChatGPT", link:"https://chatgpt.com", audio:"audio/08.mp3",
+     say:"이미지, 썸네일. 챗지피티 추천입니다. 그림을 만들고 다듬는 쪽이 가장 매끄럽습니다. 맡길 말은, 유튜브 쇼츠 썸네일 이미지를 만들어 줘.",
+     why:"그림을 만들고 다듬는 쪽이 가장 매끄럽습니다.",
+     prompt:"유튜브 쇼츠 썸네일 이미지를 만들어 줘. 전기 차단기 사진에 큰 흰 글씨로 '차단기 내려간다고 큰 걸 바꾸면 안 됩니다'를 넣고, 세로 9대 16으로."},
+    {label:"앱·문서 만들기", agent:"피클", link:"", audio:"audio/09.mp3",
+     say:"앱, 문서 만들기. 피클 추천입니다. 만들어서 올리고 고치는 일까지 제가 끝냅니다. 맡길 말은, 자판기처럼 눌러서 쓰는 미니앱을 하나 만들어 줘.",
+     why:"만들어서 올리고 고치는 일까지 제가 끝냅니다.",
+     prompt:"자판기처럼 눌러서 쓰는 미니앱을 하나 만들어 줘. 주제는 내가 말할게, 먼저 무엇을 넣으면 좋을지 세 가지 안을 보여 줘."}
+  ];
+
+  var grid = document.getElementById("tasks");
+  var slot = document.getElementById("slot");
+  var slotAgent = document.getElementById("slotAgent");
+  var slotWhy = document.getElementById("slotWhy");
+  var slotPrompt = document.getElementById("slotPrompt");
+  var slotOpen = document.getElementById("slotOpen");
+  var copyBtn = document.getElementById("copyBtn");
+  var current = null, currentIdx = -1;
+
+  /* ── 알림 ── */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg){
+    if (!msg) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3600);
+  }
+
+  TASKS.forEach(function(t, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = t.label;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){ pick(i); });
+    grid.appendChild(b);
+  });
+
+  function pick(i, silent){
+    var t = TASKS[i];
+    current = t;
+    currentIdx = i;
+    Array.prototype.forEach.call(grid.children, function(c, j){
+      c.setAttribute("aria-pressed", j === i ? "true" : "false");
+    });
+    slotAgent.textContent = t.agent;
+    slotWhy.textContent = t.why;
+    slotPrompt.textContent = t.prompt;
+    if (t.link){ slotOpen.href = t.link; slotOpen.hidden = false; }
+    else { slotOpen.hidden = true; }
+    copyBtn.textContent = "이 말 골라 두기";
+    slot.hidden = false;
+    try{
+      localStorage.setItem("pick", JSON.stringify({task:t.label, agent:t.agent, prompt:t.prompt}));
+    }catch(e){}
+    if (!silent) speak(i);
+  }
+
+  /* ── 음성 읽어 주기 ──
+     ① 기기 음성(speechSynthesis, 크롬 등) → ② 미리 녹음한 MP3 → ③ 둘 다 안 되면 안내 */
+  var synth = (typeof window.speechSynthesis !== "undefined" && window.speechSynthesis) ? window.speechSynthesis : null;
+  var Utter = window.SpeechSynthesisUtterance;
+  var canTTS = !!(synth && typeof Utter === "function");
+  var audioEl = document.getElementById("narr");
+  var ttsBtn = document.getElementById("ttsBtn");
+  var rateBtn = document.getElementById("rateBtn");
+  var RATES = [1.0, 0.85];
+  var rate = 1.0;
+  var play = {mode:null, idx:-1, utter:null, timer:null};
+
+  function pickVoice(){
+    if (!synth || !synth.getVoices) return null;
+    var vs = [];
+    try{ vs = synth.getVoices() || []; }catch(e){ return null; }
+    var best = null;
+    for (var i=0;i<vs.length;i++){
+      var lg = String(vs[i].lang || "").toLowerCase().replace("_", "-");
+      if (lg === "ko-kr"){ best = vs[i]; break; }
+      if (!best && lg.indexOf("ko") === 0) best = vs[i];
+    }
+    return best;
+  }
+  if (synth && typeof synth.onvoiceschanged !== "undefined"){
+    try{ synth.onvoiceschanged = function(){}; }catch(e){}
+  }
+
+  function setBtn(on){
+    ttsBtn.textContent = on ? "⏹ 멈춤" : "🔊 읽어주기";
+    ttsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function resetPlay(){
+    if (play.timer){ clearTimeout(play.timer); play.timer = null; }
+    play.mode = null; play.idx = -1; play.utter = null;
+    setBtn(false);
+  }
+  function stopSound(){
+    if (play.mode === "tts" && synth){ try{ synth.cancel(); }catch(e){} }
+    if (play.mode === "mp3" && audioEl){ try{ audioEl.pause(); audioEl.currentTime = 0; }catch(e){} }
+    resetPlay();
+  }
+  function failSound(){
+    resetPlay();
+    toast("이 화면에서는 음성 읽어주기를 쓸 수 없습니다. 글로 된 설명을 이용해 주세요.");
+  }
+  function playMp3(i){
+    var t = TASKS[i];
+    if (!audioEl || !t || !t.audio){ failSound(); return; }
+    play.mode = "mp3"; play.idx = i; play.utter = null;
+    setBtn(true);
+    try{
+      try{ audioEl.pause(); audioEl.currentTime = 0; }catch(e){}
+      audioEl.src = t.audio;
+      audioEl.playbackRate = rate;
+      var p = audioEl.play();
+      if (p && typeof p.catch === "function"){
+        p.catch(function(){ if (play.mode === "mp3" && play.idx === i) failSound(); });
+      }
+    }catch(e){
+      if (play.mode === "mp3" && play.idx === i) failSound();
+    }
+  }
+  if (audioEl){
+    audioEl.addEventListener("ended", function(){ if (play.mode === "mp3") resetPlay(); });
+    audioEl.addEventListener("error", function(){ if (play.mode === "mp3") failSound(); });
+  }
+  function speak(i){
+    var t = TASKS[i]; if (!t) return;
+    stopSound();
+    if (canTTS){
+      try{
+        var u = new Utter(t.say || (t.label + ". " + t.agent + " 추천입니다. " + t.why));
+        u.lang = "ko-KR";
+        u.rate = rate;
+        u.pitch = 1;
+        var v = pickVoice();
+        if (v){ try{ u.voice = v; }catch(e){} }
+        var started = false;
+        play.mode = "tts"; play.idx = i; play.utter = u;
+        setBtn(true);
+        u.onstart = function(){ started = true; };
+        u.onend = function(){ if (play.mode === "tts" && play.idx === i) resetPlay(); };
+        u.onerror = function(){ if (play.mode === "tts" && play.idx === i){ resetPlay(); playMp3(i); } };
+        try{ if (synth.cancel) synth.cancel(); }catch(e){}
+        try{ synth.speak(u); }
+        catch(e){ resetPlay(); playMp3(i); return; }
+        play.timer = setTimeout(function(){
+          if (!started && play.mode === "tts" && play.idx === i){
+            try{ if (synth.cancel) synth.cancel(); }catch(e){}
+            resetPlay();
+            playMp3(i);
+          }
+        }, 1500);
+        return;
+      }catch(e){}
+    }
+    playMp3(i);
+  }
+  ttsBtn.addEventListener("click", function(){
+    if (currentIdx < 0){ toast("먼저 일을 하나 골라 주세요."); return; }
+    if (play.mode){ stopSound(); return; }
+    speak(currentIdx);
+  });
+  rateBtn.addEventListener("click", function(){
+    rate = (rate === RATES[0]) ? RATES[1] : RATES[0];
+    rateBtn.textContent = "속도 " + (rate === 1 ? "1.0×" : "0.85×");
+    if (play.mode === "mp3"){ try{ audioEl.playbackRate = rate; }catch(e){} }
+    toast(rate === 1 ? "읽는 속도를 보통(1.0×)으로 했습니다." : "읽는 속도를 조금 천천히(0.85×)로 했습니다.");
+  });
+  window.addEventListener("beforeunload", function(){ try{ if (synth && synth.cancel) synth.cancel(); }catch(e){} });
+
+  /* ── 음성으로 고르기 ── */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false, micWatch = null;
+  var micBtn = document.getElementById("micBtn");
+  var WORDS = [
+    ["돈","대출","서류","은행","빚","상환"],
+    ["최신","정보","조사","검색","지원사업","뉴스","자료"],
+    ["쇼핑","최저가","가격","장바구니","펌프","부품","구매"],
+    ["식당","숙소","예약","한정식","호텔","여행"],
+    ["메일","구독","점검","해지","가계부"],
+    ["보고서","발표","발표자료","슬라이드","사업계획서","피피티"],
+    ["증명서","공공","신청","등본","혜택","주민등록"],
+    ["이미지","썸네일","그림","사진","로고"],
+    ["앱","문서","만들기","미니앱","제작","프로그램"]
+  ];
+  var AGENT_WORDS = [
+    ["피클"], ["제미니","gemini"], ["버드","bird","네이버"], ["버드","bird","네이버"],
+    ["뮤즈","muse"], ["젠스파크","genspark"], ["모두의","에이닷","이음"], ["챗지피티","chatgpt","지피티","gpt"], ["피클"]
+  ];
+  function normVoice(s){
+    return String(s || "").toLowerCase().replace(/[\s·,.!?~\-_'"“”‘’]/g, "");
+  }
+  function matchTask(heard){
+    var q = normVoice(heard);
+    if (!q) return -1;
+    var best = -1, bestScore = 0;
+    for (var i=0;i<TASKS.length;i++){
+      var sc = 0;
+      if (q.indexOf(normVoice(TASKS[i].label)) >= 0) sc += 6;
+      var ws = WORDS[i] || [];
+      for (var j=0;j<ws.length;j++){ if (q.indexOf(normVoice(ws[j])) >= 0) sc += 2; }
+      var ag = AGENT_WORDS[i] || [];
+      for (var k=0;k<ag.length;k++){ if (q.indexOf(normVoice(ag[k])) >= 0) sc += 2; }
+      if (sc > bestScore){ bestScore = sc; best = i; }
+    }
+    return bestScore >= 2 ? best : -1;
+  }
+  function setMic(on){
+    listening = on;
+    micBtn.classList.toggle("on", on);
+    micBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    micBtn.textContent = on ? "듣는 중…" : "🎤 음성으로 고르기";
+  }
+  micBtn.addEventListener("click", function(){
+    if (!SR){
+      toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      return;
+    }
+    if (listening){
+      try{ if (rec) rec.stop(); }catch(e){}
+      return;
+    }
+    try{ rec = new SR(); }
+    catch(e){
+      toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      return;
+    }
+    rec.lang = "ko-KR";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    var heard = "";
+    var failed = false;
+    setMic(true);
+    toast("말씀해 주세요. 예 — 쇼핑 최저가, 대출 서류, 썸네일");
+    clearTimeout(micWatch);
+    micWatch = setTimeout(function(){
+      if (!listening) return;
+      try{ if (rec && rec.abort) rec.abort(); }catch(e){}
+      setMic(false);
+      toast("음성 인식이 시작되지 않았습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+    }, 9000);
+    rec.onstart = function(){ setMic(true); };
+    rec.onresult = function(ev){
+      var s = "";
+      for (var i=0;i<ev.results.length;i++){ s += ev.results[i][0].transcript; }
+      heard = s;
+    };
+    rec.onerror = function(ev){
+      var code = ev && ev.error;
+      if (code === "aborted"){ failed = true; return; }
+      if (code === "no-speech") toast("잘 듣지 못했습니다. 다시 눌러 말씀해 주세요.");
+      else if (code === "not-allowed" || code === "service-not-allowed") toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      else if (code === "audio-capture") toast("마이크를 찾지 못했습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      else if (code === "network") toast("음성 인식을 하지 못했습니다. 직접 입력을 이용해 주세요.");
+      else toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+      failed = true;
+    };
+    rec.onend = function(){
+      clearTimeout(micWatch);
+      setMic(false);
+      if (failed) return;
+      var idx = matchTask(heard);
+      if (idx >= 0){
+        pick(idx);
+        toast("‘" + TASKS[idx].label + "’를 골랐습니다. 소리로 읽어 드립니다.");
+      } else if (heard){
+        toast("‘" + heard + "’에 맞는 일을 찾지 못했습니다. 다시 눌러 말씀해 주세요.");
+      } else {
+        toast("잘 듣지 못했습니다. 다시 눌러 말씀해 주세요.");
+      }
+    };
+    try{ rec.start(); }
+    catch(e){
+      clearTimeout(micWatch);
+      setMic(false);
+      toast("이 화면에서는 음성 검색을 쓸 수 없습니다. 키보드 마이크 버튼이나 직접 입력을 이용해 주세요.");
+    }
+  });
+
+  copyBtn.addEventListener("click", function(){
+    if (!current) return;
+    try{
+      var range = document.createRange();
+      range.selectNodeContents(slotPrompt);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      copyBtn.textContent = "골라 뒀어요 · 길게 눌러 복사";
+    }catch(e){
+      copyBtn.textContent = "길게 눌러 복사하세요";
+    }
+  });
+
+  try{
+    var saved = JSON.parse(localStorage.getItem("pick") || "null");
+    if (saved && saved.prompt){
+      for (var i = 0; i < TASKS.length; i++){
+        if (TASKS[i].prompt === saved.prompt){ pick(i, true); break; }
+      }
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

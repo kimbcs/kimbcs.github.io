@@ -1,17 +1,188 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>깃허브 검색 자판기 — 세종 똑순이</title>
-<meta name="description" content="어떤 프로그램을 찾으세요? 한국어로 누르면 깃허브에서 찾아 드립니다.">
+<title>깃허브 검색 자판기</title>
+<style>
+:root{
+  --paper:#F2EFE5; --card:#FCFAF4; --sunk:#E8E3D5; --ink:#1C1B16; --muted:#545148; --faint:#6E6A5E;
+  --rule:#CBC4AF; --line:#2A2822; --accent:#1E5A45; --on-accent:#FCFAF4; --mark:#F1E2A6; --notice:#F5E7BF;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#14150F; --card:#1D1F18; --sunk:#282B22; --ink:#F0EBDC; --muted:#C0BBAA; --faint:#989482;
+    --rule:#454A3C; --line:#9EA090; --accent:#8ACFB0; --on-accent:#0F231B; --mark:#5A5020; --notice:#3B3317;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:19px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;
+}
+button,select,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+h1,h2,h3,p{margin:0}
+
+.wrap{max-width:1040px;margin:0 auto;padding:0 14px calc(88px + env(safe-area-inset-bottom))}
+
+/* 머리말 — 실용 도서관 카탈로그 표제 */
+.mast{padding:22px 2px 14px;border-bottom:3px double var(--line)}
+.mast .shelf{margin:0 0 4px;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.mast h1{font-family:'Hahmlet',serif;font-size:36px;font-weight:800;line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+.mast .lead{margin:8px 0 0;font-size:18px;color:var(--muted)}
+
+/* 탭 */
+.tabs{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:10px 0;background:var(--paper);border-bottom:1.5px solid var(--line)}
+.tab{min-height:56px;padding:6px 8px;font-size:19px;font-weight:800;line-height:1.25;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:6px;
+  transition:transform 120ms ease-out}
+.tab:active{transform:scale(.98)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+
+/* 검색칸 */
+.searchbox{display:flex;gap:8px;margin:14px 0 6px}
+#q{flex:1;min-width:0;min-height:56px;font-size:20px;padding:8px 14px;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:6px}
+#q::placeholder{color:var(--faint)}
+#q:focus{outline:3px solid var(--accent);outline-offset:1px}
+.primary{flex:none;min-height:56px;padding:0 20px;font-size:19px;font-weight:800;white-space:nowrap;
+  background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:6px;
+  transition:transform 120ms ease-out;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary:active{transform:scale(.97)}
+.primary:disabled{opacity:.65}
+.primary:focus-visible,.tab:focus-visible,.cat:focus-visible,.seg button:focus-visible,
+.fav:focus-visible,.copy:focus-visible,.cat:focus-visible,.quick button:focus-visible,.more:focus-visible,.promptbtn:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+
+/* 자주 찾는 말 */
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;min-width:0}
+.quick .lb{font-size:16px;font-weight:700;color:var(--muted);margin-right:2px}
+.quick button{min-height:48px;padding:4px 14px;font-size:17px;font-weight:700;color:var(--ink);
+  background:var(--card);border:1.5px solid var(--rule);border-radius:999px}
+.quick button:active{transform:scale(.97)}
+
+/* 분야 버튼 6종 */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+@media (min-width:700px){ .cats{grid-template-columns:repeat(3,1fr)} }
+.cat{min-height:56px;padding:6px 10px;font-size:18px;font-weight:800;line-height:1.25;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:6px;text-align:center;
+  transition:transform 120ms ease-out}
+.cat:active{transform:scale(.97)}
+.cat[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* 정렬·언어 */
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}
+.seg{display:flex;gap:6px;flex:1 1 240px;min-width:0}
+.seg button{flex:1;min-height:50px;padding:4px 8px;font-size:18px;font-weight:700;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:6px}
+.seg button[aria-pressed="true"]{background:var(--sunk)}
+.langwrap{display:flex;align-items:center;gap:6px;flex:1 1 190px;min-width:0}
+.lbl{font-size:17px;font-weight:700;color:var(--muted);white-space:nowrap}
+#lang{flex:1;min-width:0;appearance:none;-webkit-appearance:none;min-height:50px;font-size:18px;font-weight:700;
+  padding:4px 36px 4px 12px;border:2px solid var(--line);border-radius:6px;background-color:var(--card);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%232A2822' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+
+@media (prefers-color-scheme: dark){
+  #lang{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%23F0EBDC' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+}
+
+/* 상태 줄·안내 상자 */
+.meta{font-size:17px;line-height:1.5;color:var(--muted);margin:10px 0 4px}
+.meta b{color:var(--ink);font-weight:700}
+.meta .src{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px}
+.notice{margin:8px 0 6px;padding:10px 12px;font-size:18px;line-height:1.5;border-radius:6px;
+  border:1.5px solid var(--line);background:var(--notice);color:var(--ink)}
+.notice.tip{background:var(--sunk);border-color:var(--rule)}
+
+/* 결과 카드 */
+.cards{display:grid;gap:12px;margin-top:10px}
+@media (min-width:780px){ .cards{grid-template-columns:1fr 1fr;align-items:start} }
+.card{background:var(--card);border:1.5px solid var(--rule);border-radius:6px;padding:14px 14px 12px;min-width:0}
+.catlabel{margin:0 0 2px;font-size:16px;font-weight:700;color:var(--muted)}
+.repo{margin:0;font-family:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  font-size:20px;font-weight:700;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.repo .owner{font-weight:500;font-size:17px;color:var(--muted)}
+.hint{margin:7px 0 3px;font-size:20px;font-weight:700;line-height:1.45;letter-spacing:-.01em}
+.desc{margin:4px 0 0;font-size:18px;line-height:1.5;color:var(--muted)}
+.use{margin:8px 0 0;font-size:18px;line-height:1.5}
+.use b{display:inline-block;min-width:72px;font-weight:800;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:2px 12px;margin:9px 0 0;font-size:16px;color:var(--muted)}
+.facts .star{color:var(--ink);font-weight:800}
+.topics{margin:4px 0 0;font-size:16px;color:var(--muted)}
+
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.open{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;
+  font-size:18px;font-weight:800;text-decoration:none;background:var(--accent);color:var(--on-accent);
+  border:2px solid var(--accent);border-radius:6px;transition:transform 120ms ease-out}
+.open:active{transform:scale(.97)}
+.fav{min-height:52px;padding:0 16px;font-size:18px;font-weight:800;background:var(--card);color:var(--ink);
+  border:2px solid var(--line);border-radius:6px;transition:transform 120ms ease-out}
+.fav:active{transform:scale(.97)}
+.fav[aria-pressed="true"]{background:var(--mark)}
+
+.urlrow{display:flex;align-items:center;gap:8px;min-width:0}
+.urlrow .u{flex:1;min-width:0;padding:8px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:16px;line-height:1.35;color:var(--muted);background:var(--sunk);border-radius:6px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all;-webkit-user-select:all;cursor:text}
+.copy{flex:none;min-height:48px;padding:0 14px;font-size:17px;font-weight:800;color:var(--ink);
+  background:var(--card);border:2px solid var(--line);border-radius:6px}
+.copy:active{transform:scale(.97)}
+
+.more{display:block;width:100%;min-height:56px;margin:14px 0 0;font-size:19px;font-weight:800;
+  color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:6px}
+.more:active{transform:scale(.98)}
+.empty{margin:16px 2px;font-size:19px;line-height:1.55;color:var(--muted)}
+
+/* 안내·피클 연결 */
+.foot{margin:30px 0 0;padding:16px 0 6px;border-top:3px double var(--line)}
+.foot p{font-size:18px;line-height:1.6}
+.foot code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:16px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.promptbtn{display:flex;align-items:center;justify-content:center;min-height:56px;margin:12px 0 0;padding:8px 14px;
+  font-size:19px;font-weight:800;text-align:center;text-decoration:none;background:var(--accent);color:var(--on-accent);
+  border:2px solid var(--accent);border-radius:6px;transition:transform 120ms ease-out}
+.promptbtn:active{transform:scale(.98)}
+
+/* 알림 띠 */
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
+  max-width:640px;margin:0 auto;padding:12px 14px;font-size:18px;font-weight:700;line-height:1.45;
+  background:var(--ink);color:var(--paper);border-radius:8px;box-shadow:0 8px 28px rgb(0 0 0 / .22);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity 160ms ease-out,transform 160ms ease-out}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:28px 0 0;padding:16px 2px 4px;border-top:3px double var(--line);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:'Hahmlet',Georgia,serif;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--muted);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--on-accent);text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:8px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--card);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--muted);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="공개된 실제 저장소를 찾아 별점과 설명으로 보여 주고, 찜해 둘 수 있어요.">
 <link rel="canonical" href="https://kimbcs.github.io/github-search/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🐙 깃허브 검색 자판기">
-<meta property="og:description" content="어떤 프로그램을 찾으세요? 한국어로 누르면 깃허브에서 찾아 드립니다.">
+<meta property="og:title" content="🐙 깃허브 검색 자판기 — 쓸 만한 프로그램, 한국어로 찾아 드려요">
+<meta property="og:description" content="공개된 실제 저장소를 찾아 별점과 설명으로 보여 주고, 찜해 둘 수 있어요.">
 <meta property="og:url" content="https://kimbcs.github.io/github-search/">
 <meta property="og:image" content="https://kimbcs.github.io/github-search/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +190,589 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="깃허브 검색 자판기 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🐙 깃허브 검색 자판기">
-<meta name="twitter:description" content="어떤 프로그램을 찾으세요? 한국어로 누르면 깃허브에서 찾아 드립니다.">
+<meta name="twitter:title" content="🐙 깃허브 검색 자판기 — 쓸 만한 프로그램, 한국어로 찾아 드려요">
+<meta name="twitter:description" content="공개된 실제 저장소를 찾아 별점과 설명으로 보여 주고, 찜해 둘 수 있어요.">
 <meta name="twitter:image" content="https://kimbcs.github.io/github-search/poster.png">
 <meta name="twitter:image:alt" content="깃허브 검색 자판기 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#1E1C14;--em:#B0402B;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="깃허브 검색 자판기 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🐙</span> 깃허브 검색 자판기</h1>
-    <p class="lead">어떤 프로그램을 찾으세요? 한국어로 누르면 깃허브에서 찾아 드립니다. 공개된 실제 저장소를 찾아 별점과 설명으로 보여 주고, 찜해 둘 수 있어요.</p>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <p class="shelf">실용 도서관 카탈로그 · 깃허브 편</p>
+    <h1>깃허브 검색 자판기</h1>
+    <p class="lead">한국어로 찾고 싶은 것을 눌러 보세요. 깃허브에 공개된 실제 저장소를 바로 찾아 드립니다.</p>
   </header>
-  <ul class="points">
-      <li>분야별 추천 저장소 20곳</li>
-      <li>키워드와 언어로 검색</li>
-      <li>★ 찜한 저장소 모아 보기</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
+
+  <nav class="tabs" role="tablist" aria-label="화면 고르기">
+    <button type="button" class="tab" id="tabSearch" role="tab" aria-selected="true" aria-controls="panelSearch">검색 결과</button>
+    <button type="button" class="tab" id="tabFav" role="tab" aria-selected="false" aria-controls="panelFav">내가 찜한 곳 (<span id="favCount">0</span>)</button>
+  </nav>
+
+  <section id="panelSearch" role="tabpanel" aria-labelledby="tabSearch">
+    <form id="searchForm" class="searchbox" autocomplete="off" novalidate>
+      <label for="q" class="lbl" style="position:absolute;left:-9999px">검색어</label>
+      <input id="q" name="q" type="search" enterkeyhint="search" maxlength="60"
+             placeholder="예: 스마트팜, 아두이노, 자막, 전기">
+      <button type="submit" id="go" class="primary">찾기</button>
+    </form>
+    <div class="quick" id="quick" aria-label="자주 찾는 말"></div>
+    <div class="cats" id="cats" role="group" aria-label="분야"></div>
+    <div class="opts">
+      <div class="seg" id="sorts" role="group" aria-label="정렬"></div>
+      <label class="langwrap"><span class="lbl">언어</span>
+        <select id="lang" aria-label="언어"></select>
+      </label>
+    </div>
+    <p class="meta" id="meta"></p>
+    <div class="notice" id="notice" hidden></div>
+    <div class="cards" id="list"></div>
+    <button type="button" class="more" id="more" hidden>다른 결과 더 보기</button>
+    <p class="empty" id="empty" hidden></p>
   </section>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+  <section id="panelFav" role="tabpanel" aria-labelledby="tabFav" hidden>
+    <div class="cards" id="favList"></div>
+    <p class="empty" id="favEmpty" hidden>아직 찜한 저장소가 없습니다. 결과 카드에서 ‘★ 찜하기’를 눌러 두면 여기에 모입니다.</p>
+  </section>
+
+  <footer class="foot">
+    <p>원하는 저장소가 있으시면 링크를 복사해 채팅에 보내 주세요. <b>4-1-6</b> 스킬로 쉽게 설명하고 설치법 <code>.txt</code>로 정리해 드립니다.</p>
+    <a class="promptbtn" href="prompt:깃허브 검색 자판기에서 찾은 저장소 사용법을 쉽게 알려 줘">피클에게 사용법 묻기</a>
+  </footer>
+
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 추천 20곳의 ‘깃허브 열기’ 주소를 파일에 글로 적어 둔다.
+     (피클 앱은 파일에 적힌 http 링크만 밖으로 열어 준다. 검색 결과는 화면에서 만든 링크라
+      앱에서 열리지 않으면 카드 아래 ‘주소 복사·길게 눌러 복사’로 대신한다.) -->
+<div id="staticLinks" hidden aria-hidden="true">
+  <a data-fn="n8n-io/n8n" href="https://github.com/n8n-io/n8n" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="ollama/ollama" href="https://github.com/ollama/ollama" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="langchain-ai/langchain" href="https://github.com/langchain-ai/langchain" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="FreeCAD/FreeCAD" href="https://github.com/FreeCAD/FreeCAD" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="KiCad/kicad-source-mirror" href="https://github.com/KiCad/kicad-source-mirror" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="mozman/ezdxf" href="https://github.com/mozman/ezdxf" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="thiagoralves/OpenPLC_v3" href="https://github.com/thiagoralves/OpenPLC_v3" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="espressif/arduino-esp32" href="https://github.com/espressif/arduino-esp32" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="platformio/platformio-core" href="https://github.com/platformio/platformio-core" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="farmOS/farmOS" href="https://github.com/farmOS/farmOS" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="openai/whisper" href="https://github.com/openai/whisper" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="FFmpeg/FFmpeg" href="https://github.com/FFmpeg/FFmpeg" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="rany2/edge-tts" href="https://github.com/rany2/edge-tts" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="jianchang512/pyvideotrans" href="https://github.com/jianchang512/pyvideotrans" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="public-apis/public-apis" href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="yt-dlp/yt-dlp" href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="fastapi/fastapi" href="https://github.com/fastapi/fastapi" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="gyoogle/tech-interview-for-developer" href="https://github.com/gyoogle/tech-interview-for-developer" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="konlpy/konlpy" href="https://github.com/konlpy/konlpy" target="_blank" rel="noopener">깃허브 열기</a>
+  <a data-fn="kakao/khaiii" href="https://github.com/kakao/khaiii" target="_blank" rel="noopener">깃허브 열기</a>
+</div>
+
+<script>
+(function(){
+'use strict';
+var FAV_PREFIX = 'gh_fav:';
+var INIT = null;
+var CAT_MAP = {};
+var ITEMS = {};
+var tab = 'search';
+var cur = {q:'', cat:'', sort:'stars', lang:''};
+var view = {mode:'rec', items:[], page:1, total:0, canMore:false};
+var toastTimer = null;
+var MAX_PAGE = 5;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmtNum(n){
+  var v = Number(n || 0);
+  try { return v.toLocaleString('ko-KR'); } catch(e){ return String(v); }
+}
+function catLabel(id){
+  var c = CAT_MAP[id];
+  return c ? (c.emoji + ' ' + c.name) : '';
+}
+function licLabel(x){
+  if(!x) return '라이선스 표기 없음';
+  if(x === 'NOASSERTION' || x === 'OTHER') return '라이선스 원문 확인';
+  return x;
+}
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+function storeGet(k){
+  try { return window.localStorage.getItem(k); } catch(e){ return null; }
+}
+function storeSet(k, v){
+  try { window.localStorage.setItem(k, v); return true; } catch(e){ return false; }
+}
+function storeDel(k){
+  try { window.localStorage.removeItem(k); } catch(e){}
+}
+
+/* ── 찜 (저장소별 개별 키: gh_fav:<full_name>) ── */
+function isFav(fn){ return storeGet(FAV_PREFIX + fn) !== null; }
+function loadFavs(){
+  var out = [];
+  try {
+    for(var i = 0; i < window.localStorage.length; i++){
+      var k = window.localStorage.key(i);
+      if(k && k.indexOf(FAV_PREFIX) === 0){
+        try {
+          var o = JSON.parse(window.localStorage.getItem(k));
+          if(o && o.full_name) out.push(o);
+        } catch(e){}
+      }
+    }
+  } catch(e){}
+  out.sort(function(a, b){ return (b.saved_at || 0) - (a.saved_at || 0); });
+  return out;
+}
+function updateFavCount(n){
+  if(typeof n !== 'number') n = loadFavs().length;
+  $('favCount').textContent = String(n);
+}
+
+var STATIC_OPEN = {};
+function collectStaticOpen(){
+  var box = $('staticLinks');
+  if(!box) return;
+  var as = box.querySelectorAll('a[data-fn]');
+  for(var i = 0; i < as.length; i++){
+    var a = as[i].cloneNode(true);
+    a.className = 'open';
+    STATIC_OPEN[as[i].getAttribute('data-fn')] = a.outerHTML;
+  }
+}
+
+/* ── 카드 HTML ── */
+function cardHTML(it, kind){
+  ITEMS[it.full_name] = it;
+  var fav = isFav(it.full_name);
+  var url = it.html_url || ('https://github.com/' + it.full_name);
+  var owner = it.owner || it.full_name.split('/')[0];
+  var name = it.name || it.full_name.split('/').slice(1).join('/');
+  var h = '<article class="card" data-fn="' + esc(it.full_name) + '">';
+  h += '<h3 class="repo"><span class="owner">' + esc(owner) + '/</span>' + esc(name) + '</h3>';
+  if(kind === 'rec' && it.cat && CAT_MAP[it.cat]){
+    h += '<p class="catlabel">' + esc(catLabel(it.cat)) + '</p>';
+  }
+  if(it.ko_hint) h += '<p class="hint">' + esc(it.ko_hint) + '</p>';
+  if(it.description) h += '<p class="desc">' + esc(it.description) + '</p>';
+  if(kind === 'rec' && (it.purpose || it.for_whom)){
+    h += '<p class="use">';
+    if(it.purpose) h += '<b>쓰임</b>' + esc(it.purpose);
+    if(it.purpose && it.for_whom) h += '<br>';
+    if(it.for_whom) h += '<b>이런 분께</b>' + esc(it.for_whom);
+    h += '</p>';
+  }
+  var facts = ['<span><b class="star">★ ' + esc(fmtNum(it.stars)) + '</b></span>'];
+  if(it.language) facts.push('<span>' + esc(it.language) + '</span>');
+  facts.push('<span>' + esc(licLabel(it.license)) + '</span>');
+  if(it.updated_at) facts.push('<span>' + esc(String(it.updated_at).slice(0, 10)) + ' 업데이트</span>');
+  h += '<p class="facts">' + facts.join('') + '</p>';
+  if(it.topics && it.topics.length){
+    h += '<p class="topics">주제: ' + esc(it.topics.join(', ')) + '</p>';
+  }
+  h += '<div class="acts">';
+  var openHTML = STATIC_OPEN[it.full_name]
+    ? STATIC_OPEN[it.full_name]
+    : ('<a class="open" href="' + esc(url) + '" target="_blank" rel="noopener">깃허브 열기</a>');
+  h += openHTML;
+  h += '<button type="button" class="fav" data-act="fav" data-fn="' + esc(it.full_name) + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '★ 찜함' : '★ 찜하기') + '</button>';
+  h += '</div>';
+  h += '<div class="urlrow"><span class="u" title="길게 눌러 복사">' + esc(url.replace(/^https?:\/\//, '')) + '</span>';
+  h += '<button type="button" class="copy" data-act="copy" data-url="' + esc(url) + '">복사</button></div>';
+  h += '</article>';
+  return h;
+}
+
+function toggleFav(fn, btn){
+  var item = ITEMS[fn];
+  if(!item) return;
+  var nm = item.name || fn;
+  if(isFav(fn)){
+    storeDel(FAV_PREFIX + fn);
+    toast('찜을 풀었습니다.');
+    if(view.mode === 'fav'){ renderFav(); return; }
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = '★ 찜하기';
+  } else {
+    var rec = {
+      full_name: item.full_name, owner: item.owner, name: item.name,
+      ko_hint: item.ko_hint || '', description: item.description || '',
+      stars: item.stars || 0, language: item.language || '', license: item.license || '',
+      updated_at: item.updated_at || '', topics: item.topics || [], cat: item.cat || '',
+      html_url: item.html_url || ('https://github.com/' + fn), saved_at: Date.now()
+    };
+    if(!storeSet(FAV_PREFIX + fn, JSON.stringify(rec))){
+      toast('이 화면에서는 찜을 저장하지 못했습니다.');
+      return;
+    }
+    btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = '★ 찜함';
+    toast('찜했습니다. ‘내가 찜한 곳’에서 다시 볼 수 있습니다.');
+  }
+  updateFavCount();
+}
+
+/* ── 주소 복사 ── */
+function legacyCopy(text){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e){ return false; }
+}
+function copyUrl(url, btn){
+  // 이 화면(안드로이드 웹뷰)에는 클립보드 API 가 없다. 예전 방식으로 한 번 시도하고,
+  // 안 되면 주소 글자를 선택해 두고 길게 눌러 복사하도록 안내한다.
+  if(legacyCopy(url)){
+    toast('주소를 복사했습니다. 채팅에 붙여 넣어 보내 주세요.');
+    if(btn){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1600); }
+    return;
+  }
+  var u = btn && btn.parentNode ? btn.parentNode.querySelector('.u') : null;
+  if(u && window.getSelection && document.createRange){
+    try {
+      var r = document.createRange(); r.selectNodeContents(u);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch(e){}
+  }
+  toast('주소 글자를 길게 눌러 ‘복사’를 누르면 복사됩니다.');
+}
+
+/* ── 화면 그리기 ── */
+function setEmpty(msg){
+  var el = $('empty');
+  if(msg){ el.textContent = msg; el.hidden = false; } else { el.textContent = ''; el.hidden = true; }
+}
+
+function renderRec(){
+  view.mode = 'rec';
+  var items = (INIT.recommended || []).filter(function(it){
+    return !cur.lang || it.language === cur.lang;
+  });
+  items.sort(function(a, b){
+    if(cur.sort === 'updated') return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+    return (b.stars || 0) - (a.stars || 0);
+  });
+  view.items = items; view.page = 1; view.total = items.length; view.canMore = false;
+  $('list').innerHTML = items.map(function(it){ return cardHTML(it, 'rec'); }).join('');
+  $('more').hidden = true;
+  var m = [];
+  m.push('추천 저장소 <b>' + items.length + '곳</b>');
+  if(cur.lang) m.push('언어 <b>' + esc(cur.lang) + '</b>');
+  m.push(cur.sort === 'updated' ? '최근 업데이트순' : '인기순 ★');
+  m.push('<span class="src">2026-12-27 기준</span>');
+  $('meta').innerHTML = m.join(' · ');
+  $('notice').hidden = true;
+  if(!items.length){
+    setEmpty('추천 목록에는 ‘' + (cur.lang || '') + '’ 언어 저장소가 없습니다. 분야 버튼을 누르면 깃허브에서 바로 찾아 드립니다.');
+  } else {
+    setEmpty('');
+  }
+}
+
+function searchMeta(data){
+  var bits = [];
+  if(data.q) bits.push('‘' + esc(data.q) + '’');
+  if(data.query_used && data.query_used !== data.q) bits.push('깃허브 검색어 <b>' + esc(data.query_used) + '</b>');
+  if(data.cat && CAT_MAP[data.cat]) bits.push('분야 <b>' + esc(catLabel(data.cat)) + '</b>');
+  if(data.lang) bits.push('언어 <b>' + esc(data.lang) + '</b>');
+  if(data.source === 'seed'){
+    bits.push('추천 대체 <b>' + view.items.length + '곳</b>');
+  } else {
+    bits.push('전체 <b>' + fmtNum(data.total) + '</b>곳 중 <b>' + view.items.length + '</b>곳');
+  }
+  bits.push(data.sort === 'updated' ? '최근 업데이트순' : '인기순 ★');
+  var srcName = data.source === 'github' ? '지금 깃허브에서 찾음'
+              : data.source === 'cache' ? '저장해 둔 최근 결과'
+              : data.source === 'stale' ? '저장해 둔 지난 결과' : '추천 목록';
+  bits.push('<span class="src">' + srcName + '</span>');
+  if(data.fetched_at) bits.push('<span class="src">' + esc(data.fetched_at) + '</span>');
+  return bits.join(' · ');
+}
+
+function showNotice(data){
+  var el = $('notice');
+  if(data.message){
+    el.hidden = false; el.className = 'notice'; el.textContent = data.message;
+  } else if(data.note){
+    el.hidden = false; el.className = 'notice tip'; el.textContent = data.note;
+  } else {
+    el.hidden = true; el.textContent = '';
+    el.className = 'notice';
+  }
+}
+
+function showResult(data, append){
+  view.mode = 'search';
+  var incoming = data.items || [];
+  // ‘더 보기’ 중 실패해서 추천 목록으로 대신 채워진 경우: 기존 결과는 그대로 두고 안내만 띄운다
+  if(append && data.source === 'seed' && view.items.length){
+    return false;
+  }
+  view.items = append ? view.items.concat(incoming) : incoming.slice();
+  view.page = data.page || 1;
+  view.total = data.total || 0;
+  view.canMore = (data.source === 'github' || data.source === 'cache' || data.source === 'stale')
+                 && view.items.length < view.total && view.page < MAX_PAGE;
+  $('list').innerHTML = view.items.map(function(it){ return cardHTML(it, 'search'); }).join('');
+  $('more').hidden = !view.canMore;
+  if(!view.items.length){
+    setEmpty('조건에 맞는 저장소를 찾지 못했습니다. 다른 낱말로 찾아보시거나 분야 버튼을 눌러 보세요.');
+  } else {
+    setEmpty('');
+  }
+  return true;
+}
+
+function renderFav(){
+  view.mode = 'fav';
+  var favs = loadFavs();
+  favs.forEach(function(f){ ITEMS[f.full_name] = f; });
+  $('favList').innerHTML = favs.map(function(it){ return cardHTML(it, 'fav'); }).join('');
+  $('favEmpty').hidden = favs.length > 0;
+  $('more').hidden = true;
+  updateFavCount(favs.length);
+}
+
+/* ── 서버 검색 ── */
+function runSearch(page, append){
+  var q = (cur.q || '').trim();
+  if(!q && !cur.cat){ saveLast(); renderRec(); return; }
+  var url = 'api/search?q=' + encodeURIComponent(q)
+          + '&cat=' + encodeURIComponent(cur.cat || '')
+          + '&sort=' + encodeURIComponent(cur.sort || 'stars')
+          + '&lang=' + encodeURIComponent(cur.lang || '')
+          + '&page=' + encodeURIComponent(page || 1);
+  $('go').disabled = true; $('go').textContent = '찾는 중';
+  if(!append) $('meta').innerHTML = '깃허브에서 찾는 중입니다…';
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 9500);
+  fetch(url, ctrl ? {signal: ctrl.signal} : {}).then(function(r){
+    return r.json();
+  }).then(function(data){
+    clearTimeout(timer);
+    $('go').disabled = false; $('go').textContent = '찾기';
+    if(!data || !data.ok) throw new Error('bad');
+    var drawn = showResult(data, append);
+    if(drawn){
+      $('meta').innerHTML = searchMeta(data);
+      showNotice(data);
+      saveLast();
+    } else {
+      var nn = $('notice');
+      nn.hidden = false; nn.className = 'notice';
+      nn.textContent = data.message || '더 불러오지 못했습니다. 잠시 뒤 ‘다른 결과 더 보기’를 다시 눌러 주세요.';
+    }
+  }).catch(function(){
+    clearTimeout(timer);
+    $('go').disabled = false; $('go').textContent = '찾기';
+    var el = $('notice');
+    el.hidden = false; el.className = 'notice';
+    if(append && view.mode === 'search' && view.items.length){
+      el.textContent = '더 불러오지 못했습니다. 잠시 뒤 ‘다른 결과 더 보기’를 다시 눌러 주세요.';
+      return;
+    }
+    el.textContent = '잠시 응답이 늦어 깃허브 검색 결과를 받지 못했습니다. 추천 저장소에서 골라 보여 드립니다. 잠시 뒤 다시 눌러 주세요.';
+    var items = (INIT.recommended || []).filter(function(it){ return !cur.cat || it.cat === cur.cat; });
+    if(!items.length) items = (INIT.recommended || []).slice();
+    view.mode = 'search'; view.items = items.slice(); view.page = 1; view.total = items.length; view.canMore = false;
+    $('list').innerHTML = items.map(function(it){ return cardHTML(it, 'rec'); }).join('');
+    $('more').hidden = true; setEmpty('');
+    $('meta').innerHTML = '추천 대체 <b>' + items.length + '</b>곳 · 인기순 ★';
+  });
+}
+
+/* ── 화면 상태 ── */
+function setTab(t){
+  tab = t;
+  $('tabSearch').setAttribute('aria-selected', t === 'search' ? 'true' : 'false');
+  $('tabFav').setAttribute('aria-selected', t === 'fav' ? 'true' : 'false');
+  $('panelSearch').hidden = t !== 'search';
+  $('panelFav').hidden = t !== 'fav';
+  try { sessionStorage.setItem('ghv_tab', t); } catch(e){}
+  if(t === 'fav') renderFav();
+}
+function syncControls(){
+  var cats = $('cats').querySelectorAll('.cat');
+  for(var i = 0; i < cats.length; i++){
+    cats[i].setAttribute('aria-pressed', cats[i].getAttribute('data-cat') === cur.cat ? 'true' : 'false');
+  }
+  var ss = $('sorts').querySelectorAll('button');
+  for(var j = 0; j < ss.length; j++){
+    ss[j].setAttribute('aria-pressed', ss[j].getAttribute('data-sort') === cur.sort ? 'true' : 'false');
+  }
+  $('lang').value = cur.lang || '';
+}
+function saveLast(){
+  try { sessionStorage.setItem('ghv_last', JSON.stringify(cur)); } catch(e){}
+}
+
+function buildControls(){
+  CAT_MAP = {};
+  (INIT.categories || []).forEach(function(c){ CAT_MAP[c.id] = c; });
+
+  var qw = INIT.quick_words || [];
+  var qh = qw.map(function(w){
+    return '<button type="button" data-word="' + esc(w) + '">' + esc(w) + '</button>';
+  }).join('');
+  $('quick').innerHTML = qw.length ? ('<span class="lb">자주 찾는 말</span>' + qh) : '';
+
+  $('cats').innerHTML = (INIT.categories || []).map(function(c){
+    return '<button type="button" class="cat" data-cat="' + esc(c.id) + '" aria-pressed="false" title="' + esc(c.desc || '') + '">'
+         + esc(c.emoji + ' ' + c.name) + '</button>';
+  }).join('');
+
+  $('sorts').innerHTML = (INIT.sorts || [{id:'stars', name:'인기순 ★'}, {id:'updated', name:'최근 업데이트순'}]).map(function(s){
+    return '<button type="button" data-sort="' + esc(s.id) + '" aria-pressed="false">' + esc(s.name) + '</button>';
+  }).join('');
+
+  var langs = INIT.languages || [''];
+  $('lang').innerHTML = langs.map(function(l){
+    return '<option value="' + esc(l) + '">' + esc(l === '' ? '전체 언어' : l) + '</option>';
+  }).join('');
+}
+
+function bindEvents(){
+  $('tabSearch').addEventListener('click', function(){ setTab('search'); });
+  $('tabFav').addEventListener('click', function(){ setTab('fav'); });
+
+  $('searchForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    cur.q = $('q').value.trim();
+    if(!cur.q && !cur.cat){
+      toast('검색어를 입력하시거나 분야 버튼을 눌러 주세요.');
+      saveLast(); renderRec();
+      return;
+    }
+    runSearch(1, false);
+  });
+
+  $('quick').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-word]');
+    if(!b) return;
+    cur.q = b.getAttribute('data-word');
+    cur.cat = '';
+    $('q').value = cur.q;
+    syncControls();
+    setTab('search');
+    runSearch(1, false);
+  });
+
+  $('cats').addEventListener('click', function(e){
+    var b = e.target.closest('.cat');
+    if(!b) return;
+    var id = b.getAttribute('data-cat');
+    cur.cat = (cur.cat === id) ? '' : id;
+    cur.q = $('q').value.trim();
+    syncControls();
+    if(!cur.q && !cur.cat){ saveLast(); renderRec(); return; }
+    runSearch(1, false);
+  });
+
+  $('sorts').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-sort]');
+    if(!b) return;
+    cur.sort = b.getAttribute('data-sort');
+    syncControls();
+    if(view.mode === 'search' && (($('q').value.trim()) || cur.cat)) runSearch(1, false);
+    else if(view.mode !== 'fav') renderRec();
+  });
+
+  $('lang').addEventListener('change', function(){
+    cur.lang = $('lang').value || '';
+    cur.q = $('q').value.trim();
+    if(cur.q || cur.cat) runSearch(1, false);
+    else { saveLast(); renderRec(); }
+  });
+
+  $('more').addEventListener('click', function(){
+    if(view.mode === 'search' && view.canMore) runSearch(view.page + 1, true);
+  });
+
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!t) return;
+    var act = t.getAttribute('data-act');
+    if(act === 'fav') toggleFav(t.getAttribute('data-fn'), t);
+    else if(act === 'copy') copyUrl(t.getAttribute('data-url'), t);
+  });
+}
+
+function boot(){
+  collectStaticOpen();
+  buildControls();
+  bindEvents();
+  updateFavCount();
+
+  // 이전 화면 상태 되살리기 (기기 안에서만 · sessionStorage)
+  try {
+    var t = sessionStorage.getItem('ghv_tab');
+    if(t === 'fav') setTab('fav'); else setTab('search');
+    var lj = sessionStorage.getItem('ghv_last');
+    if(lj){
+      var l = JSON.parse(lj);
+      if(l && typeof l === 'object'){
+        cur.q = typeof l.q === 'string' ? l.q : '';
+        cur.cat = typeof l.cat === 'string' ? l.cat : '';
+        cur.sort = (l.sort === 'updated') ? 'updated' : 'stars';
+        cur.lang = typeof l.lang === 'string' ? l.lang : '';
+      }
+    }
+  } catch(e){ setTab('search'); }
+
+  $('q').value = cur.q || '';
+  syncControls();
+  if(cur.q || cur.cat) runSearch(1, false);
+  else renderRec();
+}
+
+function start(){
+  var raw = window.initialData;
+  if(raw){
+    try { INIT = (typeof raw === 'string') ? JSON.parse(raw) : raw; } catch(e){ INIT = null; }
+  }
+  if(INIT && INIT.recommended){ boot(); return; }
+  $('meta').textContent = '준비하고 있습니다…';
+  fetch('api/load').then(function(r){ return r.json(); }).then(function(d){
+    INIT = (d && d.ok) ? d : {recommended:[], categories:[], sorts:[], languages:[''], quick_words:[]};
+    boot();
+  }).catch(function(){
+    INIT = {recommended:[], categories:[], sorts:[], languages:[''], quick_words:[]};
+    boot();
+    setEmpty('지금은 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
+  });
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+})();
+</script>
 </body>
 </html>

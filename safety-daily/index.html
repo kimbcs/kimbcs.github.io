@@ -1,17 +1,330 @@
-<!DOCTYPE html>
-<html lang="ko">
+<!doctype html>
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>매일 전기·생활 안전 상식 — 세종 똑순이</title>
-<meta name="description" content="아침마다 3문제면, 안전 상식이 몸에 붙습니다.">
+<meta name="color-scheme" content="light dark">
+<title>매일 전기·생활 안전 상식</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   《매일 전기·생활 안전 상식》 — 화면의 틀
+   이 화면이 될 수 있는 것 셋:
+   (1) 아침 신문 퀴즈 면 — 검은 제호, 가는 칸 선, 빨간 '정답' 도장.
+   (2) 현장 소장의 주머니 생활 수첩 — 따뜻한 크림색 종이, 줄 노트,
+       노란 형광펜으로 밑줄 친 '현장 한마디'.
+   (3) 벽에 건 일일 달력 — 매일 한 칸씩 찍는 출석 도장.
+   고른 것: (1)+(2) — 신문처럼 정갈하고, 수첩처럼 따뜻하게.
+   바탕색: 아침 종이(#f2ecdd) / 밤에는 책상 스탠드 아래 먹지(#14120d).
+   놓는 법: 카드 한 장이 종이 한 장. 그라데이션·유리질·반투명 없음.
+   색은 먹·종이·빨간 도장·노란 형광펜 네 가지뿐.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --ui:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --display:"Hahmlet",Georgia,"Noto Serif KR","Noto Serif CJK KR",serif;
+
+  --paper:#f2ecdd; --sheet:#fffdf5; --sheet-2:#f8f3e6;
+  --ink:#1a1813; --ink-2:#403b31; --muted:#5c5648;
+  --rule:#c9bfa8; --rule-strong:#1a1813;
+  --accent:#a5301a; --accent-ink:#fffdf5;
+  --good:#17603a; --good-bg:#e2efe3; --good-line:#17603a;
+  --bad:#9e2417; --bad-bg:#f6e3dd; --bad-line:#9e2417;
+  --mark:#f3d879; --mark-ink:#1a1813;
+  --btn-bg:#1a1813; --btn-ink:#fffdf5;
+  --chip:#efe9da;
+  --focus:#1d4f91;
+  --shadow:0 1px 0 rgba(26,24,19,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#14120d; --sheet:#1f1c15; --sheet-2:#191710;
+    --ink:#f4eedf; --ink-2:#d8d0bd; --muted:#b7ae99;
+    --rule:#3d382d; --rule-strong:#efe7d2;
+    --accent:#ff9d7e; --accent-ink:#1a130f;
+    --good:#8ed7a5; --good-bg:#14301f; --good-line:#8ed7a5;
+    --bad:#ffa594; --bad-bg:#381b15; --bad-line:#ffa594;
+    --mark:#6d5917; --mark-ink:#fdf7e2;
+    --btn-bg:#f4eedf; --btn-ink:#1a1813;
+    --chip:#2a261d;
+    --focus:#9cc2ff;
+    --shadow:0 1px 0 rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:17px;background:var(--paper);-webkit-text-size-adjust:100%}
+html.big{font-size:20px}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--ui);line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+#app{max-width:33rem;margin:0 auto;padding:0 1rem calc(2.2rem + env(safe-area-inset-bottom))}
+
+/* ── 제호(머리말) ── */
+.masthead{padding-top:calc(.9rem + env(safe-area-inset-top))}
+.mast-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.brand{display:flex;align-items:center;gap:.4rem;flex:1;min-width:0}
+.brand svg{flex:none;color:var(--accent)}
+.brand h1{
+  font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.2;
+  letter-spacing:-.02em;color:var(--ink);white-space:normal;word-break:keep-all;
+}
+.font-btn{
+  flex:none;min-width:3.1rem;height:2.75rem;padding:0 .55rem;
+  border:1.5px solid var(--rule-strong);background:var(--sheet);color:var(--ink);
+  border-radius:.4rem;font-weight:800;font-size:1rem;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:.25rem;
+  box-shadow:var(--shadow);
+}
+.font-btn:active{transform:translateY(1px)}
+.font-btn .small{font-size:.72rem;color:var(--muted);font-weight:700}
+.mast-rule{height:.42rem;border-top:3px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);margin-top:.55rem}
+.dateline{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.4rem .1rem .5rem;border-bottom:1px solid var(--rule)}
+.dateline span:first-child{font-size:.86rem;color:var(--ink-2);font-weight:600}
+.dateline span:last-child{font-size:.86rem;color:var(--accent);font-weight:800;white-space:nowrap}
+
+main{display:block}
+
+/* ── 공통 ── */
+.sheet{
+  background:var(--sheet);border:1.5px solid var(--rule-strong);border-radius:.5rem;
+  padding:1rem;margin-top:1rem;box-shadow:var(--shadow);
+}
+.sheet-soft{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:.5rem;
+  padding:1rem;margin-top:1rem;
+}
+.kicker{
+  display:inline-block;font-size:.82rem;font-weight:800;color:var(--accent);
+  border-bottom:2px solid var(--accent);padding-bottom:.12rem;letter-spacing:.02em;
+}
+.h2{font-family:var(--display);font-weight:800;font-size:1.28rem;line-height:1.3;margin-top:.35rem}
+.small{font-size:.86rem;color:var(--muted)}
+.rule{height:1px;background:var(--rule);border:0;margin:.85rem 0}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+  width:100%;min-height:3.25rem;padding:.7rem 1rem;
+  border-radius:.45rem;border:1.5px solid var(--btn-bg);
+  background:var(--btn-bg);color:var(--btn-ink);
+  font-weight:800;font-size:1.05rem;line-height:1.3;cursor:pointer;text-align:center;
+  text-decoration:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--sheet);color:var(--ink);border-color:var(--rule-strong)}
+.btn.soft{background:var(--sheet-2);color:var(--ink);border-color:var(--rule)}
+.btn + .btn{margin-top:.6rem}
+
+/* ── 홈 ── */
+.today-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem}
+.today-progress{
+  flex:none;display:flex;align-items:center;justify-content:center;
+  min-width:3.6rem;height:3.6rem;border:2px solid var(--rule-strong);border-radius:50%;
+  font-weight:800;font-size:1rem;color:var(--ink);background:var(--sheet-2);
+  font-variant-numeric:tabular-nums;
+}
+.today-note{margin-top:.55rem;font-size:.95rem;color:var(--ink-2)}
+.today-block .btn{margin-top:.9rem}
+
+.stamp-block{margin-top:1.15rem}
+.stamp-title{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.stamp-title strong{font-size:1rem}
+.stamp-row{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin-top:.55rem}
+.stamp-cell{
+  border:1.5px dashed var(--rule);border-radius:.4rem;background:var(--sheet-2);
+  padding:.35rem .05rem .4rem;text-align:center;min-height:4.45rem;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.1rem;
+}
+.stamp-cell .wd{font-size:.72rem;color:var(--muted);font-weight:700;line-height:1.2}
+.stamp-cell .dt{font-size:.92rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.stamp-cell.today{border-color:var(--rule-strong);border-style:solid}
+.stamp-cell .mark{
+  margin-top:.08rem;width:1.7rem;height:1.7rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.56rem;font-weight:800;line-height:1;color:var(--accent);
+  border:2px solid var(--accent);transform:rotate(-8deg);
+}
+.stamp-cell .mark.on{background:var(--sheet);}
+.stamp-cell .blank{width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid var(--rule);margin-top:.08rem}
+
+.practice-block{margin-top:.2rem}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.75rem}
+.cat-btn{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.15rem;
+  min-height:3.9rem;padding:.65rem .8rem;text-align:left;
+  background:var(--sheet);border:1.5px solid var(--rule-strong);border-radius:.45rem;cursor:pointer;
+}
+.cat-btn strong{font-size:1rem;line-height:1.3}
+.cat-btn span{font-size:.8rem;color:var(--muted);font-weight:600}
+.cat-btn:active{transform:translateY(1px)}
+
+.safety{
+  margin-top:1.1rem;background:var(--sheet-2);border:1px solid var(--rule);
+  border-left:5px solid var(--accent);border-radius:.3rem;padding:.8rem .9rem;
+}
+.safety strong{display:block;font-size:.95rem;margin-bottom:.2rem}
+.safety p{font-size:.86rem;color:var(--ink-2);line-height:1.55}
+
+/* ── 퀴즈 ── */
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.85rem}
+.quit-btn{
+  min-height:2.75rem;padding:0 .7rem;border:1px solid var(--rule);background:var(--sheet);
+  border-radius:.4rem;font-size:.92rem;font-weight:700;color:var(--ink-2);cursor:pointer;
+}
+.quiz-count{font-weight:800;font-size:1rem;font-variant-numeric:tabular-nums}
+.quiz-tags{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}
+.tag{
+  display:inline-block;font-size:.8rem;font-weight:800;padding:.2rem .55rem;border-radius:.25rem;
+  background:var(--chip);color:var(--ink-2);border:1px solid var(--rule);
+}
+.tag.diff{border-style:dashed}
+.progress-track{height:6px;background:var(--rule);border-radius:3px;margin-top:.7rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;width:0;transition:width .25s ease}
+.q-card{margin-top:.85rem}
+.q-no{font-family:var(--display);font-size:1rem;color:var(--accent);font-weight:800}
+.q-text{font-size:1.3rem;font-weight:800;line-height:1.48;margin-top:.25rem;letter-spacing:-.01em;word-break:keep-all}
+
+.opts{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+.opts.ox{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;width:100%;min-height:3.55rem;
+  padding:.7rem .85rem;text-align:left;cursor:pointer;
+  background:var(--sheet);border:1.5px solid var(--rule-strong);border-radius:.45rem;
+  font-size:1.06rem;font-weight:700;line-height:1.45;color:var(--ink);word-break:keep-all;
+}
+.opt:active{transform:translateY(1px)}
+.opt .num{
+  flex:none;width:1.9rem;height:1.9rem;border-radius:50%;border:1.5px solid var(--rule-strong);
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;
+  background:var(--sheet-2);color:var(--ink);
+}
+.opts.ox .opt{justify-content:center;min-height:4.4rem;font-size:1.35rem;font-weight:800}
+.opts.ox .opt .num{display:none}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--good-line);background:var(--good-bg);color:var(--good)}
+.opt.correct .num{border-color:var(--good-line);background:var(--good-line);color:var(--sheet)}
+.opt.wrong{border-color:var(--bad-line);background:var(--bad-bg);color:var(--bad)}
+.opt.wrong .num{border-color:var(--bad-line);background:var(--bad-line);color:var(--sheet)}
+.opt.dim{opacity:.55}
+.opt .mark-lbl{margin-left:auto;font-size:.8rem;font-weight:800;white-space:nowrap;flex:none}
+
+.feedback{margin-top:1rem;border-top:3px double var(--rule-strong);padding-top:.85rem}
+.fb-head{display:flex;align-items:center;gap:.55rem;font-size:1.18rem;font-weight:800}
+.fb-head.ok{color:var(--good)} .fb-head.no{color:var(--bad)}
+.fb-seal{
+  flex:none;width:2.5rem;height:2.5rem;border-radius:50%;border:2.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:900;
+  transform:rotate(-8deg);
+}
+.fb-explain{margin-top:.7rem;font-size:1.02rem;line-height:1.68;color:var(--ink);white-space:pre-line;word-break:keep-all}
+.fb-answer{margin-top:.45rem;font-size:.95rem;color:var(--ink-2);font-weight:700}
+.tip{
+  margin-top:.8rem;position:relative;background:var(--mark);color:var(--mark-ink);
+  padding:.7rem .85rem .75rem;border-radius:.35rem;font-size:.98rem;line-height:1.55;
+  font-weight:600;word-break:keep-all;
+}
+.tip b{display:block;font-size:.8rem;font-weight:900;letter-spacing:.02em;margin-bottom:.15rem;opacity:.85}
+.q-safety{margin-top:.75rem;font-size:.82rem;color:var(--muted);line-height:1.5}
+.next-wrap{margin-top:1rem}
+
+/* ── 결과 ── */
+.result-head{margin-top:.9rem}
+.score-card{
+  margin-top:.8rem;background:var(--sheet);border:2px solid var(--rule-strong);border-radius:.5rem;
+  padding:1.1rem 1rem;position:relative;box-shadow:var(--shadow);
+}
+.score-card .kicker{font-size:.8rem}
+.score-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.35rem}
+.score-num{font-family:var(--display);font-weight:800;font-size:2.7rem;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score-num small{font-size:1.15rem;font-weight:800;color:var(--muted);margin-left:.2rem}
+.score-comment{font-size:1rem;font-weight:700;color:var(--ink-2);line-height:1.5;text-align:right;word-break:keep-all}
+.score-stamp{
+  position:absolute;right:.9rem;top:-.85rem;transform:rotate(-7deg);
+  border:2.5px solid var(--accent);color:var(--accent);background:var(--sheet);
+  border-radius:.3rem;padding:.12rem .5rem;font-family:var(--display);font-weight:800;font-size:.95rem;letter-spacing:.08em;
+}
+.review-list{margin-top:.15rem}
+.review-item{padding:.75rem 0;border-bottom:1px solid var(--rule)}
+.review-item:last-child{border-bottom:0;padding-bottom:.2rem}
+.review-top{display:flex;align-items:flex-start;gap:.5rem}
+.review-mark{flex:none;width:1.55rem;height:1.55rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;border:2px solid currentColor;margin-top:.1rem}
+.review-mark.ok{color:var(--good)} .review-mark.no{color:var(--bad)}
+.review-q{font-size:.97rem;font-weight:700;line-height:1.5;word-break:keep-all}
+.review-a{margin:.3rem 0 0 2.05rem;font-size:.88rem;color:var(--ink-2);line-height:1.5;word-break:keep-all}
+.review-a b{color:var(--good)}
+.review-a .miss{color:var(--bad)}
+.result-actions{margin-top:1rem}
+.share-anchor{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:3.25rem;padding:.7rem 1rem;
+  border-radius:.45rem;border:1.5px solid var(--rule-strong);background:var(--sheet);color:var(--ink);
+  font-weight:800;font-size:1.05rem;text-decoration:none;cursor:pointer;
+}
+.share-anchor:active{transform:translateY(1px)}
+
+/* ── 토스트·복사 대체 창 ── */
+#toast{
+  position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(1rem);
+  background:var(--ink);color:var(--paper);padding:.7rem 1rem;border-radius:.4rem;
+  font-size:.92rem;font-weight:700;max-width:calc(100vw - 2rem);text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:30;line-height:1.4;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.copy-overlay{
+  position:fixed;inset:0;background:rgba(10,9,6,.62);z-index:40;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+}
+.copy-sheet{background:var(--sheet);border:1.5px solid var(--rule-strong);border-radius:.6rem;width:100%;max-width:33rem;padding:1rem;max-height:80vh;overflow:auto}
+.copy-sheet h2{font-family:var(--display);font-size:1.1rem;font-weight:800}
+.copy-sheet p{font-size:.88rem;color:var(--ink-2);margin-top:.3rem}
+.copy-sheet textarea{
+  width:100%;min-height:10rem;margin-top:.7rem;padding:.7rem;border:1.5px solid var(--rule-strong);border-radius:.4rem;
+  background:var(--sheet-2);color:var(--ink);font:inherit;font-size:.95rem;line-height:1.55;resize:vertical;
+}
+.copy-sheet .btn{margin-top:.7rem}
+
+@media (min-width:700px){
+  #app{max-width:44rem;padding-left:1.4rem;padding-right:1.4rem}
+  .brand h1{font-size:1.7rem}
+  .home-cols{display:grid;grid-template-columns:1.08fr .92fr;gap:1.1rem;align-items:start}
+  .home-cols > div > .sheet-soft:first-child, .home-cols > div > .sheet:first-child{margin-top:1rem}
+  .q-text{font-size:1.42rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* 맨 아래 — 세종 똑순이 유튜브 홍보 칸 */
+.yt-promo{margin:30px 0 0;padding:16px 2px 4px;border-top:3px double var(--rule);text-align:center;font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ink)}
+.yt-promo h2{margin:0;padding:0;border:0;font-family:var(--display);font-size:24px;font-weight:800;line-height:1.25;letter-spacing:0;color:var(--ink);text-align:center}
+.yt-promo .yt-promo-d{margin:4px 0 0;padding:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--muted);word-break:keep-all}
+.yt-promo .yt-promo-go{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:520px;margin:12px auto 0;padding:8px 16px;text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:var(--accent-ink);text-decoration:none;background:var(--accent);border:2px solid var(--accent);border-radius:8px;transition:transform 100ms ease-out}
+.yt-promo .yt-promo-go:active{transform:scale(.98)}
+.yt-promo .yt-promo-go:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
+<style id="promo-css">
+.promo{margin:26px auto 0;box-sizing:border-box;width:100%;max-width:100%;padding:20px 18px 22px;background:var(--sheet);color:var(--ink);border:2px solid var(--rule);border-radius:16px;text-align:left;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;box-shadow:none}
+.promo,.promo *{box-sizing:border-box}
+.promo .kicker{margin:0 0 6px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--accent);text-align:left}
+.promo h2{margin:0 0 10px;padding:0;border:0;display:block;font-family:'Jua','Pretendard',sans-serif;font-size:25px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--ink);text-align:left;word-break:keep-all}
+.promo p{margin:0 0 14px;padding:0;font-family:inherit;font-size:16.5px;font-weight:400;line-height:1.55;color:var(--muted);word-break:keep-all}
+.promo p:last-child{margin-bottom:0}
+.promo .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px 22px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:0;text-decoration:none;text-align:center;white-space:normal}
+.promo .go.yt{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.promo .go:active{opacity:.85}
+.promo .go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<meta name="description" content="전기·생활 안전 300문항을 퀴즈로 풀고 출석 도장을 모으는 자판기.">
 <link rel="canonical" href="https://kimbcs.github.io/safety-daily/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종 똑순이 자판기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="🦺 매일 전기·생활 안전 상식">
-<meta property="og:description" content="아침마다 3문제면, 안전 상식이 몸에 붙습니다.">
+<meta property="og:title" content="🦺 매일 전기·생활 안전 상식 — 아침마다 3문제, 안전 감각 깨우기">
+<meta property="og:description" content="전기·생활 안전 300문항을 퀴즈로 풀고 출석 도장을 모으는 자판기.">
 <meta property="og:url" content="https://kimbcs.github.io/safety-daily/">
 <meta property="og:image" content="https://kimbcs.github.io/safety-daily/poster.png">
 <meta property="og:image:type" content="image/png">
@@ -19,37 +332,546 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="매일 전기·생활 안전 상식 공유 포스터">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🦺 매일 전기·생활 안전 상식">
-<meta name="twitter:description" content="아침마다 3문제면, 안전 상식이 몸에 붙습니다.">
+<meta name="twitter:title" content="🦺 매일 전기·생활 안전 상식 — 아침마다 3문제, 안전 감각 깨우기">
+<meta name="twitter:description" content="전기·생활 안전 300문항을 퀴즈로 풀고 출석 도장을 모으는 자판기.">
 <meta name="twitter:image" content="https://kimbcs.github.io/safety-daily/poster.png">
 <meta name="twitter:image:alt" content="매일 전기·생활 안전 상식 공유 포스터">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="app-page" style="--accent:#8E2B1F;--em:#1B3F73;">
-<main class="sheet">
-  <nav class="top"><a class="home" href="../"><span aria-hidden="true">←</span> 자판기 전체 보기</a><span class="brand">세종 똑순이</span></nav>
-  <figure class="poster">
-    <img src="./poster.png" width="1200" height="630" alt="매일 전기·생활 안전 상식 공유 포스터">
-  </figure>
-  <header class="intro">
-    <h1><span class="ic" aria-hidden="true">🦺</span> 매일 전기·생활 안전 상식</h1>
-    <p class="lead">아침마다 3문제면, 안전 상식이 몸에 붙습니다. 전기·생활 안전 300문항을 퀴즈로 풀고 출석 도장을 모으는 자판기.</p>
+<body>
+<div id="app">
+  <header class="masthead">
+    <div class="mast-top">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.4 1.8 3.9 13.6c-.3.4 0 .9.5.9h5.1l-1 7.5c-.1.6.7.9 1 .4l9.6-11.9c.3-.4 0-.9-.5-.9h-5.2l1-7.3c.1-.6-.7-.9-1-.5Z"/></svg>
+        <h1>매일 전기·생활 안전 상식</h1>
+      </div>
+      <button id="fontBtn" class="font-btn" type="button" aria-pressed="false" aria-label="글씨 크게 보기">
+        <span class="small" aria-hidden="true">가</span><span id="fontBtnLabel" aria-hidden="true">A+</span>
+      </button>
+    </div>
+    <div class="mast-rule" aria-hidden="true"></div>
+    <div class="dateline">
+      <span id="dateLine"></span>
+      <span id="streakLine"></span>
+    </div>
   </header>
-  <ul class="points">
-      <li>300문항 안전 퀴즈</li>
-      <li>매일 아침 3문제</li>
-      <li>출석 도장과 글자 크기 조절</li>
-  </ul>
-  <section class="promo" aria-label="세종 똑순이 소개">
-    <p class="kicker">우리 것도 한번 보세요</p>
-    <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
-    <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
-    <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
-    <p><a class="go" href="../">자판기 전체 보기 →</a></p>
-  </section>
+  <main id="main" aria-live="polite"></main>
 
-  <footer class="foot"><a href="../">세종 똑순이 자판기</a> · 자판기 전체 보기</footer>
-</main>
+<section class="promo" aria-label="세종 똑순이 소개">
+  <p class="kicker">우리 것도 한번 보세요</p>
+  <h2>매일 아침 5시 30분, 세종 똑순이 한 편</h2>
+  <p>전기·안전·생활·스마트팜 이야기를 매일 한 편씩 유튜브에 올려요. 구독해 두시면 놓치지 않아요.</p>
+  <p><a class="go yt" href="https://www.youtube.com/@kimbcs.ookorea" target="_blank" rel="noopener">유튜브 구독하기 →</a></p>
+  <p><a class="go" href="https://kimbcs.github.io/">자판기 전체 보기 →</a></p>
+</section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  "use strict";
+  var DATA = {"meta":{"title":"매일 전기·생활 안전 상식","version":"1.0","created":"2026-12-22","audience":"50·60대 아침 3문제 퀴즈","count":300,"categories":["가정 전기 안전","누전·차단기","화재·소방","계절별 안전","절전·전기요금","생활 상식"],"reviewStatus":"검수대기","safetyNotice":"전기 설비 작업은 자격을 갖춘 사람만 하세요. 작업 전 정전(차단기 내림)·검전 확인, 감전 주의.","disclaimer":"이 문항은 일반적인 전기·생활 안전 상식을 위한 교육용 자료입니다. 실제 설비 점검·수리는 자격을 갖춘 전문가에게 맡기세요."},"questions":[{"id":"A01","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"우리나라 가정의 일반 콘센트에 공급되는 전압은 대체로 몇 V일까요?","options":["220V","12V","110V","380V"],"answerIndex":0,"explanation":"우리나라 가정용 전기는 대체로 220V예요.\n미국·일본 일부는 110V를 쓰니 해외 기기를 그대로 꽂으면 안 됩니다.","fieldTip":"우리 집 콘센트는 220V입니다. 여행용 변환기만 믿고 해외 가전을 꽂지 마세요.","sourceBasis":"한국전력 주택용 전력 공급 기준(교류 220V 단상)","reviewStatus":"검수대기"},{"id":"A02","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"3구 콘센트에 있는 접지 극의 역할은 무엇일까요?","options":["전기요금을 깎아 주는 것","누전된 전류를 땅으로 흘려보내 감전·화재를 막는 것","무선 신호를 보내는 것","전기를 더 세게 보내는 것"],"answerIndex":1,"explanation":"접지는 전기 기구의 금속 몸체에 샌 전류를 안전하게 땅으로 보내요.\n그래서 세탁기·냉장고처럼 물을 쓰는 기구에 꼭 필요합니다.","fieldTip":"접지 없는 2구 콘센트에 세탁기를 억지로 꽂지 마세요. 현장에서 늘 강조하는 부분입니다.","sourceBasis":"KEC 142(접지시스템), 한국전기안전공사 생활 속 전기안전","reviewStatus":"검수대기"},{"id":"A03","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"물을 많이 쓰는 세탁기·식기세척기는 2구 콘센트에 꽂아도 접지가 필요 없다.","options":["O","X"],"answerIndex":1,"explanation":"세탁기·식기세척기는 물과 가까워 누전 위험이 커요.\n접지된 3구 콘센트와 방수 커버를 써야 감전을 줄일 수 있습니다.","fieldTip":"물 쓰는 기구는 접지부터 확인하세요. 그 한 가닥이 생명줄입니다.","sourceBasis":"KEC 142, 한국전기안전공사 가전제품 안전 사용 안내","reviewStatus":"검수대기"},{"id":"A04","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"한 콘센트나 멀티탭에 플러그를 여러 개 꽂는 '문어발식 사용'이 위험한 까닭은?","options":["전기가 여러 갈래로 나뉘어 약해지기 때문","무선 인터넷이 느려지기 때문","정해진 양보다 많은 전류가 흘러 전선과 멀티탭이 뜨거워지기 때문","전기요금이 자동으로 오르기 때문"],"answerIndex":2,"explanation":"멀티탭과 전선에는 견딜 수 있는 전류의 한계가 있어요.\n그 한계를 넘기면 뜨거워지고, 피복이 녹아 불이 붙을 수 있습니다.","fieldTip":"콘센트 하나에 기기를 몰아 꽂으면 그 열이 먼저 옵니다. 제가 현장에서 많이 본 모습입니다.","sourceBasis":"한국전기안전공사 생활 속 전기안전(문어발식 콘센트 과열 화재)","reviewStatus":"검수대기"},{"id":"A05","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"가정용 멀티탭에 '250V 16A'라고 적혀 있습니다. 220V에서 이 멀티탭에 걸리는 최대 용량은 대략 얼마일까요?","options":["약 160W","약 35,000W","약 350W","약 3,500W"],"answerIndex":3,"explanation":"전력(W)은 전압(V) × 전류(A)예요.\n220V × 16A = 3,520W이지만, 여유를 두고 이보다 적게 쓰는 게 안전합니다.","fieldTip":"드라이어나 전기히터 하나가 1,000~2,000W입니다. 표기된 정격을 한 번만 읽어 보세요.","sourceBasis":"전기용품안전기준 멀티탭 정격 표시 예시(16A 250V), 전력 P=VI 계산","reviewStatus":"검수대기"},{"id":"A06","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"대형 에어컨이나 전기히터는 어떻게 꽂아 쓰는 것이 가장 안전할까요?","options":["벽면의 단독 콘센트에 따로 꽂는다","연장선을 길게 끌어 한꺼번에 꽂는다","2구 분배기를 써서 여러 대를 함께 꽂는다","가까운 멀티탭에 다른 기기와 함께 꽂는다"],"answerIndex":0,"explanation":"에어컨·히터처럼 전기를 많이 쓰는 기기는 한 콘센트에 혼자 꽂아야 해요.\n한국전기안전공사는 벽 콘센트 하나에 대략 3,000W 이상을 몰아 쓰지 말라고 안내합니다.","fieldTip":"에어컨은 단독 콘센트, 이건 타협하지 마세요.","sourceBasis":"한국전기안전공사 초여름 전기안전 점검 안내(벽 콘센트 약 3,000W, 에어컨 단독 사용)","reviewStatus":"검수대기"},{"id":"A07","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전기포트·튀김기·전기그릴 같은 전기요리기구를 같은 멀티탭에 여러 개 꽂아 동시에 쓸 때 가장 큰 위험은?","options":["기구가 무선으로 바뀌는 것","음식이 덜 익는 것","과부하로 멀티탭과 코드가 녹아 불이 나는 것","전기요금이 줄어드는 것"],"answerIndex":2,"explanation":"전기요리기구는 하나만으로도 전기를 많이 먹어요.\n여러 개를 한 멀티탭에 꽂으면 순식간에 정격을 넘겨 과열됩니다.","fieldTip":"주방 멀티탭에는 밥솥 하나만. 다른 건 벽 콘센트로 나눠 꽂으세요.","sourceBasis":"한국전기안전공사 주방 가전 안전 사용 안내(고출력 기구 과부하)","reviewStatus":"검수대기"},{"id":"A08","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"젖은 손이나 물묻은 발로 전원 플러그를 만지면 위험한 이유는?","options":["물이 전기를 잘 통하게 해 감전 위험이 커지기 때문","플러그가 녹슬기 때문","전기요금이 더 나오기 때문","콘센트가 자동으로 잠기기 때문"],"answerIndex":0,"explanation":"물은 전기를 잘 통하게 해요.\n특히 물기 있는 욕실·주방에서 220V에 감전되면 큰 사고로 이어질 수 있습니다.","fieldTip":"콘센트 만지기 전에 손부터 말리세요. 그게 첫 번째입니다.","sourceBasis":"한국전기안전공사 생활 속 전기안전(물기 있는 장소 감전 주의)","reviewStatus":"검수대기"},{"id":"A09","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"전원 코드를 뽑을 때는 선을 잡아당겨 빨리 빼는 것이 좋다.","options":["O","X"],"answerIndex":1,"explanation":"코드를 잡아당기면 선이 끊어지거나 안쪽이 헐거워져요.\n그러다 합선·누전이 생기니 플러그 몸체를 잡고 빼야 합니다.","fieldTip":"코드가 끊어질 때까지 당기지 마세요. 플러그를 잡고 '뽁' 빼는 습관이 좋습니다.","sourceBasis":"한국전기안전공사 가전제품 사용 안전 수칙","reviewStatus":"검수대기"},{"id":"A10","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전원 코드의 겉 피복이 벗겨져 구리선이 보입니다. 가장 바른 처치는?","options":["절연 테이프를 여러 겹 감아 계속 쓴다","구리선을 비틀어 묶어서 쓴다","사용을 멈추고 코드를 교체하거나 전문가에게 맡긴다","건조한 날에만 쓰면 그대로 쓴다"],"answerIndex":2,"explanation":"피복이 벗겨진 곳은 감전과 합선의 시작이에요.\n임시 테이프는 오래 버티지 못하니 코드를 새것으로 바꾸거나 점검을 받아야 합니다.","fieldTip":"테이프로 감은 코드에서 불이 난 집을 봤습니다. 미련 없이 바꾸세요.","sourceBasis":"한국전기안전공사 전선 피복 손상 안전 수칙","reviewStatus":"검수대기"},{"id":"A11","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전선이 가구 다리 밑이나 문틈에 눌린 채 오래 쓰이면 생기는 문제는?","options":["전기요금이 할인된다","전선 색만 변할 뿐 위험은 없다","전기가 더 빨리 흐른다","피복이 갈라져 감전·합선 위험이 커진다"],"answerIndex":3,"explanation":"눌린 전선은 겉피복과 안쪽 구리선이 조금씩 상해요.\n그 틈으로 습기가 들어가면 누전이나 합선으로 이어집니다.","fieldTip":"가구 옮길 때 전선이 발밑에 깔리지 않았는지 한 번만 봐 주세요.","sourceBasis":"한국전기안전공사 전선 손상 예방 안내","reviewStatus":"검수대기"},{"id":"A12","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"벽면 콘센트 구멍 주위에 먼지와 습기가 오래 쌓이면 생길 수 있는 일은?","options":["전압이 높아진다","먼지 사이로 전류가 흘러 과열되고 불이 날 수 있다","소리만 커진다","콘센트가 저절로 청소된다"],"answerIndex":1,"explanation":"이런 현상을 '트래킹 현상'이라고 해요.\n젖은 먼지가 전류를 이어 주어 콘센트가 검게 타고 불이 날 수 있습니다.","fieldTip":"1년에 한 번은 콘센트 주위 먼지를 마른 천으로 닦아 주세요. 습기 많은 곳은 더 자주요.","sourceBasis":"한국전기안전공사 화재 원인 사례(콘센트 트래킹)","reviewStatus":"검수대기"},{"id":"A13","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"어린이가 콘센트 구멍에 젓가락이나 머리핀을 넣지 않게 하려면 어떻게 해야 할까요?","options":["그냥 두고 자주 말로만 타이른다","콘센트에 물을 뿌려 둔다","비닐로 느슨하게 덮어 둔다","콘센트 안전 덮개(캡)를 끼운다"],"answerIndex":3,"explanation":"아이들은 좁은 구멍에 물건을 넣어 보려 해요.\n안전 덮개로 막아 두면 호기심이 감전으로 이어지는 것을 막을 수 있습니다.","fieldTip":"어린 손이 닿는 높이라면 덮개 하나만 끼워도 큰 걱정이 줄어요.","sourceBasis":"한국전기안전공사 어린이 감전 예방 수칙","reviewStatus":"검수대기"},{"id":"A14","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"욕실 콘센트는 물이 튀지 않으니 방수형 커버는 씌우지 않아도 된다.","options":["O","X"],"answerIndex":1,"explanation":"욕실은 물과 전기가 가장 가까운 곳이에요.\n방수형 커버를 씌우고, 드라이어 같은 기구는 물이 직접 튀지 않는 곳에 두세요.","fieldTip":"욕실 콘센트에는 커버부터 씌우세요. 특히 아이·어르신 계신 집은 꼭이요.","sourceBasis":"KEC 234.5(욕실 등 콘센트 시설 기준), 한국전기안전공사 욕실 안전","reviewStatus":"검수대기"},{"id":"A15","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"욕실에서 드라이어를 쓰다가 콘센트에 물이 튀었다면 가장 먼저 할 일은?","options":["그냥 계속 쓴다","젖은 손으로 플러그를 뽑는다","마른 수건으로 콘센트 구멍 안까지 찔러 닦고 바로 다시 쓴다","사용을 멈추고 전원을 끈 뒤, 물기가 완전히 마르게 두고 점검받은 후 쓴다"],"answerIndex":3,"explanation":"물이 들어간 콘센트는 안쪽까지 마르는 데 시간이 걸려요.\n마른 뒤에도 이상이 없는지 확인하고, 의심되면 전문가에게 맡깁니다.","fieldTip":"물이 들어간 콘센트는 급할수록 천천히. 손은 무조건 마른 상태여야 합니다.","sourceBasis":"한국전기안전공사 욕실 전기기구 안전 수칙","reviewStatus":"검수대기"},{"id":"A16","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"분전반(두꺼비집)에 손을 대야 할 때 지켜야 할 것은?","options":["마른 손으로, 젖은 바닥을 피해 만진다","쇠막대를 넣어 차단기를 올린다","미끄러지지 않게 물에 젖은 손으로 만진다","전원이 들어온 상태에서 안쪽 배선을 직접 만진다"],"answerIndex":0,"explanation":"분전반 안에는 살아 있는 전기 부품이 있어요.\n겉의 손잡이(레버)만 마른 손으로 만지고, 안쪽 배선은 절대 만지지 않습니다.","fieldTip":"두꺼비집은 겉 손잡이만. 안쪽은 자격자 몫입니다.","sourceBasis":"한국전기안전공사 분전반 안전 수칙","reviewStatus":"검수대기"},{"id":"A17","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"이상한 타는 냄새가 나거나 콘센트에서 '지지직' 소리가 날 때 가장 먼저 할 일은?","options":["물을 부어 식힌다","그 기구를 쓰지 말고 안전하게 전원을 끈 뒤 전문가에게 점검을 의뢰한다","냄새가 날 때까지 계속 쓴다","테이프를 감고 더 세게 꽂는다"],"answerIndex":1,"explanation":"지지직 소리와 탄 냄새는 과열·합선의 신호예요.\n물을 붓거나 계속 쓰면 감전과 화재로 번질 수 있습니다.","fieldTip":"현장에서 냄새는 불이 나기 전 보내는 마지막 경고입니다. 그때 멈추세요.","sourceBasis":"한국전기안전공사 전기 화재 예방 수칙","reviewStatus":"검수대기"},{"id":"A18","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"플러그가 콘센트에 헐겁게 끼워져 자꾸 빠질 때 올바른 조치는?","options":["테이프로 플러그를 둘러 감는다","사용을 멈추고 콘센트나 플러그를 교체한다","종이를 끼워 고정한다","구부려서 억지로 꽂는다"],"answerIndex":1,"explanation":"헐거운 접촉은 전기가 오갈 때마다 불꽃(스파크)과 열을 만들어요.\n그 열이 콘센트를 녹이고 불이 붙을 수 있습니다.","fieldTip":"헐거운 콘센트는 '나중에' 하지 마세요. 그게 제일 위험합니다.","sourceBasis":"한국전기안전공사 접촉 불량 화재 예방 안내","reviewStatus":"검수대기"},{"id":"A19","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"플러그를 만졌을 때 뜨겁다면 무엇을 의심해야 할까요?","options":["과부하 또는 접촉 불량","무선 충전이 시작된 것","전기가 잘 통하는 정상 신호","전기요금 절약 효과"],"answerIndex":0,"explanation":"정상이라면 플러그가 뜨겁지 않아요.\n뜨거움은 정격을 넘었거나 접촉이 나쁘다는 신호이니 바로 사용을 멈춥니다.","fieldTip":"플러그가 따뜻하다는 말을 들으면 저는 그 즉시 빼 보라고 합니다.","sourceBasis":"한국전기안전공사 과부하·접촉 불량 안전 안내","reviewStatus":"검수대기"},{"id":"A20","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전선에 못을 박거나 압정으로 고정하는 것이 위험한 이유는?","options":["못이 절연 피복을 뚫어 감전·누전이 생길 수 있기 때문","전선 색이 변하기 때문","전선이 짧아 보이기 때문","전기가 너무 세게 흐르기 때문"],"answerIndex":0,"explanation":"못 하나가 피복과 구리선을 상하게 해요.\n그 부분에 습기가 닿으면 누전되고, 만지는 손이 감전될 수 있습니다.","fieldTip":"전선 고정은 전용 홀더로요. 못과 압정은 금지입니다.","sourceBasis":"한국전기안전공사 전선 고정 안전 안내","reviewStatus":"검수대기"},{"id":"A21","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"전기 기구를 직접 분해해 고치거나 새 배선을 끌어오는 일은 자격을 갖춘 전기 기능자만 해야 한다.","options":["O","X"],"answerIndex":0,"explanation":"전기 설비는 눈에 보이지 않는 위험이 많아요.\n자격없이 손대다 감전·화재가 나면 본인과 이웃이 모두 위험해집니다.","fieldTip":"현장 경험이 많은 사람도 늘 하는 말입니다. 전기는 아는 사람보다 자격 있는 사람이 만져야 합니다.","sourceBasis":"전기공사업법(전기공사는 등록 업체·자격자), KEC 안전 수칙","reviewStatus":"검수대기"},{"id":"A22","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"방 전등 스위치를 껐는데도 전기 작업 전에 차단기까지 내려야 하는 까닭은?","options":["스위치가 고장 나기 때문","스위치를 꺼도 다른 선에 전압이 남아 있을 수 있기 때문","차단기를 내려야 전기요금이 할인되기 때문","불을 더 밝게 켜기 위해서"],"answerIndex":1,"explanation":"가정용 스위치는 보통 한쪽 선만 끊어요.\n그래서 차단기를 내리고 검전기로 전원이 없는지 확인해야 안전합니다.","fieldTip":"전등 하나 바꿀 때도 차단기부터 내리는 게 제 습관입니다.","sourceBasis":"KEC 안전 작업(정전·검전), 한국전기안전공사 전기 작업 안전","reviewStatus":"검수대기"},{"id":"A23","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"가정에서 전기 설비를 점검하거나 고칠 때 꼭 지켜야 할 기본 수칙은?","options":["전원이 켜진 상태에서 마른 장갑만 끼고 만진다","가능하면 혼자 빠르게 끝낸다","밤에 불을 켠 채로 한다","자격을 갖춘 사람에게 맡기고, 작업 전에는 반드시 차단기를 내려 정전을 확인한다"],"answerIndex":3,"explanation":"전기 작업의 기본은 '정전·검전·자격자'예요.\n감전은 한 순간에 일어나니 직접 하지 말고 전문가를 부릅니다.","fieldTip":"감전 주의, 작업 전 정전 확인. 이 두 가지는 평생 지켜야 할 약속입니다.","sourceBasis":"KEC 안전 수칙, 전기공사업법","reviewStatus":"검수대기"},{"id":"A24","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"접지선을 가스관이나 수도관에 임의로 연결하는 것이 위험한 이유는?","options":["물이 차가워지기 때문","전기요금이 오르기 때문","감전 위험이 커지고 배관 부식 등으로 더 큰 사고가 날 수 있기 때문","접지선은 아무 곳에나 연결해도 안전하기 때문"],"answerIndex":2,"explanation":"배관은 원래 전기를 땅으로 보내는 전용 접지극이 아니에요.\n다른 집 전류가 역으로 들어오거나 배관이 부식될 수 있습니다.","fieldTip":"접지공사는 지정된 접지극으로, 자격자가 해야 합니다. 배관에 묶는 건 절대 안 됩니다.","sourceBasis":"KEC 142(접지시스템 시설), 한국전기안전공사 접지 안내","reviewStatus":"검수대기"},{"id":"A25","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"벽면 콘센트 하나에 너무 많은 기기를 꽂아 쓸 때의 안전 기준으로 알맞은 것은?","options":["기기 개수만 5개 이하면 괜찮다","10,000W까지는 한 콘센트로 괜찮다","콘센트마다 용량 제한이 없다","대략 3,000W 이상을 한 콘센트에 몰아 쓰지 않는다"],"answerIndex":3,"explanation":"한국전기안전공사는 벽 콘센트 하나가 감당하는 전력을 약 3,000W로 보고 있어요.\n전기 개수보다 소비전력 합계를 봐야 합니다.","fieldTip":"기기 수가 아니라 '와트 합계'를 보세요. 이게 핵심입니다.","sourceBasis":"한국전기안전공사 초여름 전기안전 안내(벽면 콘센트 약 3,000W)","reviewStatus":"검수대기"},{"id":"A26","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"문어발식 멀티탭 대신 안전하게 쓰는 방법은?","options":["용량 표시가 없는 제품을 고른다","가장 싼 멀티탭을 여러 개 이어 꽂는다","멀티탭에 멀티탭을 이어서 꽂는다","과부하 차단 기능이 있는 멀티탭을 쓰고 정격용량을 지킨다"],"answerIndex":3,"explanation":"과부하 차단 기능이 있으면 용량을 넘을 때 스스로 전원을 끊어요.\n멀티탭을 이어 꽂는 것도 과열의 원인이라 피해야 합니다.","fieldTip":"멀티탭은 '한 줄'로 끝내세요. 멀티탭에 멀티탭은 안 됩니다.","sourceBasis":"한국전기안전공사 멀티탭 안전 사용 안내","reviewStatus":"검수대기"},{"id":"A27","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"전기 연장선(릴선)을 옥외나 빗물이 튀는 곳에서 쓸 때 알맞은 것은?","options":["물이 고인 곳에 둘수록 시원해서 좋다","비닐봉지에 싸서 물에 담근다","실내용을 그대로 쓴다","옥외용·방수형 제품을 쓰고 물이 고인 곳을 피한다"],"answerIndex":3,"explanation":"실내용 연장선은 빗물에 젖으면 누전돼요.\n옥외용 방수형을 쓰고, 플러그가 물에 잠기지 않게 둡니다.","fieldTip":"밖에서 쓰는 연장선은 '방수형' 표시부터 확인하세요.","sourceBasis":"한국전기안전공사 옥외 전기 사용 안전","reviewStatus":"검수대기"},{"id":"A28","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전기 카페트나 두꺼운 러그 밑으로 전선이 지나갈 때 생기는 위험은?","options":["전기요금이 절약된다","전선이 더 잘 미끄러진다","카페트 색이 예뻐진다","열이 빠져나가지 못해 피복이 녹거나 불이 날 수 있다"],"answerIndex":3,"explanation":"전선은 조금씩 열이 나는데, 카페트 밑은 열이 갇히는 곳이에요.\n그래서 피복이 녹고 카페트에 불이 옮겨 붙을 수 있습니다.","fieldTip":"전선은 사람이 밟지 않는 벽가로 빼세요. 카페트 밑은 금지입니다.","sourceBasis":"한국전기안전공사 전선 과열 화재 예방 안내","reviewStatus":"검수대기"},{"id":"A29","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"스마트폰을 베개 밑이나 이불 속에 넣고 충전하며 자는 것이 위험한 이유는?","options":["충전이 너무 빨라지기 때문","알람이 울리지 않기 때문","배터리가 저절로 커지기 때문","열이 빠져나가지 못해 과열·화재 위험이 커지기 때문"],"answerIndex":3,"explanation":"충전 중인 기기는 열을 내요. 이불·베개는 그 열을 가둬요.\n과열된 배터리는 부풀거나 불이 붙을 수 있습니다.","fieldTip":"충전은 침대가 아니라 환기되는 단단한 곳에서 하세요.","sourceBasis":"소방청 리튬 배터리 화재 예방, 한국전기안전공사 충전기 안전","reviewStatus":"검수대기"},{"id":"A30","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"인증(KC) 받지 않은 저가 충전기·어댑터를 쓰는 위험은?","options":["배터리 수명이 늘어난다","충전 속도만 조금 느릴 뿐 안전하다","과열·감전·화재 위험이 크다","전기요금이 오히려 줄어든다"],"answerIndex":2,"explanation":"KC 인증은 안전 기준을 통과했다는 표시예요.\n인증 없는 충전기는 열 차단이 허술해 과열·화재 사고가 잦습니다.","fieldTip":"충전기는 몇 천 원 아끼려다 집을 태울 수 있어요. KC 마크를 보세요.","sourceBasis":"국가기술표준원 KC 인증, 소방청 충전기 화재 주의","reviewStatus":"검수대기"},{"id":"A31","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"전기자전거·전동킥보드 배터리는 현관이나 침실이 아니라 환기가 되는 안전한 곳에서 충전하고, 대피로를 막지 않는 곳에 둔다.","options":["O","X"],"answerIndex":0,"explanation":"리튬 배터리는 한 번 불이 붙으면 끄기 어렵고 연기가 빨리 퍼져요.\n그래서 출입구·계단을 막지 않는 곳, 환기되는 곳에서 충전해야 합니다.","fieldTip":"전동킥보드 배터리 화재는 현관에서 많이 납니다. 대피로만은 비워 두세요.","sourceBasis":"소방청 리튬 배터리 안전 수칙(2024 이후 전동킥보드·전기자전거 화재 주의)","reviewStatus":"검수대기"},{"id":"A32","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"오래된 주택의 벽 속 배선 교체는 언제 검토하는 게 좋을까요?","options":["벽 속 배선의 노후가 의심되면 전문가 점검 후 교체를 검토한다","전선 색이 변해도 절대 바꾸지 않는다","전기요금이 오를 때만 교체한다","정전이 한 번도 없었다면 평생 그대로 쓴다"],"answerIndex":0,"explanation":"오래된 집은 피복이 딱딱해지고 갈라져 누전·화재 위험이 커져요.\n자주 끊기거나 콘센트가 변색되면 전문가 점검을 받아야 합니다.","fieldTip":"집도 나이를 먹습니다. 배선은 눈에 안 보여서 더 무서워요.","sourceBasis":"한국전기안전공사 주택 전기설비 안전점검 안내","reviewStatus":"검수대기"},{"id":"A33","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"누전된 상태로 오래 쓰면 전기요금에도 영향이 있을까요?","options":["누전되면 오히려 요금이 줄어든다","네, 샌 전류도 사용량에 잡혀 요금이 늘 수 있다","누전되면 무조건 환불받는다","아니요, 전기요금과는 상관없다"],"answerIndex":1,"explanation":"누전된 전류도 계량기에 사용량으로 잡혀 요금이 더 나올 수 있어요.\n하지만 무엇보다 감전·화재가 위험하니 원인을 빨리 찾아야 합니다.","fieldTip":"요금이 갑자기 늘었는데 쓴 게 없다면 누전부터 의심해 보세요.","sourceBasis":"한국전력 전기요금 안내, 한국전기안전공사 누전 점검","reviewStatus":"검수대기"},{"id":"A34","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"가정에서 전기를 많이 쓰는 기기끼리 바르게 짝지은 것은?","options":["전기히터·에어컨·드라이어","LED 전등·리모컨·벽시계","무선마우스·보조배터리·이어폰","라디오·계산기·손전등"],"answerIndex":0,"explanation":"열을 내는 기기와 압축기를 돌리는 기기가 전기를 많이 써요.\n히터·에어컨·드라이어는 한 대만으로도 1,000W를 훌쩍 넘습니다.","fieldTip":"전기요금을 줄이려면 '열 나는 기구'부터 살펴보세요.","sourceBasis":"한국에너지공단 가전제품 소비전력 정보, 한국전기안전공사","reviewStatus":"검수대기"},{"id":"A35","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"TV나 컴퓨터처럼 전원을 꺼도 플러그가 꽂혀 있으면 전기를 조금씩 쓰는데, 이를 무엇이라 할까요?","options":["과부하","누전","합선","대기전력"],"answerIndex":3,"explanation":"전원만 끄고 플러그를 꽂아 두면 대기전력이 계속 나가요.\n가정 전기의 약 10%가 이렇게 새어 나간다는 조사도 있습니다.","fieldTip":"대기전력은 눈에 안 보여서 더 아깝습니다. 안 쓰는 건 뽑아 두세요.","sourceBasis":"한국전기연구원 대기전력 실측 조사, SBS 보도(2023)","reviewStatus":"검수대기"},{"id":"A36","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"전기 기구에 딸린 접지선이 끊어졌다면 어떻게 해야 할까요?","options":["접지 기능이 사라져 감전 위험이 커지므로 수리·교체한다","그대로 써도 접지와 상관없다","다른 전선에 아무렇게나 묶는다","구리선을 물에 적셔 이어 붙인다"],"answerIndex":0,"explanation":"접지선이 끊기면 누전 전류가 땅으로 빠지지 못해요.\n그래서 기구 외함에 전기가 흘러 만지는 사람이 감전될 수 있습니다.","fieldTip":"접지선은 장식이 아닙니다. 끊어졌으면 바로 점검받으세요.","sourceBasis":"KEC 142 접지시스템, 한국전기안전공사","reviewStatus":"검수대기"},{"id":"A37","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전기 면도기나 드라이어를 세면대 물이 튀는 곳에 둘 때 주의할 점은?","options":["물에 담가 두면 안전하다","젖은 손으로 플러그를 만져도 괜찮다","플러그를 꽂은 채 세면대 옆에 둔다","물이 튀지 않는 곳에 두고, 사용 후에는 플러그를 뽑는다"],"answerIndex":3,"explanation":"욕실은 물과 전기가 함께 있는 유일한 공간이에요.\n기구를 물에서 떨어뜨려 두고, 쓰지 않을 때는 플러그를 빼 두세요.","fieldTip":"드라이어는 세면대에서 가장 먼 곳에 두세요.","sourceBasis":"한국전기안전공사 욕실 가전 안전 수칙","reviewStatus":"검수대기"},{"id":"A38","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"세탁기와 벽 사이에 전원 코드가 끼어 있을 때 올바른 조치는?","options":["코드를 날카롭게 구부려 밀어 넣는다","그대로 둔다","코드 위에 테이프를 감아 더 두껍게 한다","기기를 조금 옮겨 전선이 눌리지 않게 정리한다"],"answerIndex":3,"explanation":"세탁기는 진동이 있어 끼인 전선을 조금씩 상하게 해요.\n피복이 갈라지면 물기가 있는 세탁실에서 누전됩니다.","fieldTip":"세탁기 설치는 전선이 안 눌리는 자리부터 확인하세요.","sourceBasis":"한국전기안전공사 세탁기 설치 안전 안내","reviewStatus":"검수대기"},{"id":"A39","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"집 안 전등이 자꾸 깜빡이고 전기 기구가 자주 고장 난다면 무엇을 의심해야 할까요?","options":["배선 접촉 불량이나 전압 불안정, 전문가 점검 필요","전기요금이 싸져서","기구가 새것이라서","인터넷이 느려서"],"answerIndex":0,"explanation":"전등 깜빡임은 접촉 불량이나 배선 노후의 신호일 수 있어요.\n그냥 넘기면 콘센트·배선에서 과열이 생길 수 있으니 점검을 받습니다.","fieldTip":"깜빡임이 한두 번이면 모르겠지만 반복되면 그냥 넘기지 마세요.","sourceBasis":"한국전기안전공사 주택 전기설비 안전점검","reviewStatus":"검수대기"},{"id":"A40","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"전기 작업에서 '검전'이란 무엇일까요?","options":["전기요금을 계산하는 것","차단기를 올리는 것","전선 색을 칠하는 것","전원이 실제로 없는지 전용 계기로 확인하는 것"],"answerIndex":3,"explanation":"차단기를 내렸어도 다른 곳에서 전원이 들어올 수 있어요.\n그래서 검전기로 '정말 전원이 없는지' 확인하는 절차가 꼭 필요합니다.","fieldTip":"정전하고 검전하고. 이 두 단어 순서를 기억하세요.","sourceBasis":"KEC 안전 작업(정전·검전), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"A41","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"전기 작업 전에 하는 '정전'은 무엇일까요?","options":["차단기를 올려 두는 것","전등을 모두 켜 두는 것","전선을 물에 담그는 것","차단기를 내려 전원을 끄고, 다시 들어오지 않게 표시·잠금을 하는 것"],"answerIndex":3,"explanation":"정전은 그냥 스위치를 끄는 게 아니라, 차단기를 내리고 잠가서\n작업 중에 누가 다시 올리지 못하게 하는 것까지 포함합니다.","fieldTip":"차단기 내리고 '작업 중' 표시. 현장에서는 이게 기본 중의 기본입니다.","sourceBasis":"KEC 안전 작업, 산업안전보건 기준(정전·잠금 표시)","reviewStatus":"검수대기"},{"id":"A42","category":"가정 전기 안전","difficulty":"보통","type":"OX","question":"차단기를 내렸다면 작업 중에 누가 올려도 괜찮으니 '작업 중' 표시는 필요 없다.","options":["O","X"],"answerIndex":1,"explanation":"모르는 사람이 차단기를 올리면 작업 중인 사람이 그대로 감전돼요.\n차단기에 표시를 붙이고 잠그는 장치를 쓰는 것이 원칙입니다.","fieldTip":"현장에서 '잠깐만요' 한마디에 사고가 납니다. 표시는 꼭 해 두세요.","sourceBasis":"KEC 안전 작업(정전 표시·잠금), 산업안전보건 기준","reviewStatus":"검수대기"},{"id":"A43","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"전력량 계량기 주변을 함부로 만지거나 열면 어떻게 해야 할까요?","options":["열어서 직접 배선을 정리한다","감전 위험이 있으니 만지지 말고 한전이나 전문가에게 맡긴다","물을 묻혀 닦는다","계량기를 흔들어 확인한다"],"answerIndex":1,"explanation":"계량기함 안에도 전선과 단자가 살아 있어요.\n이상이 보이면 한국전력(123)이나 전문가에게 연락합니다.","fieldTip":"계량기함은 열지 마세요. 한전 번호 123만 기억하시면 됩니다.","sourceBasis":"한국전력 고객센터 123, 한국전기안전공사","reviewStatus":"검수대기"},{"id":"A44","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"가로등이나 전봇대에서 '윙윙' 소리가 나거나 떨어진 전선을 발견했을 때 해야 할 일은?","options":["주워서 집에 가져간다","전선을 막대로 밀어 옆으로 치운다","가까이 가서 사진을 찍는다","가까이 가지 말고 한전(123)이나 119에 신고한다"],"answerIndex":3,"explanation":"떨어진 전선은 땅에 닿아 있어도 전류가 흐를 수 있어요.\n8m 이상 떨어져 있고, 다른 사람도 못 가게 한 뒤 신고합니다.","fieldTip":"전선은 만지지 말고, 사람들을 막고, 신고부터 하세요.","sourceBasis":"한국전기안전공사·한국전력 전선 접근 금지 안내","reviewStatus":"검수대기"},{"id":"A45","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"바람에 비닐이나 풍선이 전선에 걸렸을 때 올바른 행동은?","options":["직접 떼려 하지 말고 한전에 알린다","장대로 쳐서 떼어낸다","돌을 던져 맞힌다","사다리를 놓고 올라가 뗀다"],"answerIndex":0,"explanation":"전선에 닿은 비닐을 떼려다 감전되는 사고가 많아요.\n전선은 살아 있으니 그냥 두고 한전에 신고하는 것이 안전합니다.","fieldTip":"전선 위의 비닐은 내 일이 아닙니다. 전화 한 통이면 끝나요.","sourceBasis":"한국전력 전기설비 안전 안내","reviewStatus":"검수대기"},{"id":"A46","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"전동공구(드릴, 전동톱)를 쓸 때 지켜야 할 안전 수칙으로 알맞은 것은?","options":["비 오는 날 야외에서 그대로 쓴다","젖은 손·젖은 장소를 피하고, 접지·누전차단기와 보안경을 갖춘다","장갑을 느슨하게 끼고 쓴다","전선을 잡고 끌어당겨 이동한다"],"answerIndex":1,"explanation":"전동공구는 물과 만나면 누전되기 쉬워요.\n누전차단기 콘센트와 보안경을 쓰고, 전선은 몸 뒤로 정리합니다.","fieldTip":"전동공구는 힘보다 준비가 먼저입니다. 누전차단기와 보안경 잊지 마세요.","sourceBasis":"한국전기안전공사 전동공구 안전 사용, KOSHA","reviewStatus":"검수대기"},{"id":"A47","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"전기 기구에서 냄새가 나거나 연기가 보이면 먼저 차단기를 내리고, 물을 붓지 말고 119에 신고한다.","options":["O","X"],"answerIndex":0,"explanation":"전기 화재에 물을 부으면 감전될 수 있어요.\n전원을 안전하게 차단하고, 불이 작으면 소화기로 대응하되 상황이 나쁘면 바로 대피·신고합니다.","fieldTip":"전기에서 연기가 나면 물부터 찾지 마세요. 차단기부터입니다.","sourceBasis":"소방청 전기 화재 대응 요령","reviewStatus":"검수대기"},{"id":"A48","category":"가정 전기 안전","difficulty":"쉬움","type":"OX","question":"집을 비울 때는 전기장판·전기히터 같은 발열 기구의 전원을 반드시 끈다.","options":["O","X"],"answerIndex":0,"explanation":"발열 기구는 켜 둔 채 잊기 쉬운 물건이에요.\n외출·취침 전에는 전원을 끄고 플러그까지 빼는 습관이 안전합니다.","fieldTip":"외출 전 불 끄고, 히터 끄고. 10초만 써도 사고를 막습니다.","sourceBasis":"소방청 겨울철 전기제품 안전 사용법","reviewStatus":"검수대기"},{"id":"A49","category":"가정 전기 안전","difficulty":"쉬움","type":"4지선다","question":"보조배터리·무선 이어폰 같은 리튬 배터리 기기를 다룰 때 주의할 점은?","options":["찌그러진 배터리도 겉만 멀쩡하면 그대로 쓴다","물에 담가 두면 안전해진다","부풀어 오르거나 찌그러진 배터리는 즉시 사용을 멈춘다","부풀면 더 세게 충전한다"],"answerIndex":2,"explanation":"부풀어 오른 배터리는 내부에 가스가 찬 화재 직전 상태예요.\n전용 수거함이나 구입처에 맡기고, 충전하지 않습니다.","fieldTip":"배터리가 부풀면 그건 이미 사고가 시작된 겁니다. 만지지 말고 분리하세요.","sourceBasis":"소방청 리튬 배터리 안전 수칙","reviewStatus":"검수대기"},{"id":"A50","category":"가정 전기 안전","difficulty":"보통","type":"4지선다","question":"전기 기구의 설명서에 적힌 '정격전압 220V, 정격소비전력'을 확인해야 하는 이유는?","options":["콘센트·멀티탭 용량 안에서 안전하게 쓸 수 있는지 알 수 있기 때문","소리를 크게 하기 위해서","전기요금을 무료로 만들기 위해서","기구 가격을 깎기 위해서"],"answerIndex":0,"explanation":"소비전력이 큰 기구를 모르고 멀티탭에 꽂으면 과부하가 와요.\n설명서의 정격을 보고 콘센트·멀티탭 용량 안에서 쓰는 게 안전합니다.","fieldTip":"새 기구를 살 때 '몇 W인지' 한 줄만 봐도 사고를 줄입니다.","sourceBasis":"전기용품 안전 표시(정격전압·소비전력), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B01","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"'누전'이란 무엇을 말할까요?","options":["전기가 원래 가야 할 전선을 벗어나 기구 몸체나 땅으로 새는 것","전선과 전선이 맞닿는 것","전등이 어두워지는 것","전기를 평소보다 많이 쓰는 것"],"answerIndex":0,"explanation":"누전(지락)은 절연이 상해 전기가 길을 벗어나는 현상이에요.\n그 전류가 사람 몸이나 기구 외함으로 흐르면 감전·화재로 이어집니다.","fieldTip":"누전은 새는 전기입니다. 눈에 안 보여서 더 무섭지요.","sourceBasis":"KEC 211(감전에 대한 보호) 용어, 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B02","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"누전차단기(ELB)의 주된 역할은 무엇일까요?","options":["전압을 220V에서 110V로 낮추는 것","누전 전류를 감지해 아주 짧은 시간에 전원을 끊는 것","전기를 더 많이 흐르게 하는 것","전기요금을 자동으로 계산하는 것"],"answerIndex":1,"explanation":"누전차단기는 전선으로 나가는 전류와 들어오는 전류의 차이를 봐요.\n차이가 나면 어딘가로 새고 있다는 뜻이라 즉시 전원을 끊습니다.","fieldTip":"두꺼비집 안의 그 작은 스위치가 목숨을 지켜 줍니다.","sourceBasis":"KEC 211.2.4(누전차단기 시설), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B03","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"주택의 일반 콘센트 회로에 쓰는 감전보호용 누전차단기의 정격감도전류 기준은?","options":["300mA 이하","30mA 이하","30A 이하","3A 이하"],"answerIndex":1,"explanation":"KEC는 일반인이 쓰는 콘센트 회로에 정격감도전류 30mA 이하의 누전차단기를 쓰도록 해요.\n30mA와 30A는 완전히 다른 숫자입니다.","fieldTip":"30mA(밀리암페어)는 아주 작은 양입니다. 30A(암페어)와 헷갈리지 마세요.","sourceBasis":"KEC 211.6.1(추가적 보호, 정격감도전류 30mA 이하), 211.2.4","reviewStatus":"검수대기"},{"id":"B04","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"누전차단기가 전원을 끊는 동작시간 기준으로 알맞은 것은?","options":["30초 이하","3분 이하","3초 이하","0.03초 이하"],"answerIndex":3,"explanation":"감전은 0.1초 안에도 생명을 위협해요.\n그래서 누전차단기는 0.03초 이하의 짧은 시간 안에 전원을 끊도록 규정합니다.","fieldTip":"'0.03초'는 눈 깜짝할 사이보다 짧습니다. 그만큼 빠르게 끊는다는 뜻이에요.","sourceBasis":"KEC 234.5·211.6.1(전류동작형, 동작시간 0.03초 이하)","reviewStatus":"검수대기"},{"id":"B05","category":"누전·차단기","difficulty":"어려움","type":"4지선다","question":"욕조나 샤워시설이 있는 욕실·화장실 콘센트에 요구되는 누전차단기 기준은?","options":["정격감도전류 30A 이하, 동작시간 1분 이하","정격감도전류 15mA 이하, 동작시간 0.03초 이하","기준 없이 아무 차단기나 괜찮다","정격감도전류 300mA 이하, 동작시간 10초 이하"],"answerIndex":1,"explanation":"물에 젖은 몸은 전기가 더 잘 통해서 일반보다 예민한 차단기가 필요해요.\n그래서 욕실 콘센트는 15mA 이하, 0.03초 이하를 씁니다.","fieldTip":"욕실은 15mA, 일반은 30mA. 현장에서 늘 구분하는 숫자입니다.","sourceBasis":"KEC 234.5(욕조·샤워시설 욕실 콘센트, 15mA 이하·0.03초 이하)","reviewStatus":"검수대기"},{"id":"B06","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"누전차단기의 시험 버튼(테스트 버튼)을 눌러 보는 올바른 방법은?","options":["전원이 들어온 평소 상태에서 버튼을 눌러 차단기가 내려가는지 확인한다","전원이 완전히 꺼진 밤에만 누른다","버튼을 억지로 돌린다","버튼을 누르지 말고 그대로 둔다"],"answerIndex":0,"explanation":"시험 버튼은 일부러 작은 누전을 만들어 차단기가 제대로 동작하는지 보는 장치예요.\n눌렀을 때 레버가 바로 내려가면 정상입니다. 확인 후 레버를 다시 올리면 됩니다.","fieldTip":"시험 버튼은 '혹시 몰라서' 누르는 게 아니라 '제대로 되나' 보려고 누릅니다.","sourceBasis":"한국전기안전공사 누전차단기 시험 버튼 점검 안내","reviewStatus":"검수대기"},{"id":"B07","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"누전차단기 시험 버튼을 눌렀을 때 나타나는 정상 반응은?","options":["아무 반응 없이 그대로다","전기요금이 화면에 표시된다","불이 더 밝아진다","차단기 레버가 즉시 아래로 내려가며 전원이 꺼진다"],"answerIndex":3,"explanation":"버튼을 눌렀는데 아무 반응이 없으면 누전차단기가 고장일 수 있어요.\n그때는 전문가에게 점검·교체를 의뢰해야 합니다.","fieldTip":"버튼 눌러서 '뚝' 소리가 안 나면 그 차단기는 일을 못 하는 겁니다.","sourceBasis":"한국전기안전공사 누전차단기 정상 동작 확인 기준","reviewStatus":"검수대기"},{"id":"B08","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"누전차단기의 시험 버튼은 얼마나 자주 눌러 보는 것이 좋을까요?","options":["한 번도 누르지 않는다","매일 열 번","한 달에 한 번 정도","10년에 한 번"],"answerIndex":2,"explanation":"한국전기안전공사는 한 달에 한 번 시험 버튼으로 동작을 확인하라고 안내해요.\n특히 장마철 전에는 꼭 한 번 눌러 보세요.","fieldTip":"달력에 '한 달에 한 번' 표시해 두면 절대 잊지 않습니다.","sourceBasis":"한국전기안전공사 월 1회 누전차단기 시험 권장","reviewStatus":"검수대기"},{"id":"B09","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"주택용 누전차단기의 교체를 검토해야 하는 시기로 알맞은 것은?","options":["한 달만 지나도 무조건 바꾼다","제조일로부터 대략 10~15년이 지났거나 동작이 이상할 때","평생 교체할 필요가 없다","색이 하얗게 변했을 때만 바꾼다"],"answerIndex":1,"explanation":"전기안전 점검 기준에는 누전차단기 권장 수명을 제조일로부터 15년으로 보는 항목이 있어요.\n현장에서도 10년이 넘으면 한 번씩 점검·교체를 권합니다.","fieldTip":"차단기도 소모품입니다. 10년 넘었으면 한 번쯤 점검받으세요.","sourceBasis":"KEC 정기점검 부적합 전기설비 처리방법(권장 수명 15년), 한국전기안전공사 안내","reviewStatus":"검수대기"},{"id":"B10","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"집의 차단기가 '뚝' 떨어져 전기가 끊겼습니다. 가장 먼저 할 일은?","options":["차단기를 바로 계속 올린다","차단기 안쪽 배선을 손으로 흔들어 본다","물을 부어 식힌다","원인이 된 기구가 있는지 살피고, 그 기구의 플러그를 뽑은 뒤 차단기를 올린다"],"answerIndex":3,"explanation":"차단기가 떨어진 데는 이유가 있어요. 과부하인지 누전인지 먼저 살펴야 해요.\n평소 한꺼번에 켜던 기구를 하나씩 빼 보고, 원인 기기를 찾아냅니다.","fieldTip":"차단기는 지킴이입니다. 그냥 올리지 말고 왜 떨어졌는지 먼저 물어보세요.","sourceBasis":"한국전기안전공사 차단기 동작 시 점검 요령","reviewStatus":"검수대기"},{"id":"B11","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"차단기를 올렸는데 바로 다시 내려갑니다. 이때 가장 알맞은 행동은?","options":["더 큰 용량의 차단기로 바꾼다","그 상태에서 반복해서 올리지 말고 원인을 찾아 전문가에게 점검을 의뢰한다","계속 올리다 보면 된다","차단기 안쪽 배선을 직접 만진다"],"answerIndex":1,"explanation":"올려도 바로 떨어지면 누전이나 합선이 남아 있다는 뜻이에요.\n반복해서 올리면 불꽃·화재 위험이 커지니 원인을 찾아야 합니다.","fieldTip":"계속 올리면 안 됩니다. 차단기가 '위험해'라고 말하는 중이니까요.","sourceBasis":"한국전기안전공사 누전·합선 점검 안내","reviewStatus":"검수대기"},{"id":"B12","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"배선용차단기(MCCB)와 누전차단기(ELB)의 차이는?","options":["배선용차단기는 과전류(과부하·합선) 보호, 누전차단기는 누전(지락) 보호","둘은 이름만 다르고 기능이 같다","누전차단기는 전기요금을 계산한다","배선용차단기가 누전을 잡고 누전차단기가 과부하를 잡는다"],"answerIndex":0,"explanation":"과전류에는 배선용차단기, 누전에는 누전차단기가 일해요.\n요즘은 두 기능을 함께 가진 제품도 있으니 분전반의 표시를 확인해야 합니다.","fieldTip":"현장에서는 각 차단기의 역할을 알고 있어야 합니다. 이름부터 구분하세요.","sourceBasis":"KEC 211.2·211.6(과전류보호·누전보호), 전기용품안전기준","reviewStatus":"검수대기"},{"id":"B13","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"누전차단기 레버의 정상 방향으로 알맞은 것은?","options":["위쪽으로 올리면 켜짐(ON), 아래로 내리면 꺼짐(OFF)","위쪽이 꺼짐, 아래쪽이 켜짐","왼쪽이 켜짐, 오른쪽이 꺼짐","방향은 제품마다 모두 달라 정해진 기준이 없다"],"answerIndex":0,"explanation":"KEC는 주택용 누전차단기를 세로로 붙일 때 위쪽이 켜짐(ON)이 되게 하도록 해요.\n그래서 차단기가 '내려가 있으면' 전원이 끊긴 상태입니다.","fieldTip":"레버가 내려가 있으면 꺼진 것, 올라가 있으면 켜진 것입니다.","sourceBasis":"KEC 211.2.4 제3호(주택용 누전차단기 위쪽 ON·아래쪽 OFF)","reviewStatus":"검수대기"},{"id":"B14","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"분전반의 차단기 레버를 올릴 때 지켜야 할 것은?","options":["마른 손으로, 젖은 바닥을 피해 레버만 만진다","젖은 손으로 빨리 올린다","물에 불린 수건을 깔고 만진다","쇠젓가락으로 밀어 올린다"],"answerIndex":0,"explanation":"분전반은 물기가 있으면 감전 위험이 커져요.\n손과 바닥이 마른 것을 확인하고, 겉의 레버만 만집니다.","fieldTip":"젖은 손으로 두꺼비집 만지지 마세요. 화장실 갔다 오면 손부터 말리세요.","sourceBasis":"한국전기안전공사 분전반·차단기 안전 수칙","reviewStatus":"검수대기"},{"id":"B15","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"차단기가 자주 떨어져서 더 큰 용량의 차단기로 임의로 바꾸면 어떻게 될까요?","options":["전압이 안정된다","전기요금이 절약된다","전선이 견디지 못해 과열·화재 위험이 커진다","문제가 깔끔하게 해결된다"],"answerIndex":2,"explanation":"차단기 용량은 그 회로 전선 굵기에 맞춰 정해져 있어요.\n큰 차단기를 달면 전선이 타는데도 끊어 주지 않아 더 위험합니다.","fieldTip":"차단기는 전선을 지키는 문지기입니다. 문지기를 바꾸면 안 됩니다.","sourceBasis":"KEC 과전류 보호(전선 허용전류에 맞는 차단기), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B16","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"분전반 안쪽의 배선이나 단자를 소비자가 직접 만지는 것은 왜 위험할까요?","options":["전기요금이 올라가기 때문","배선 색이 바뀌기 때문","먼지가 많이 묻기 때문","차단기를 내렸어도 다른 곳에서 전원이 들어올 수 있어 감전 위험이 있기 때문"],"answerIndex":3,"explanation":"분전반 안에는 여러 회로가 서로 연결돼 있어요.\n겉 레버를 내렸어도 안쪽에 전압이 남을 수 있으니 자격자만 다룹니다.","fieldTip":"분전반 뚜껑 안쪽은 제 손도 조심합니다. 소비자는 열지 마세요.","sourceBasis":"KEC 안전 작업(정전·검전), 한국전기안전공사 분전반 안전","reviewStatus":"검수대기"},{"id":"B17","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"'합선(단락)'은 무엇을 말할까요?","options":["전선과 전선이 절연 없이 직접 맞닿아 큰 전류가 흐르는 것","전등이 깜빡이는 것","사용량이 정격을 조금 넘는 것","전기가 조금씩 새는 것"],"answerIndex":0,"explanation":"합선이 되면 순간적으로 아주 큰 전류가 흘러 불꽃과 열이 나요.\n피복이 녹고 불이 붙을 수 있어 가장 위험한 전기 사고 중 하나입니다.","fieldTip":"합선은 '빡' 소리와 함께 스파크가 튑니다. 만지지 말고 차단기부터 내리세요.","sourceBasis":"전기 안전 용어(단락·지락·과부하), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B18","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"'과부하'란 무엇을 말할까요?","options":["전압이 0이 되는 것","전선과 전선이 직접 맞닿는 것","정해진 양보다 많은 전류가 오래 흘러 전선이 뜨거워지는 상태","전기가 땅으로 새는 것"],"answerIndex":2,"explanation":"문어발식 콘센트처럼 전류를 많이 끌어 쓰면 과부하가 와요.\n전선에 열이 쌓여 피복이 녹고 화재로 이어집니다.","fieldTip":"과부하는 천천히 덥혀집니다. 그래서 더 무섭습니다.","sourceBasis":"KEC 과전류(과부하·단락) 정의, 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B19","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"'누전(지락)'과 '합선(단락)'의 차이를 바르게 설명한 것은?","options":["누전은 전선끼리 닿는 것, 합선은 전기가 새는 것","누전은 전기요금이 줄고 합선은 늘어난다","누전은 전기가 땅·외함으로 새는 것, 합선은 전선끼리 직접 닿는 것","둘 다 같은 말이다"],"answerIndex":2,"explanation":"누전은 절연이 약해져 길을 벗어난 전기가 땅으로 흐르는 거예요.\n합선은 전선 두 가닥이 직접 닿아 큰 전류가 흐르는 것입니다.","fieldTip":"이름은 비슷해도 원인이 다릅니다. 현장에서는 증상부터 구분합니다.","sourceBasis":"전기 안전 용어(지락·단락), KEC 211","reviewStatus":"검수대기"},{"id":"B20","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"장마철에 누전 위험이 커지는 까닭은 무엇일까요?","options":["전기가 물을 싫어하기 때문","공기가 마르기 때문","습기가 많아 전선·콘센트의 절연이 약해지기 때문","전기요금이 오르기 때문"],"answerIndex":2,"explanation":"습도가 높으면 작은 균열로도 전기가 새기 쉬워요.\n그래서 장마철에는 콘센트와 배선 점검이 특히 중요합니다.","fieldTip":"비 오는 날 '찌릿'하면 그건 습기 때문만이 아닙니다. 점검이 필요해요.","sourceBasis":"한국전기안전공사 장마철 전기안전 5계명","reviewStatus":"검수대기"},{"id":"B21","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"전기 기구를 만졌을 때 '찌릿'한 느낌이 들었다면 어떻게 해야 할까요?","options":["고무장갑을 끼고 계속 쓴다","물로 씻고 다시 꽂는다","손이 마르면 괜찮으니 계속 쓴다","즉시 사용을 멈추고, 전원을 차단한 뒤 전문가에게 점검을 의뢰한다"],"answerIndex":3,"explanation":"찌릿함은 이미 누전이 생겼다는 신호예요.\n특히 냉장고·세탁기처럼 접지가 필요한 기구에서 흔히 나타납니다.","fieldTip":"찌릿하면 '괜찮겠지' 하지 마세요. 그게 감전의 시작입니다.","sourceBasis":"한국전기안전공사 누전 자가 점검 안내","reviewStatus":"검수대기"},{"id":"B22","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"누전차단기와 접지는 어떤 관계일까요?","options":["접지만 있으면 누전차단기는 필요 없다","누전차단기가 있으면 접지는 아예 필요 없다","둘 다 있어야 더 안전하다. 접지는 누전 전류를 땅으로 흘려 차단기가 빨리 동작하게 돕는다","둘 중 하나만 있으면 위험이 모두 사라진다"],"answerIndex":2,"explanation":"접지와 누전차단기는 서로 도와요.\n접지된 기구에서 누전이 생기면 전류가 땅으로 흘러 누전차단기가 더 빨리 전원을 끊습니다.","fieldTip":"접지와 누전차단기는 한 팀입니다. 하나만 믿지 마세요.","sourceBasis":"KEC 142(접지시스템)·211(감전 보호), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B23","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"보호도체(접지선)에 쓰는 표준 색은 무엇일까요?","options":["보라색","녹색과 노란색 줄무늬","빨간색","하늘색"],"answerIndex":1,"explanation":"KEC는 보호도체(PE)를 녹색-노란색으로 구분하게 해요.\n다른 색 전선과 헷갈리지 않게 하려는 약속입니다.","fieldTip":"녹색-노란색 줄이 보이면 접지선입니다. 만지기 전에 전원부터 확인하세요.","sourceBasis":"KEC 132(전선의 색상 구분, 보호도체 녹색-노란색)","reviewStatus":"검수대기"},{"id":"B24","category":"누전·차단기","difficulty":"어려움","type":"4지선다","question":"220V 가정용 배선에서 중성선(N)을 구분하는 색으로 알맞은 것은?","options":["빨간색","녹색-노란색","청색","검은색만 쓴다"],"answerIndex":2,"explanation":"KEC는 중성선을 청색, 상(전압이 실리는 선)은 갈색·흑색·회색 등으로 구분해요.\n그래서 배선 색만 봐도 선의 역할을 알 수 있습니다.","fieldTip":"청색은 중성선. 색을 알면 배선을 읽는 눈이 생깁니다.","sourceBasis":"KEC 132(전선의 색상 구분: 상 갈색·흑색·회색, 중성선 청색, 보호도체 녹황)","reviewStatus":"검수대기"},{"id":"B25","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"집 차단기가 자주 떨어지는데 원인 기구를 찾는 방법으로 알맞은 것은?","options":["전기요금을 먼저 확인한다","차단기 안쪽을 드라이버로 찌른다","모든 플러그를 꽂은 채 차단기를 계속 올린다","큰 기구들의 플러그를 하나씩 뽑고 차단기를 올려, 떨어지는 순간의 기구를 찾는다"],"answerIndex":3,"explanation":"전원이 꺼진 상태에서 기구를 하나씩 빼 두고, 차단기를 올려 원인을 좁혀요.\n특정 기구를 꽂았을 때 떨어지면 그 기구의 누전을 의심합니다.","fieldTip":"원인 찾기까지는 해 볼 수 있어요. 다만 분전반 안은 손대지 마세요.","sourceBasis":"한국전기안전공사 누전 원인 찾기 안내","reviewStatus":"검수대기"},{"id":"B26","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"누전차단기를 누르는 시험 버튼을 눌렀는데 레버가 내려가지 않습니다. 어떻게 해야 할까요?","options":["다른 차단기를 떼어 붙인다","고장일 수 있으니 전문가에게 점검·교체를 의뢰한다","버튼을 망치로 두드린다","그냥 계속 쓴다"],"answerIndex":1,"explanation":"시험 버튼에 반응하지 않으면 정작 사고 때 전원을 못 끊을 수 있어요.\n전기안전공사(1588-7500)나 전문가에게 점검을 받아야 합니다.","fieldTip":"시험 버튼이 안 먹으면 그 차단기는 '고장'입니다. 미루지 마세요.","sourceBasis":"한국전기안전공사 누전차단기 점검 안내(1588-7500)","reviewStatus":"검수대기"},{"id":"B27","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"차단기 표면이 만졌을 때 유난히 뜨겁다면 무엇을 의심해야 할까요?","options":["전기요금이 절약되는 증거다","접촉 불량이나 과부하로 열이 나고 있을 수 있어 점검을 받아야 한다","전기가 잘 통하는 정상 신호다","차단기가 시원해지니 좋은 일이다"],"answerIndex":1,"explanation":"차단기가 따뜻한 정도는 지나도, 유난히 뜨거우면 접촉 불량·과부하를 의심해요.\n그대로 두면 녹거나 불이 붙을 수 있습니다.","fieldTip":"차단기가 뜨거우면 손대지 말고, 전문가를 부르세요.","sourceBasis":"한국전기안전공사 분전반 과열 점검 안내","reviewStatus":"검수대기"},{"id":"B28","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"물에 젖은 전기 기구는 어떻게 해야 다시 쓸 수 있을까요?","options":["전원을 켠 채 물기를 닦는다","말리지 않고 바로 꽂는다","충분히 말린 뒤 제조사 서비스센터나 전문가 점검을 받고 사용한다","물을 더 부어 씻는다"],"answerIndex":2,"explanation":"젖은 기구는 안쪽까지 물기가 남아 있어요.\n한국전기안전공사는 제조사 점검 후 사용하라고 안내합니다.","fieldTip":"물에 잠긴 가전은 그냥 쓰면 감전됩니다. 점검 후에요.","sourceBasis":"한국전기안전공사 침수 가전제품 안전 안내","reviewStatus":"검수대기"},{"id":"B29","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"차단기를 내렸다가 다시 올리기 전에 확인해야 할 것은?","options":["차단기를 세게 두드린다","젖은 손·물기·원인 기구를 확인하고, 레버를 천천히 올린다","목욕 후 젖은 손으로 바로 올린다","차단기 안쪽을 손으로 만져 본다"],"answerIndex":1,"explanation":"차단기가 떨어진 원인이 남아 있으면 다시 떨어져요.\n주변 물기를 확인하고 원인 기구를 뺀 뒤에 올립니다.","fieldTip":"다시 올리기 전에 한 번 멈춰서 확인하세요. 그 5초가 안전을 만듭니다.","sourceBasis":"한국전기안전공사 차단기 재투입 시 확인 사항","reviewStatus":"검수대기"},{"id":"B30","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"정전이 났을 때 '우리 집만 꺼졌는지' 확인하는 방법으로 알맞은 것은?","options":["분전반을 열어 선을 확인한다","전구를 만져 본다","콘센트 안에 손을 넣어 본다","이웃집이나 복도의 불도 꺼졌는지, 차단기만 내려갔는지 확인한다"],"answerIndex":3,"explanation":"이웃집도 꺼졌다면 한전 정전일 수 있어요.\n우리 집 차단기만 내려갔다면 원인 기구를 찾아야 합니다.","fieldTip":"우리 집 차단기인지 동네 정전인지부터 구분하세요.","sourceBasis":"한국전력 고객센터 123, 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B31","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"동네 전체가 정전됐을 때 연락할 곳은 어디일까요?","options":["129","한국전력 고객센터 123(또는 119)","120","112"],"answerIndex":1,"explanation":"한국전력 고객센터는 123이에요.\n전선이 떨어졌거나 위험한 상황은 119로 바로 신고합니다.","fieldTip":"123은 한전, 119는 불·구조·구급입니다. 전화번호만 알아도 큰 도움이 됩니다.","sourceBasis":"한국전력 고객센터 123, 소방 119","reviewStatus":"검수대기"},{"id":"B32","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"정전된 건물의 엘리베이터에 갇혔다면 어떻게 해야 할까요?","options":["비상통화 버튼으로 구조를 요청하고, 무리하게 문을 열지 않는다","문을 발로 차서 연다","계속 뛰어서 흔든다","천장을 잡고 기어 올라간다"],"answerIndex":0,"explanation":"엘리베이터는 정전 시 비상등과 비상통화가 작동해요.\n침착하게 버튼으로 알리고 구조를 기다리는 것이 가장 안전합니다.","fieldTip":"갇혀도 문은 열지 마세요. 비상 버튼 하나면 됩니다.","sourceBasis":"행정안전부·소방청 승강기 갇힘 행동요령","reviewStatus":"검수대기"},{"id":"B33","category":"누전·차단기","difficulty":"어려움","type":"4지선다","question":"차단기 표시에 '30A 30mA'라고 적혀 있습니다. '30A'가 뜻하는 것은?","options":["차단기가 견디는 정격전류(과부하 보호 기준)","동작시간","전등 밝기","누전 감도전류"],"answerIndex":0,"explanation":"'30A'는 정격전류, '30mA'는 누전을 감지하는 감도전류예요.\n숫자 뒤 단위를 보면 역할을 구분할 수 있습니다.","fieldTip":"A는 전류의 크기, mA는 아주 작은 누전의 크기. 서로 다른 숫자입니다.","sourceBasis":"전기용품 안전 표시(정격전류·정격감도전류), KEC","reviewStatus":"검수대기"},{"id":"B34","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"누전차단기가 동작하는 원리는 어느 것에 가까울까요?","options":["전기요금이 오르면 차단한다","들어가는 전류와 나오는 전류의 차이가 나면 어딘가로 샌 것이라 보고 차단한다","전구 밝기가 어두워지면 차단한다","문을 닫으면 차단한다"],"answerIndex":1,"explanation":"정상이면 들어간 전류만큼 나와야 해요.\n돌아오는 전류가 적으면 그 차이만큼 누전된 것이라 보고 즉시 차단합니다.","fieldTip":"누전차단기는 '전류의 짝'을 맞춰 봅니다. 짝이 안 맞으면 끊어요.","sourceBasis":"누전차단기 동작 원리(영상변류기), KEC 211.6","reviewStatus":"검수대기"},{"id":"B35","category":"누전·차단기","difficulty":"어려움","type":"4지선다","question":"욕실 콘센트에 누전차단기를 따로 설치하기 어려울 때 KEC가 인정하는 방법은?","options":["정격용량 3kVA 이하 절연변압기로 보호하거나 감전보호 기능이 붙은 콘센트를 쓴다","그냥 일반 콘센트를 쓴다","욕실에 연장선을 끌어 쓴다","비닐봉지로 콘센트를 감싼다"],"answerIndex":0,"explanation":"KEC 234.5는 욕실 콘센트를 누전차단기(15mA)로 보호하거나,\n3kVA 이하 절연변압기·감전보호 내장 콘센트로 대신할 수 있게 해요.","fieldTip":"욕실 전기는 예외 없이 안전장치를 갖춰야 합니다.","sourceBasis":"KEC 234.5(욕조·샤워시설 욕실 콘센트 보호)","reviewStatus":"검수대기"},{"id":"B36","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"차단기 없이 콘센트를 직접 배선에 연결해 쓰는 것이 위험한 이유는?","options":["누전이나 과부하가 생겨도 전원을 끊어 줄 장치가 없기 때문","색이 예뻐지기 때문","전기가 너무 약해지기 때문","전기요금이 절약되기 때문"],"answerIndex":0,"explanation":"차단기는 사고가 났을 때 자동으로 전원을 끊는 안전장치예요.\n그것을 없애면 불이 나도 전원이 계속 들어옵니다.","fieldTip":"차단기는 귀찮은 게 아니라 마지막 안전줄입니다.","sourceBasis":"KEC 211(전원의 자동차단 보호), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B37","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"아파트 세대 분전반(차단기함)은 보통 어디에 있을까요?","options":["주차장 지하에만 있다","벽 속 깊숙이 묻혀 보이지 않는다","옥상에만 있다","현관 안쪽 벽에 있는 경우가 많다"],"answerIndex":3,"explanation":"아파트는 현관 입구 쪽 벽에 분전반이 있는 경우가 많아요.\n정전·누전 때 위치를 미리 알아 두면 빨리 확인할 수 있습니다.","fieldTip":"우리 집 두꺼비집 위치는 가족 모두 알고 있어야 합니다.","sourceBasis":"한국전기안전공사 세대 분전반 안내","reviewStatus":"검수대기"},{"id":"B38","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"누전차단기가 설치돼 있으면 접지가 없어도 모든 전기 사고를 막을 수 있다.","options":["O","X"],"answerIndex":1,"explanation":"누전차단기는 전원을 끊어 주지만, 접지가 있으면 누전 전류가 사람 몸이 아니라 땅으로 흘러요.\n그래서 둘 다 갖추는 것이 더 안전합니다.","fieldTip":"둘 중 하나만으로는 부족합니다. 접지와 차단기는 함께 지켜야 합니다.","sourceBasis":"KEC 142·211(접지와 감전 보호)","reviewStatus":"검수대기"},{"id":"B39","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"차단기가 떨어졌을 때 이유를 확인하지 않고 계속 올리기만 하면 된다.","options":["O","X"],"answerIndex":1,"explanation":"차단기는 누전·과부하가 생겼을 때 전원을 끊는 장치예요.\n원인을 확인하지 않고 계속 올리면 불꽃·화재로 번질 수 있습니다.","fieldTip":"차단기가 떨어지면 '왜?'부터 물어보세요. 계속 올리는 건 사고를 부릅니다.","sourceBasis":"한국전기안전공사 차단기 동작 시 대응 요령","reviewStatus":"검수대기"},{"id":"B40","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"차단기 레버를 올릴 때는 젖은 손을 피하고, 바닥에 물기가 없는지 확인해야 한다.","options":["O","X"],"answerIndex":0,"explanation":"분전반에도 전압이 흐르고 있어요.\n손과 발이 젖어 있으면 감전 위험이 커지니 마른 상태를 확인하세요.","fieldTip":"두꺼비집 만지기 전에 손부터 닦으세요.","sourceBasis":"한국전기안전공사 분전반 안전 수칙","reviewStatus":"검수대기"},{"id":"B41","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"누전차단기의 시험 버튼을 눌렀는데 전원이 꺼지면 차단기가 고장 난 것이다.","options":["O","X"],"answerIndex":1,"explanation":"시험 버튼은 일부러 누전을 만들어 차단기가 제대로 끊는지 확인하는 장치예요.\n전원이 즉시 꺼지면 정상, 아무 반응이 없으면 점검이 필요합니다.","fieldTip":"버튼 눌러 '뚝' 소리가 나야 정상입니다.","sourceBasis":"한국전기안전공사 누전차단기 시험 방법","reviewStatus":"검수대기"},{"id":"B42","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"차단기가 자주 떨어지면 더 큰 용량의 차단기로 바꾸면 해결된다.","options":["O","X"],"answerIndex":1,"explanation":"차단기 용량은 전선 굵기에 맞춰 정해져요.\n큰 용량으로 바꾸면 전선이 타는데도 끊어 주지 않아 더 위험해집니다.","fieldTip":"용량을 키우는 게 답이 아닙니다. 원인을 찾는 게 답입니다.","sourceBasis":"KEC 과전류 보호(전선 허용전류), 한국전기안전공사","reviewStatus":"검수대기"},{"id":"B43","category":"누전·차단기","difficulty":"보통","type":"OX","question":"10년 넘은 누전차단기는 시험 버튼이 잘 작동해도 한 번쯤 점검·교체를 검토하는 것이 좋다.","options":["O","X"],"answerIndex":0,"explanation":"차단기 내부도 오래되면 둔해져요.\n권장 수명(제조일로부터 15년)과 실제 동작 시험을 함께 놓고 검토합니다.","fieldTip":"차단기도 나이가 들면 반응이 늦어집니다. 10년 넘으면 한 번 점검받으세요.","sourceBasis":"KEC 정기점검 부적합 전기설비 처리방법(권장 수명 15년)","reviewStatus":"검수대기"},{"id":"B44","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"누전차단기는 설치만 하면 되고, 시험 버튼은 누를 필요가 없다.","options":["O","X"],"answerIndex":1,"explanation":"시험 버튼을 눌러야 차단기가 실제로 동작하는지 알 수 있어요.\n한국전기안전공사는 한 달에 한 번 확인하라고 권합니다.","fieldTip":"설치만 해 두고 잊어버린 차단기는 위험합니다. 달에 한 번 1초면 됩니다.","sourceBasis":"한국전기안전공사 누전차단기 월 1회 시험 권장","reviewStatus":"검수대기"},{"id":"B45","category":"누전·차단기","difficulty":"쉬움","type":"OX","question":"물에 젖은 전기 기구는 충분히 말리고 점검을 받기 전에는 사용하지 않는다.","options":["O","X"],"answerIndex":0,"explanation":"물에 잠겼던 기구는 내부에 습기가 남아 있어 감전·누전 위험이 커요.\n마른 뒤에도 제조사나 전문가 점검을 받은 후 사용해야 합니다.","fieldTip":"침수된 가전은 아깝더라도 점검 전에는 꽂지 마세요.","sourceBasis":"한국전기안전공사 침수가전 안전 안내","reviewStatus":"검수대기"},{"id":"B46","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"누전차단기가 스스로 내려가 전원이 끊긴 상태를 무엇이라고 할까요?","options":["대기","트립(차단 동작)","접지","충전"],"answerIndex":1,"explanation":"차단기가 이상을 감지해 스스로 내려가는 것을 '트립'이라고 해요.\n트립됐다면 그 회로에 누전·과부하가 생겼다는 뜻입니다.","fieldTip":"'뚝 떨어졌다'를 현장에서는 트립이라고 합니다.","sourceBasis":"전기 설비 용어(트립), KEC 211","reviewStatus":"검수대기"},{"id":"B47","category":"누전·차단기","difficulty":"어려움","type":"4지선다","question":"같은 누전이라도 욕실용 15mA 차단기와 일반 30mA 차단기 중 어느 것이 더 예민하게 동작할까요?","options":["15mA 차단기","둘 다 같다","예민함은 전혀 상관없다","30mA 차단기"],"answerIndex":0,"explanation":"숫자가 작을수록 더 작은 누전에도 반응해요.\n그래서 물에 젖은 욕실에는 15mA 차단기를 씁니다.","fieldTip":"욕실은 15mA, 일반은 30mA. 숫자가 작을수록 예민합니다.","sourceBasis":"KEC 234.5·211.6.1","reviewStatus":"검수대기"},{"id":"B48","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"쓴 전기가 거의 없는데 갑자기 전기요금이 크게 늘었습니다. 먼저 의심해 볼 것은?","options":["전기요금이 무조건 잘못 나온 것이다","차단기를 내려 두면 요금이 환불된다","누전이나 대기전력, 원인 기구 확인","계량기를 흔들어 본다"],"answerIndex":2,"explanation":"누전이 생기면 샌 전류도 계량기에 잡혀 요금이 오를 수 있어요.\n한전ON 앱이나 고지서로 사용량을 확인하고, 이상하면 누전 점검을 받아 보세요.","fieldTip":"안 쓴 달에 요금이 뛰면 누전부터 의심해 보세요.","sourceBasis":"한국전력 전기요금 조회, 한국전기안전공사 누전 점검","reviewStatus":"검수대기"},{"id":"B49","category":"누전·차단기","difficulty":"쉬움","type":"4지선다","question":"분전반(차단기함) 앞에 가구나 물건을 쌓아 두면 어떤 문제가 생길까요?","options":["전기요금이 줄어든다","급할 때 차단기를 즉시 내리기 어려워 화재·감전 대응이 늦어진다","차단기가 저절로 올라간다","전기가 절약된다"],"answerIndex":1,"explanation":"불이 나거나 누전이 생겼을 때 차단기를 바로 내리려면 앞이 비어 있어야 해요.\n분전반 주변은 항상 열어 둬야 합니다.","fieldTip":"비상구처럼 두꺼비집 앞도 비워 두세요.","sourceBasis":"한국전기안전공사 분전반 관리 안내","reviewStatus":"검수대기"},{"id":"B50","category":"누전·차단기","difficulty":"보통","type":"4지선다","question":"정전이 잦은 마을에서 전자제품을 보호하려면 어떻게 하는 것이 좋을까요?","options":["정전 때마다 콘센트에 물을 붓는다","전원을 켜 둔 채 계속 둔다","전선을 직접 뽑아 이어 붙인다","정전 예고가 있으면 전자제품 플러그를 미리 빼 두고, 정전 후에도 전압이 안정된 뒤 꽂는다"],"answerIndex":3,"explanation":"정전 뒤 전기가 다시 들어올 때 순간적으로 전압이 흔들려 전자제품에 무리가 갈 수 있어요.\n미리 플러그를 빼 두고, 전원이 안정된 뒤 하나씩 꽂으면 고장을 줄일 수 있습니다.","fieldTip":"정전 예고가 있으면 컴퓨터·TV 플러그부터 빼 두세요.","sourceBasis":"한국전기안전공사 정전 시 전자제품 보호 안내","reviewStatus":"검수대기"},{"id":"C01","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"2017년 2월 5일부터 모든 일반 주택에 의무적으로 설치해야 하는 '주택용 소방시설' 두 가지는?","options":["소화기와 단독경보형감지기","비상벨과 방독면","스프링클러와 소화전","완강기와 유도등"],"answerIndex":0,"explanation":"주택용 소방시설은 세대별 소화기와 방마다 단독경보형감지기예요.\n아파트와 기숙사를 뺀 단독·다가구·연립·다세대 주택이 대상입니다.","fieldTip":"우리 집에도 소화기 한 개쯤은 꼭 있어야 합니다. 집을 지킬 첫 번째 물건이에요.","sourceBasis":"소방시설 설치 및 관리에 관한 법률 제10조, 2017.2.5 시행","reviewStatus":"검수대기"},{"id":"C02","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"주택용 소방시설 설치 기준으로 소화기는 어디에 몇 개 정도 두어야 할까요?","options":["세대별·층별로 1개 이상","방마다 하나씩","5층마다 1개","집 전체에 1개면 충분"],"answerIndex":0,"explanation":"소방법 기준은 세대별·층별로 소화기 1개 이상이에요.\n주방과 거실처럼 불이 날 수 있는 곳 가까이 보기 쉬운 곳에 둡니다.","fieldTip":"주방 가까이에 소화기 하나는 꼭 두세요.","sourceBasis":"소방시설 설치 및 관리에 관한 법률 시행령, 서울시 주택 소방시설 설치 조례","reviewStatus":"검수대기"},{"id":"C03","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"단독경보형감지기는 어디에 설치해야 할까요?","options":["침실·거실·주방 등 구획된 실마다 1개 이상","옥상에만 1개","마당에만 1개","현관에만 1개"],"answerIndex":0,"explanation":"구획된 실마다 하나씩 설치하는 것이 기준이에요.\n천장에 붙여 두면 연기를 감지해 경보음을 울립니다.","fieldTip":"잠자는 방 천장에 감지기가 있어야 밤에도 깰 수 있습니다.","sourceBasis":"소방시설 설치 및 관리에 관한 법률 시행령(단독경보형감지기 설치 기준)","reviewStatus":"검수대기"},{"id":"C04","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"단독경보형감지기는 무엇을 감지해 경보음을 울릴까요?","options":["연기","전기의 흐름","지진","소리"],"answerIndex":0,"explanation":"단독경보형감지기는 연기를 감지해 '삐삐삐' 경보를 울려요.\n불이 커지기 전에 알려 주어 대피 시간을 벌어 줍니다.","fieldTip":"감지기 소리가 울리면 일단 밖으로 나가세요. 원인은 나중에 찾습니다.","sourceBasis":"소방청 주택용 소방시설 안내(단독경보형감지기)","reviewStatus":"검수대기"},{"id":"C05","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"소화기를 사용하는 첫 번째 단계는 무엇일까요?","options":["손잡이를 미리 움켜쥔다","불 쪽으로 달려가 뛴다","손잡이 쪽의 안전핀을 뽑는다","노즐을 입으로 분다"],"answerIndex":2,"explanation":"소화기를 불쪽으로 들고 간 뒤 안전핀을 뽑아야 해요.\n당황해 손잡이를 먼저 누르면 안전핀이 잘 빠지지 않습니다.","fieldTip":"안전핀 뽑기! 이것부터 기억하세요.","sourceBasis":"소방청 국민행동요령(소화기 사용법: Pull, Aim, Squeeze, Sweep)","reviewStatus":"검수대기"},{"id":"C06","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"분말소화기를 쓸 때 서는 자세로 알맞은 것은?","options":["눈을 감고 위로 쏜다","등을 불 쪽으로 돌리고 쏜다","바람을 마주 보고 선다","바람을 등지고 서서 노즐을 불 쪽으로 향한다"],"answerIndex":3,"explanation":"바람을 등지고 서야 분말이 불에 닿아요.\n또 피난하기 쉽도록 출입구를 등지고 서는 것도 좋습니다.","fieldTip":"바람을 등지고, 노즐은 불쪽으로. 방향을 먼저 잡으세요.","sourceBasis":"소방청 소화기 사용법(바람을 등지고 노즐을 불쪽으로)","reviewStatus":"검수대기"},{"id":"C07","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"소화기 손잡이를 누른 뒤 분말을 쏘는 방법으로 알맞은 것은?","options":["가만히 세워 두고 기다린다","연기만 보이는 위쪽에만 뿌린다","한 곳에만 계속 쏜다","빗자루로 쓸 듯이 불의 뿌리 쪽에 골고루 뿌린다"],"answerIndex":3,"explanation":"불꽃만 쏘면 꺼지지 않아요. 불의 뿌리(타는 부분)를 향해 골고루 뿌려야 합니다.\n가까이 다가가 빗자루 쓸 듯이 쏘는 것이 요령입니다.","fieldTip":"분말은 불꽃이 아니라 뿌리를 쏩니다. 이거 하나만 알아도 달라요.","sourceBasis":"소방청 소화기 사용법(Sweep side to side)","reviewStatus":"검수대기"},{"id":"C08","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"소화기가 제대로 쓸 수 있는지 확인하는 방법은?","options":["압력계 바늘이 초록색(정상) 눈금에 있는지 본다","무게가 가벼운지 본다","흔들어 소리가 나는지 본다","몸통 색이 빨간지 본다"],"answerIndex":0,"explanation":"손잡이 가까이의 압력계 바늘이 초록색 영역에 있으면 정상이에요.\n바늘이 빨간 영역이면 압력이 부족해 다시 충전하거나 교체해야 합니다.","fieldTip":"1년에 한 번, 소화기 압력계 바늘 색을 눈으로 확인하세요.","sourceBasis":"소방청 소화기 점검 안내(압력계 정상 범위)","reviewStatus":"검수대기"},{"id":"C09","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"소화기를 두기 좋은 곳은 어디일까요?","options":["욕실 물이 튀는 곳","창고 깊숙한 곳","여름 햇빛이 내리쬐는 현관 밖","보기 쉽고 손이 잘 닿으며, 습기나 직사광선을 피한 곳"],"answerIndex":3,"explanation":"급할 때 바로 꺼낼 수 있어야 소화기예요.\n습기와 직사광선을 피해 통행에 방해되지 않는 곳에 둡니다.","fieldTip":"눈에 잘 보이고 손이 닿는 곳에 두세요. 숨겨 두면 소용없습니다.","sourceBasis":"소방청 소화기 비치 기준","reviewStatus":"검수대기"},{"id":"C10","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"집에서 가장 흔히 쓰는 분말소화기는 주로 어떤 불에 쓸까요?","options":["종이·나무·기름·전기 등 일반적인 불","바람이 없는 불에만 쓴다","물 위에서만 타는 불","핵물질 불"],"answerIndex":0,"explanation":"분말소화기(ABC)는 종이·목재 같은 보통 화재, 기름, 전기 화재까지 두루 써요.\n그래서 가정용으로 가장 흔히 비치합니다.","fieldTip":"집에는 분말소화기 하나면 대부분의 불에 쓸 수 있습니다.","sourceBasis":"소방청 소화기 종류별 적응성(분말 ABC)","reviewStatus":"검수대기"},{"id":"C11","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"주방에서 식용유에 불이 붙는 '기름 화재'에 특히 적합한 소화기는?","options":["이산화탄소만 넣은 소화기","K급 소화기","물소화기","모래소화기"],"answerIndex":1,"explanation":"K급 소화기는 동물성·식물성 기름 화재를 위해 만든 소화기예요.\n기름 온도를 낮추는 약제라 주방에 있으면 아주 유용합니다.","fieldTip":"튀김 요리가 잦은 집이라면 K급 소화기 하나쯤 추천합니다.","sourceBasis":"소방청 K급 소화기 안내(주방용, 식용유 화재)","reviewStatus":"검수대기"},{"id":"C12","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"프라이팬에 식용유 불이 붙었을 때 물을 부으면 어떻게 될까요?","options":["기름이 튀며 불이 더 크게 번진다","불이 깨끗하게 꺼진다","기름이 식어서 안전해진다","연기만 생기고 괜찮다"],"answerIndex":0,"explanation":"물은 기름보다 무겁고 끓는점이 낮아요.\n기름 속으로 들어간 물이 순식간에 끓어 기름과 불을 튀게 합니다. 뚜껑이나 소화기·소금으로 덮으세요.","fieldTip":"기름에 불이 났을 때 물은 절대 붓지 마세요. 뚜껑이나 소화기로요.","sourceBasis":"행정안전부 소화기 사용법 안내(식용유 화재 시 물 금지)","reviewStatus":"검수대기"},{"id":"C13","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"이산화탄소 소화기를 쓰면 안 되는 곳은 어디일까요?","options":["창문이 활짝 열린 주방","마당이 넓은 야외","지하층이나 창문 없는 밀폐된 곳","주차장 입구"],"answerIndex":2,"explanation":"이산화탄소는 산소를 밀어내 질식 위험이 있어요.\n지하층·창문 없는 곳에서는 질식 위험이 있어 사용하면 안 됩니다.","fieldTip":"이산화탄소 소화기는 밀폐된 곳에서 쓰면 사람이 먼저 위험해집니다.","sourceBasis":"소방청 국민행동요령(이산화탄소 소화기 사용 주의)","reviewStatus":"검수대기"},{"id":"C14","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"119에 화재 신고를 할 때 꼭 말해야 할 것은?","options":["그냥 '불이에요'만","불이 난 시간만","신고자의 전화 요금제","주소·불난 곳·타고 있는 것·사람이 있는지"],"answerIndex":3,"explanation":"119는 주소, 불이 난 곳(예: 아파트 3층 주방), 타는 물질, 사람이 있는지를 물어요.\n침착하게 차례대로 말하면 출동이 빨라집니다.","fieldTip":"주소와 '사람이 있는지'는 꼭 말하세요. 그게 출동 준비를 바꿉니다.","sourceBasis":"소방청 119 신고 요령","reviewStatus":"검수대기"},{"id":"C15","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"화재가 났을 때 엘리베이터를 타면 안 되는 이유는?","options":["문이 열리지 않을 수 있어서만 위험하다","정전으로 갇히거나 연기가 들어가기 때문","엘리베이터가 너무 빠르기 때문","요금이 더 나오기 때문"],"answerIndex":1,"explanation":"화재 때 엘리베이터는 전원이 끊기면 멈춰 설 수 있어요.\n또 통로로 연기가 들어오면 갇힌 사람이 질식할 수 있습니다. 꼭 계단으로 대피하세요.","fieldTip":"불이 나면 계단입니다. 엘리베이터는 절대 누르지 마세요.","sourceBasis":"소방청 화재 대피 요령(엘리베이터 사용 금지)","reviewStatus":"검수대기"},{"id":"C16","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"연기가 가득 찬 곳을 지나 대피해야 할 때 바른 자세는?","options":["똑바로 서서 뛰어간다","눈을 감고 빠르게 달린다","낮은 자세로, 코와 입을 젖은 수건으로 막고 벽을 짚으며 이동한다","숨을 크게 들이마시며 뛴다"],"answerIndex":2,"explanation":"연기는 위쪽으로 모이니 몸을 낮춰야 숨쉬기 좋아요.\n젖은 수건은 연기 입자를 조금 걸러 주고, 벽을 짚으면 길을 잃지 않습니다.","fieldTip":"연기가 보이면 허리를 낮추고 수건으로 입을 막으세요.","sourceBasis":"소방청 화재 대피 행동요령","reviewStatus":"검수대기"},{"id":"C17","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"대피하다 방문 손잡이가 뜨거우면 어떻게 해야 할까요?","options":["문을 열지 말고 다른 대피로나 창문으로 구조를 요청한다","문을 열고 뛰어 나간다","문을 크게 열어 환기한다","손잡이를 물로 적시고 문을 연다"],"answerIndex":0,"explanation":"손잡이가 뜨거우면 문 너머에 불이 있다는 신호예요.\n문을 열면 화염과 연기가 쏟아질 수 있으니 문을 닫고 119에 위치를 알립니다.","fieldTip":"뜨거운 문손잡이는 '열지 마세요'라는 표시입니다.","sourceBasis":"소방청 화재 대피 요령","reviewStatus":"검수대기"},{"id":"C18","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"집을 빠져나오면서 방문을 닫고 나가는 것이 좋은 이유는?","options":["문이 자동으로 잠기기 때문","소화기가 문을 닫아 주기 때문","연기와 불이 다른 방으로 퍼지는 것을 늦춰 주기 때문","집을 밝게 하기 위해서"],"answerIndex":2,"explanation":"문은 불과 연기를 막아 주는 벽이 돼요.\n대피하면서 문을 닫아 두면 불이 번지는 속도를 늦춰 다른 사람을 지킬 수 있습니다.","fieldTip":"대피할 때 문을 닫고 나오는 것, 1초면 되는 습관입니다.","sourceBasis":"소방청 화재 대피 요령(방화문 닫기)","reviewStatus":"검수대기"},{"id":"C19","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"화재 현장에서 안전한 곳으로 대피한 뒤 해야 할 일은?","options":["잊은 물건을 가지러 다시 들어간다","다시 집 안으로 들어가지 말고 119를 기다린다","창문을 열어 둔다","문을 열어 불을 확인한다"],"answerIndex":1,"explanation":"대피한 뒤 다시 들어가다 숨지는 경우가 많아요.\n소중한 것은 사람이지 물건이 아닙니다. 119를 기다리세요.","fieldTip":"한 번 나왔으면 다시 들어가지 마세요. 그게 원칙입니다.","sourceBasis":"소방청 화재 대피 행동요령","reviewStatus":"검수대기"},{"id":"C20","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"완강기는 주로 몇 층에 설치될까요?","options":["지하에만","1층에만","20층 이상에만","3층 이상 10층 이하"],"answerIndex":3,"explanation":"완강기는 공동주택·숙박·업무시설의 3층 이상 10층 이하에 설치되는 피난기구예요.\n계단을 못 쓸 때 창문으로 내려가는 장치입니다.","fieldTip":"우리 아파트 완강기가 어느 창문에 있는지 미리 봐 두세요.","sourceBasis":"소방청 완강기 안내(3층 이상 10층 이하 설치)","reviewStatus":"검수대기"},{"id":"C21","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"완강기의 바른 사용 순서는?","options":["던지기 → 하강 → 고정하기 → 벨트","고정하기 → 밀기 → 던지기 → 벨트 착용 → 하강","하강 → 고정하기 → 벨트 → 던지기","벨트 → 던지기 → 고정하기 → 밀기"],"answerIndex":1,"explanation":"지지대 고리에 완강기 고리를 걸어 잠그고, 지지대를 창밖으로 밀어요.\n줄을 아래로 던진 뒤 가슴벨트를 차고 내려갑니다.","fieldTip":"고정-밀기-던지기-벨트-하강. 이 다섯 단어만 익혀 두세요.","sourceBasis":"소방청 완강기 사용법(2024 안내)","reviewStatus":"검수대기"},{"id":"C22","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"완강기 안전벨트는 어디에 착용하는 것이 맞을까요?","options":["목에","발목에","겨드랑이 아래, 가슴 높이까지 올려 단단히 조인다","허벅지에만 느슨하게"],"answerIndex":2,"explanation":"벨트가 풀리지 않도록 가슴 높이, 겨드랑이 아래까지 올려 조여야 해요.\n고정링을 가슴 쪽으로 당겨 확실히 잠급니다.","fieldTip":"벨트는 가슴까지. 느슨하면 내려가다 위험합니다.","sourceBasis":"소방청 완강기 사용법(가슴벨트 착용)","reviewStatus":"검수대기"},{"id":"C23","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"완강기를 타고 내려갈 때 바른 자세는?","options":["손으로 줄을 꼭 붙잡고 빨리 내려간다","발로 벽을 세게 박차며 뛴다","양팔을 쭉 뻗어 벽면을 짚으면서 천천히 내려간다","눈을 감고 몸을 둥글게 말는다"],"answerIndex":2,"explanation":"양팔을 뻗어 벽을 살짝 짚으면 몸이 회전하지 않아요.\n벽을 강하게 밀면 반동으로 다칠 수 있으니 천천히 내려갑니다.","fieldTip":"완강기는 '천천히, 벽을 살짝'이 핵심입니다.","sourceBasis":"소방청 완강기 사용법","reviewStatus":"검수대기"},{"id":"C24","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"완강기를 쓰기 전에 창밖으로 꼭 확인해야 하는 것은?","options":["날씨가 맑은지","아래에 사람이 있는지","땅 색깔","옆집 창이 열려 있는지"],"answerIndex":1,"explanation":"줄을 던지기 전에 아래에 사람이 없는지 확인해야 해요.\n사람이 있으면 다른 곳으로 유도하거나 소리쳐 알린 뒤 내려야 합니다.","fieldTip":"줄을 던지기 전에 '아래에 사람 있나요?' 한 번 외치세요.","sourceBasis":"소방청 완강기 사용법(밑에 사람 확인 후 줄 던지기)","reviewStatus":"검수대기"},{"id":"C25","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"옥내소화전을 사용하는 순서로 알맞은 것은?","options":["노즐을 입에 대고 분다","함을 열고 버튼을 누른 뒤 호스와 노즐을 꺼내 불 쪽으로 끌고 가 밸브를 연다","밸브를 모두 연 다음 호스를 찾는다","함을 열지 않고 물을 뿌린다"],"answerIndex":1,"explanation":"옥내소화전함은 대부분 2명이 함께 써요. 한 사람은 밸브를 열고, 한 사람은 노즐을 잡아요.\n버튼을 누르면 펌프가 작동하고, 호스를 편 뒤 밸브를 열어 방수합니다.","fieldTip":"옥내소화전은 혼자보다 둘이 편합니다. 호스를 먼저 펴세요.","sourceBasis":"소방청 옥내소화전 사용법","reviewStatus":"검수대기"},{"id":"C26","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"유도등과 비상구 표시를 확인해 두어야 하는 이유는?","options":["전기요금이 절약되기 때문","소화기가 그 위에 있기 때문","장식용이기 때문","정전이나 연기 속에서도 대피로를 안내해 주기 때문"],"answerIndex":3,"explanation":"유도등은 정전 시에도 비상전원으로 불이 들어와요.\n평소에 초록색 비상구 표시를 봐 두면 연기 속에서 방향을 잃지 않습니다.","fieldTip":"낯선 건물에선 비상구 표시부터 찾는 습관이 좋습니다.","sourceBasis":"소방시설 설치 및 관리에 관한 법률(피난기구·유도등)","reviewStatus":"검수대기"},{"id":"C27","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"비상구나 완강기 앞에 물건을 쌓아 두면 어떻게 될까요?","options":["문제가 없다","불이 잘 꺼진다","화재 때 탈출구를 막아 큰 피해로 이어질 수 있다","물건이 먼저 타서 방화 효과가 난다"],"answerIndex":2,"explanation":"비상구·완강기·소화전 앞은 '생명의 길'이에요.\n물건을 쌓아 두면 정작 필요할 때 나갈 수 없습니다.","fieldTip":"복도와 계단, 완강기 앞은 절대 비워 두세요.","sourceBasis":"소방청 피난시설 관리 안내(피난통로 장애물 금지)","reviewStatus":"검수대기"},{"id":"C28","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"가스레인지를 쓴 뒤 반드시 해야 할 일은?","options":["불꽃이 꺼졌는지 보지 않는다","그대로 둔다","중간 밸브를 잠근다","환풍기만 끈다"],"answerIndex":2,"explanation":"가스레인지는 사용 후 중간 밸브를 꼭 잠가야 해요.\n오래 방치하면 가스가 새어 화재·폭발로 이어질 수 있습니다.","fieldTip":"가스 불 끄고 밸브 잠그기. 그 순서를 습관으로 만드세요.","sourceBasis":"한국가스안전공사 가스레인지 안전 사용 수칙","reviewStatus":"검수대기"},{"id":"C29","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"가스레인지 불꽃이 파란색이 아니라 노란색이나 빨간색으로 보이면 무엇을 의심해야 할까요?","options":["불꽃이 예뻐서 안전하다","공기가 부족해 불완전 연소하고 있을 수 있다","가스가 아주 좋다는 뜻","가스요금이 할인된다"],"answerIndex":1,"explanation":"정상 불꽃은 파란색이에요.\n노랗거나 빨갛게 보이면 공기가 부족해 일산화탄소가 생길 수 있으니 환기하고 점검을 받으세요.","fieldTip":"불꽃색이 파랗지 않으면 일산화탄소를 조심하세요.","sourceBasis":"한국가스안전공사 가스레인지 안전 점검(불꽃색)","reviewStatus":"검수대기"},{"id":"C30","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"집 안에서 가스 냄새가 났을 때 가장 먼저 할 일은?","options":["전등 스위치를 켜서 밝힌다","성냥으로 불을 켜 확인한다","환풍기를 켠다","불과 전기 스위치를 조작하지 말고 창문을 열어 환기한 뒤, 밖에서 119나 가스공사에 신고한다"],"answerIndex":3,"explanation":"스위치를 켜고 끌 때 나는 작은 불꽃에도 가스가 폭발할 수 있어요.\n밸브를 잠그고 창문을 열어 환기한 뒤, 밖으로 나가서 신고합니다.","fieldTip":"가스 냄새가 나면 스위치는 만지지 마세요. 불꽃 하나가 폭발을 부릅니다.","sourceBasis":"한국가스안전공사 가스 누출 행동요령","reviewStatus":"검수대기"},{"id":"C31","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"가스 냄새가 나는 집에서 환풍기·전등 스위치를 켜면 안 되는 이유는?","options":["환풍기가 가스를 더 만들어서","스위치에 생기는 작은 불꽃이 가스에 점화될 수 있기 때문","전기요금이 많이 나오기 때문","스위치가 녹기 때문"],"answerIndex":1,"explanation":"전기 스위치는 켜고 끌 때 아주 작은 불꽃(스파크)이 생겨요.\n가스 농도가 높으면 그 불꽃에 불이 붙을 수 있습니다.","fieldTip":"가스 냄새 나면 전기 스위치부터 손대지 마세요.","sourceBasis":"한국가스안전공사 가스 누출 안전 수칙","reviewStatus":"검수대기"},{"id":"C32","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"소화기로 불을 끄다가 불길이 너무 커졌다면 어떻게 해야 할까요?","options":["소화기가 다 떨어질 때까지 계속 쏜다","창문을 모두 열어 둔다","물을 구해 붓는다","즉시 대피하고 119를 부른다"],"answerIndex":3,"explanation":"소화기는 불이 작을 때만 효과가 있어요.\n불길이 커지면 미련 없이 나가서 문을 닫고 119에 신고합니다.","fieldTip":"작은 불만 소화기로. 커지면 바로 나가세요.","sourceBasis":"소방청 화재 대응 요령(초기 화재 시 소화기 사용, 확대 시 대피)","reviewStatus":"검수대기"},{"id":"C33","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"담뱃불 화재를 예방하려면 어떻게 해야 할까요?","options":["졸면서 피워도 괜찮다","꽁초는 화분 흙에 묻어 둔다","침대·소파에서 흡연하지 않고, 꽁초는 재털이에서 완전히 끈 뒤 버린다","재털이 없으면 바닥에 버린다"],"answerIndex":2,"explanation":"담뱃불은 작아 보여도 오래 타는 불씨예요.\n특히 술을 마신 뒤나 졸음이 올 때는 침대·소파에서 담배를 피우지 마세요.","fieldTip":"꽁초는 물에 적시거나 재털이에 완전히 끄세요.","sourceBasis":"소방청 담뱃불 화재 예방 수칙","reviewStatus":"검수대기"},{"id":"C34","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"촛불·향초를 켜 두고 잠들면 왜 위험할까요?","options":["불꽃이 커튼·이불에 옮겨 붙어 화재가 될 수 있기 때문","전기요금이 오르기 때문","향이 지나치게 좋아져서","촛불이 꺼지지 않아서 미관상 나빠서"],"answerIndex":0,"explanation":"촛불은 흔들리다 가연물에 닿기 쉬워요.\n특히 잠들면 불을 끌 사람이 없으니 촛불은 켜 둔 채 잠들지 않습니다.","fieldTip":"촛불은 사람이 보고 있을 때만. 잠들 땐 꼭 꺼 주세요.","sourceBasis":"소방청 생활 속 화재 예방 수칙","reviewStatus":"검수대기"},{"id":"C35","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"전기 기구에서 불이 났을 때 물을 부으면 위험한 까닭은?","options":["물이 불에 타기 때문","전기가 물을 타고 흘러 감전될 수 있기 때문","기구가 예뻐지기 때문","물이 전기를 꺼 주기 때문"],"answerIndex":1,"explanation":"전기가 살아 있는 상태에서 물을 부으면 감전 위험이 커요.\n차단기를 내려 전원을 끊고, 소화기로 대응하거나 대피해야 합니다.","fieldTip":"전기 화재에는 물이 아니라 차단기와 소화기입니다.","sourceBasis":"소방청 전기 화재 대응 요령","reviewStatus":"검수대기"},{"id":"C36","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"집에 소화기가 없어 새로 사려면 어디서 구할 수 있을까요?","options":["인터넷·대형 마트·소방기구 판매점 등에서 구입할 수 있다","병원에서만 판다","소방서에서만 공짜로 준다","구할 수 있는 곳이 없다"],"answerIndex":0,"explanation":"주택용 소화기는 인터넷·대형 마트·소방기구 판매점에서 쉽게 살 수 있어요.\n구입할 때는 압력계와 검사 표시를 확인하면 좋습니다.","fieldTip":"택배로 오니까 부담 갖지 마시고 하나 주문해 두세요.","sourceBasis":"소방청 주택용 소방시설 설치 안내(구입처)","reviewStatus":"검수대기"},{"id":"C37","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"아파트나 숙박시설에 머물 때 가장 먼저 확인해 두면 좋은 것은?","options":["이 층의 비상구·계단 위치와 완강기 위치","창문 방향","Wi-Fi 비밀번호","엘리베이터 정원"],"answerIndex":0,"explanation":"낯선 건물에서는 비상구와 계단이 어디인지 먼저 확인해요.\n완강기가 있는 창문 위치도 알면 정전·화재 때 침착하게 대피할 수 있습니다.","fieldTip":"여행 가서도 비상구부터 보는 습관, 정말 좋습니다.","sourceBasis":"소방청 숙박시설 화재 대피 안내","reviewStatus":"검수대기"},{"id":"C38","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"소방차가 사이렌을 울리며 다가올 때 운전자는 어떻게 해야 할까요?","options":["교차로나 길 가장자리로 비켜 멈춰 소방차가 지나갈 길을 터 준다","경음기를 울리며 앞서 간다","빨리 앞질러 간다","같은 속도로 계속 간다"],"answerIndex":0,"explanation":"소방차는 1분에 생사를 가르는 출동을 합니다.\n길 가장자리로 비켜 서서 길을 터 주세요. 소방차 진입 지연은 곧 피해 증가예요.","fieldTip":"사이렌 소리가 들리면 비켜 주는 그것만으로도 생명을 구합니다.","sourceBasis":"소방기본법(소방자동차 우선 통행), 소방청 길 터주기 안내","reviewStatus":"검수대기"},{"id":"C39","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"아파트 단지 소방차 전용 주차선에 차를 세우면 안 되는 까닭은?","options":["화재 때 소방차가 들어오지 못해 피해가 커지기 때문","주차장이 좁아 보여서","견인 비용이 들지 않아서","소방차가 그곳에 주차하면 안 돼서"],"answerIndex":0,"explanation":"소방차 전용 주차구역은 불이 났을 때 소방차가 들어오는 길이에요.\n차 한 대가 1분을 늦추면 인명 피해로 이어질 수 있습니다.","fieldTip":"소방차 자리에는 절대 세우지 마세요.","sourceBasis":"소방기본법(소방자동차 전용구역 주차 금지)","reviewStatus":"검수대기"},{"id":"C40","category":"화재·소방","difficulty":"보통","type":"4지선다","question":"화재가 난 층의 계단 방화문을 닫고 대피하는 것이 좋은 이유는?","options":["엘리베이터를 타기 위해","문이 자동으로 열리도록 하기 위해","연기와 불이 계단으로 퍼지는 것을 막아 다른 주민이 대피할 수 있게 하기 때문","계단을 밝게 하기 위해"],"answerIndex":2,"explanation":"계단으로 연기가 넘어가면 위층 사람들이 내려오지 못해요.\n방화문이 닫혀 있으면 연기와 불을 막아 주어 대피 시간이 생깁니다.","fieldTip":"계단 문이 열려 있으면 꼭 닫아 주세요. 다 같이 사는 집입니다.","sourceBasis":"소방시설 설치 및 관리에 관한 법률(방화문), 소방청 대피 안내","reviewStatus":"검수대기"},{"id":"C41","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"불이 났을 때 '불이야!' 하고 소리쳐 알리는 것이 왜 중요할까요?","options":["소리가 나면 불이 작아지기 때문","잠든 사람과 이웃이 빨리 깨고 대피할 수 있기 때문","불이 더 잘 꺼지기 때문","소방차가 빨리 오지 않아도 되기 때문"],"answerIndex":1,"explanation":"화재는 초기 대응이 생명을 좌우해요.\n큰 소리로 알리고 119에 신고하면 주변이 더 빨리 움직입니다.","fieldTip":"불이 보이면 먼저 '불이야!' 외치세요. 그게 첫 신고입니다.","sourceBasis":"소방청 화재 시 행동요령","reviewStatus":"검수대기"},{"id":"C42","category":"화재·소방","difficulty":"쉬움","type":"4지선다","question":"화재 예방을 위해 집 안에서 피해야 할 행동은?","options":["외출 전 전원 플러그 빼기","소화기 압력을 확인하기","전선 피복이 벗겨졌는지 보기","쓰레기나 마른 풀을 마당에서 태우기"],"answerIndex":3,"explanation":"마른 풀·쓰레기를 태우다가 바람에 불씨가 날아 화재가 나요.\n소각을 해야 한다면 허가와 안전 수칙이 필요하고, 대부분은 그냥 버리는 게 낫습니다.","fieldTip":"마당에서 태우는 불은 바람 한 번에 산으로 옮습니다. 태우지 마세요.","sourceBasis":"소방청 생활 속 화재 예방 수칙","reviewStatus":"검수대기"},{"id":"C43","category":"화재·소방","difficulty":"쉬움","type":"OX","question":"소화기는 세대별·층별로 1개 이상 두는 것이 주택용 소방시설 기준이다.","options":["O","X"],"answerIndex":0,"explanation":"주택용 소방시설 기준은 소화기 세대별·층별 1개 이상,\n단독경보형감지기는 구획된 실마다 1개 이상입니다.","fieldTip":"우리 집 소화기 한 개는 기본입니다.","sourceBasis":"소방시설 설치 및 관리에 관한 법률 시행령","reviewStatus":"검수대기"},{"id":"C44","category":"화재·소방","difficulty":"쉬움","type":"OX","question":"의무 설치 대상은 아니지만, 아파트 세대 안에도 소화기를 두면 화재 초기 대응에 도움이 된다.","options":["O","X"],"answerIndex":0,"explanation":"아파트는 주택용 소방시설 의무 대상에서 빠지지만, 세대 안에 소화기를 두면\n작은 불을 초기에 끄는 데 큰 도움이 됩니다.","fieldTip":"아파트라도 집 안에 소화기 하나는 두세요. 있으면 든든합니다.","sourceBasis":"소방청 주택용 소방시설 안내(의무 대상: 아파트·기숙사 제외)","reviewStatus":"검수대기"},{"id":"C45","category":"화재·소방","difficulty":"쉬움","type":"OX","question":"식용유에 불이 붙었을 때는 물을 부어 끄는 것이 가장 빠르다.","options":["O","X"],"answerIndex":1,"explanation":"물이 기름 속에서 순식간에 끓어 기름과 불을 튀게 해요.\n뚜껑·소화기(K급)·소금 등으로 덮어 산소를 막아야 합니다.","fieldTip":"기름 불에 물은 절대 금지입니다. 불이 더 커집니다.","sourceBasis":"행정안전부 식용유 화재 대처 안내","reviewStatus":"검수대기"},{"id":"C46","category":"화재·소방","difficulty":"쉬움","type":"OX","question":"소화기를 쓸 때는 바람을 마주 보고 서서 불쪽으로 쏜다.","options":["O","X"],"answerIndex":1,"explanation":"바람을 마주 보면 분말이 얼굴과 몸 쪽으로 날아와요.\n바람을 등지고, 노즐을 불쪽으로 향해 쏴야 합니다.","fieldTip":"바람을 등지고 쏘세요. 그래야 분말이 불에 닿습니다.","sourceBasis":"소방청 소화기 사용법","reviewStatus":"검수대기"},{"id":"C47","category":"화재·소방","difficulty":"쉬움","type":"OX","question":"화재가 났을 때 엘리베이터를 타고 빨리 내려가는 것이 계단보다 안전하다.","options":["O","X"],"answerIndex":1,"explanation":"화재 때 엘리베이터는 정전으로 멈추거나 연기가 들어갈 수 있어요.\n소방청은 반드시 계단으로 대피하라고 안내합니다.","fieldTip":"불이 나면 엘리베이터 대신 계단입니다.","sourceBasis":"소방청 화재 대피 요령","reviewStatus":"검수대기"},{"id":"C48","category":"화재·소방","difficulty":"보통","type":"OX","question":"완강기는 1층에만 설치되는 피난기구다.","options":["O","X"],"answerIndex":1,"explanation":"완강기는 공동주택·숙박·업무시설의 3층 이상 10층 이하에 설치돼요.\n계단을 못 쓸 때 창문으로 내려가는 장치입니다.","fieldTip":"우리 동 완강기 위치를 가족과 한 번 확인해 두세요.","sourceBasis":"소방청 완강기 안내","reviewStatus":"검수대기"},{"id":"C49","category":"화재·소방","difficulty":"쉬움","type":"OX","question":"가스 냄새가 날 때는 환풍기 스위치를 켜서 냄새를 빼는 것이 좋다.","options":["O","X"],"answerIndex":1,"explanation":"스위치를 켤 때 생기는 작은 불꽃에 가스가 폭발할 수 있어요.\n불과 전기 스위치를 조작하지 말고 창문을 열어 환기한 뒤 밖에서 신고합니다.","fieldTip":"가스 냄새 나면 스위치를 만지지 말고 창문부터 여세요.","sourceBasis":"한국가스안전공사 가스 누출 행동요령","reviewStatus":"검수대기"},{"id":"C50","category":"화재·소방","difficulty":"보통","type":"OX","question":"이산화탄소 소화기는 지하층이나 창문 없는 밀폐된 곳에서는 질식 위험이 있어 쓰면 안 된다.","options":["O","X"],"answerIndex":0,"explanation":"이산화탄소는 산소를 밀어내 사람이 질식할 수 있어요.\n지하층·무창층처럼 환기가 안 되는 곳에서는 사용하지 말아야 합니다.","fieldTip":"이산화탄소 소화기는 밀폐된 곳에서 조심해야 합니다.","sourceBasis":"소방청 국민행동요령(이산화탄소 소화기 주의)","reviewStatus":"검수대기"},{"id":"D01","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기장판(온열매트)을 라텍스 매트리스 위에 올려 쓰면 왜 위험할까요?","options":["라텍스를 녹여서 냄새만 나기 때문","라텍스는 열을 잘 머금어 과열·화재 위험이 커지기 때문","전기요금이 할인되기 때문","라텍스가 전기를 너무 잘 보내기 때문"],"answerIndex":1,"explanation":"라텍스는 열을 잘 흡수하고 빠져나가지 않아 축열돼요.\n소방청은 전기장판을 라텍스 매트 위에서 쓰지 말라고 강조합니다.","fieldTip":"라텍스 위에는 전기장판 금지. 따뜻함이 곧 위험입니다.","sourceBasis":"소방청 겨울철 전기제품 안전 사용법(전기장판, 라텍스 매트 사용 금지)","reviewStatus":"검수대기"},{"id":"D02","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기장판을 여름 동안 보관할 때 바른 방법은?","options":["반을 접어 접어서 압축해 둔다","물에 씻은 뒤 접어 둔다","접지 말고 원기둥 모양으로 말아서 보관한다","무거운 상자 밑에 눌러 둔다"],"answerIndex":2,"explanation":"접으면 접힌 부분의 열선이 끊어지거나 휘어 손상돼요.\n말아서 통풍이 잘 되는 곳에 두면 다음 겨울에도 안전합니다.","fieldTip":"전기매트는 말아서 보관하세요. 접는 순간 열선이 상합니다.","sourceBasis":"한국소비자원·국가기술표준원 전기매트 안전수칙","reviewStatus":"검수대기"},{"id":"D03","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기장판을 켜 둔 채 잠들 때 가장 안전한 설정은?","options":["꺼질 때까지 그대로 둔다","이불을 여러 겹 덮고 온도를 높인다","체온과 비슷한 정도로 낮추고, 장시간 고온 사용은 피한다","가장 높은 온도로 밤새 둔다"],"answerIndex":2,"explanation":"고온으로 오래 쓰면 저온화상과 과열 화재 위험이 커져요.\n잠들 때는 낮은 온도로, 가능하면 타이머를 쓰는 것이 좋습니다.","fieldTip":"잘 때는 '따뜻한 정도'면 충분합니다. 높은 온도로 밤새 두지 마세요.","sourceBasis":"소방청 전기장판 사용 안내(체온과 비슷한 온도, 장시간 사용 금지)","reviewStatus":"검수대기"},{"id":"D04","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기장판 위에 두꺼운 이불을 여러 겹 덮어 두면 생길 수 있는 문제는?","options":["이불 색이 변하기만 한다","열이 배출되지 못해 과열돼 화재로 이어질 수 있다","온도가 너무 낮아 전기를 더 쓴다","전기요금이 할인된다"],"answerIndex":1,"explanation":"전기장판의 열은 밖으로 빠져나가야 해요.\n이불을 여러 겹 덮거나 무거운 것을 올리면 열이 갇혀 과열됩니다.","fieldTip":"전기장판 위에는 이불 한 겹이면 충분합니다.","sourceBasis":"소방청 전열기구 안전 사용(전기장판 위 이불 겹침 주의)","reviewStatus":"검수대기"},{"id":"D05","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"전기장판을 오래 켜 두었을 때 피부가 빨갛게 되는 '저온화상'을 예방하려면?","options":["온도를 더 높여 적응한다","같은 자리에 오래 눕지 말고, 온도를 낮추며 사용한다","화상 연고를 미리 바른다","전기장판 위에 물을 뿌린다"],"answerIndex":1,"explanation":"40~50℃ 정도의 낮은 열에도 오래 닿으면 화상이 생길 수 있어요.\n특히 잠든 상태나 감각이 둔한 어르신은 더 조심해야 합니다.","fieldTip":"어르신이나 잠든 아이는 특히 저온화상 조심하세요.","sourceBasis":"소방청·질병관리청 저온화상 예방 안내","reviewStatus":"검수대기"},{"id":"D06","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기히터 주변에 두면 안 되는 것은?","options":["커튼·빨래·종이처럼 타기 쉬운 물건","환기가 되는 창문","쇠로 만든 낮은 받침대","벽과의 충분한 간격"],"answerIndex":0,"explanation":"전기히터는 열이 강해 가연물에 닿으면 순식간에 불이 붙어요.\n주변에 커튼·빨래·박스 같은 것을 두지 마세요.","fieldTip":"히터 주변은 항상 비워 두세요. 빨래 건조는 절대 안 됩니다.","sourceBasis":"소방청 겨울철 전기제품 안전 사용법(전기히터 주변 인화물질 금지)","reviewStatus":"검수대기"},{"id":"D07","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"전기히터를 오래 켤 때 과열 화재를 줄이는 방법으로 소방청이 권하는 것은?","options":["히터 위에 물수건을 덮는다","한 번 켜면 12시간 끄지 않는다","히터를 이불 속에 넣는다","1~2시간 사용 후 10분 정도 전원을 꺼서 열을 식힌다"],"answerIndex":3,"explanation":"전기히터는 계속 켜 두면 내부에 열이 쌓여요.\n소방청은 1~2시간 사용 후 10분 정도 꺼서 열을 식히라고 안내합니다.","fieldTip":"히터도 쉬게 해 주세요. 10분이면 충분합니다.","sourceBasis":"소방청 겨울철 전기제품 안전 사용법(전기히터 1~2시간 사용 후 10분 전원 차단)","reviewStatus":"검수대기"},{"id":"D08","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기히터 안쪽에 먼지가 쌓였을 때 어떻게 해야 할까요?","options":["전원을 켠 채 물을 뿌려 씻는다","기름을 부어 닦는다","먼지는 그대로 둔다","플러그를 뽑고 식힌 뒤 마른 천이나 솔로 청소한다"],"answerIndex":3,"explanation":"히터 안의 먼지는 타기 쉬운 물질이에요.\n먼지가 쌓인 채 켜면 연기·냄새가 나고 과열 화재로 이어질 수 있습니다.","fieldTip":"히터는 꼭 끄고, 플러그 뽑고, 식힌 다음 청소하세요.","sourceBasis":"소방청 전기히터 안전 사용법(먼지 청소)","reviewStatus":"검수대기"},{"id":"D09","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기히터에 젖은 빨래를 걸어 말리면 왜 위험할까요?","options":["히터 소리만 커지기 때문","열이 모이고 히터에 떨어진 빨래가 타서 불이 붙을 수 있어요","전기요금이 할인되기 때문","빨래가 얼음처럼 굳기 때문"],"answerIndex":1,"explanation":"젖은 빨래는 히터의 열을 가두고, 바람에 떨어지거나 히터에 닿아 불이 붙을 수 있어요.\n건조가 필요하면 인증된 전용 건조대와 환기가 되는 곳을 쓰세요.","fieldTip":"히터에 빨래는 '불 붙여 주세요'와 같습니다. 꼭 전용 건조대를 쓰세요.","sourceBasis":"소방청 전기히터 화재 예방(빨래 건조 금지)","reviewStatus":"검수대기"},{"id":"D10","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"전기장판·온열매트 위에 무거운 물체를 올려 두거나 접어 쓰면 어떻게 될까요?","options":["열선이 눌리거나 꺾여 단선·합선이 될 수 있다","전기요금이 줄어든다","온도가 일정해져 좋다","매트 색만 변한다"],"answerIndex":0,"explanation":"열선은 가는 구리선이에요. 무게에 눌리거나 접히면 끊어질 수 있어요.\n끊어진 곳에서 불꽃이 생기면 매트에 불이 붙을 수 있습니다.","fieldTip":"전기매트는 펴서 쓰고, 그 위에 무거운 것은 올리지 마세요.","sourceBasis":"국가기술표준원 전기매트 안전주의보","reviewStatus":"검수대기"},{"id":"D11","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"가스보일러를 겨울에 켜기 전에 꼭 확인해야 할 것은?","options":["가스 밸브를 잠근다","보일러 색깔만 본다","배기통이 빠지거나 찌그러진 곳이 없는지 확인한다","배기통을 막이로 막는다"],"answerIndex":2,"explanation":"배기통이 이탈하거나 찌그러지면 일산화탄소가 실내로 들어와요.\n한국가스안전공사·소방청은 겨울마다 배기통 연결 상태 확인을 권합니다.","fieldTip":"보일러 켜기 전에 배기통부터 한 번 보세요. 눈에 잘 안 띄는 곳입니다.","sourceBasis":"소방청 가스보일러 배기통 점검 안내, 한국가스안전공사","reviewStatus":"검수대기"},{"id":"D12","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"일산화탄소(CO)의 특징으로 알맞은 것은?","options":["색과 냄새, 맛이 없어 누출돼도 쉽게 알아차리기 어렵다","달콤한 냄새가 난다","푸른색을 띠고 냄새가 강하다","눈에 보이는 하얀 연기다"],"answerIndex":0,"explanation":"일산화탄소는 무색·무취예요. 그래서 '조용한 살인자'라고 불려요.\n불완전 연소가 일어나면 생기므로 보일러·난로 점검이 중요합니다.","fieldTip":"일산화탄소는 냄새가 없습니다. 그래서 경보기를 꼭 달아야 해요.","sourceBasis":"소방청·한국가스안전공사 일산화탄소 안전 안내","reviewStatus":"검수대기"},{"id":"D13","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"일산화탄소 중독 때 흔히 나타나는 증상은?","options":["피부가 푸르게 빛남","두통·어지럼·메스꺼움·구토","팔다리가 길어지는 느낌","눈이 갑자기 나빠짐만 한다"],"answerIndex":1,"explanation":"일산화탄소 중독 초기에는 두통, 어지럼, 메스꺼움이 생겨요.\n가족 모두 같은 증상을 호소하면 중독을 의심하고 바로 환기·대피해야 합니다.","fieldTip":"온 가족이 갑자기 두통·어지럼이면 보일러를 의심하세요.","sourceBasis":"소방청 일산화탄소 중독 증상 안내","reviewStatus":"검수대기"},{"id":"D14","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"일산화탄소 중독이 의심될 때 가장 먼저 할 일은?","options":["창문을 열어 환기하고, 사람을 맑은 곳으로 옮긴 뒤 119에 신고한다","전등을 끄고 숨는다","문을 닫고 잠을 청한다","보일러를 더 세게 켠다"],"answerIndex":0,"explanation":"창문을 열어 공기를 바꾸고, 의심되는 곳에서 몸을 옮겨요.\n숨이 없거나 의식이 없으면 119에 신고하고 지시를 따라 CPR을 합니다.","fieldTip":"일산화탄소는 환기·대피·119. 이 세 단어가 전부입니다.","sourceBasis":"소방청 일산화탄소 중독 행동요령","reviewStatus":"검수대기"},{"id":"D15","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"일산화탄소 중독을 예방하려면 집에 무엇을 두는 것이 좋을까요?","options":["일산화탄소 감지 경보기","향초","공기청정기","가습기"],"answerIndex":0,"explanation":"보일러·난로 가까이에 일산화탄소 경보기를 설치하면\n냄새로 못 느끼는 가스를 미리 알려 줍니다.","fieldTip":"경보기는 천장보다 사람 키 높이 근처, 보일러 주변에 두세요.","sourceBasis":"소방청 일산화탄소 예방 안내(감지 경보기 설치)","reviewStatus":"검수대기"},{"id":"D16","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"보일러실에 종이상자·빨래 같은 인화물질을 쌓아 두면 어떤 위험이 있을까요?","options":["보일러 소리가 작아진다","보일러 열로 불이 붙거나 환기가 막혀 일산화탄소가 생길 수 있다","보일러가 더 따뜻해져서 좋다","전기요금이 절약된다"],"answerIndex":1,"explanation":"보일러실은 환기가 잘 되고 주변에 타기 쉬운 물건이 없어야 해요.\n인화물질은 화재의 원인이 되고, 환기구를 막으면 불완전 연소가 일어납니다.","fieldTip":"보일러실은 '비워 두는 곳'이라고 생각하세요.","sourceBasis":"소방청 겨울철 보일러 안전 안내(보일러실 인화물질 적재 금지)","reviewStatus":"검수대기"},{"id":"D17","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"한파에 수도 계량기나 수도관이 얼지 않게 하려면?","options":["계량기함에 헌 옷·보온재를 채우고, 장기 외출 시 물을 조금씩 틀어 둔다","창문을 열어 찬 바람을 들인다","물을 모두 빼고 계량기함을 비운다","계량기를 뜨거운 물로 데운다"],"answerIndex":0,"explanation":"추운 날 계량기와 수도관은 보온재로 감싸 얼지 않게 해요.\n장기간 집을 비울 때는 수도꼭지를 아주 조금 틀어 물이 흐르게 두면 동파를 막을 수 있습니다.","fieldTip":"한파 예보가 있으면 계량기함부터 채워 두세요.","sourceBasis":"행정안전부·지자체 수도 동파 예방 안내","reviewStatus":"검수대기"},{"id":"D18","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"겨울 빙판길을 걸을 때 넘어지지 않으려면 어떻게 해야 할까요?","options":["주머니에 손을 넣지 말고, 보폭을 짧게 해 천천히 걷는다","휴대폰을 보며 걷는다","양손을 주머니에 넣고 빠르게 걷는다","팔을 묶고 뛰어 건넌다"],"answerIndex":0,"explanation":"주머니에 손을 넣으면 넘어질 때 손으로 받칠 수 없어요.\n보폭을 짧게, 무게중심을 낮게 해서 천천히 걷는 게 안전합니다.","fieldTip":"빙판길에서는 주머니에서 손부터 빼세요.","sourceBasis":"질병관리청 겨울철 낙상 예방 수칙","reviewStatus":"검수대기"},{"id":"D19","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"핫팩(손난로)을 오래 같은 자리에 대고 있으면 생길 수 있는 것은?","options":["저온화상","체온이 계속 올라가 열이 난다","고혈압이 바로 낫는다","피부가 두꺼워진다"],"answerIndex":0,"explanation":"핫팩은 적정 온도라도 같은 부위에 오래 닿으면 저온화상이 생겨요.\n특히 잠들 때나 피부가 약한 어르신·아이는 조심해야 합니다.","fieldTip":"핫팩은 옷 위에, 한곳에 오래 대지 마세요.","sourceBasis":"질병관리청·소비자원 핫팩 저온화상 주의","reviewStatus":"검수대기"},{"id":"D20","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"여름철 에어컨의 적정 실내 온도로 권장되는 것은?","options":["18℃","26℃ 정도","35℃","30℃"],"answerIndex":1,"explanation":"여름철 실내 적정 온도는 26℃ 정도로 권해요.\n설정 온도를 1℃ 올리면 전기를 아낄 수 있고, 건강에도 무리가 덜합니다.","fieldTip":"에어컨 26℃에 선풍기 한 대면 충분히 시원합니다.","sourceBasis":"한국에너지공단 여름철 에너지 절약(적정 실내온도 26℃)","reviewStatus":"검수대기"},{"id":"D21","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"여름에 에어컨과 선풍기를 함께 쓰면 좋은 점은?","options":["방이 더 뜨거워진다","에어컨이 고장 난다","전기가 두 배로 든다","같은 냉방 효과를 더 적은 전기로 얻을 수 있다"],"answerIndex":3,"explanation":"선풍기의 바람이 냉기를 고르게 퍼뜨려 체감 온도를 낮춰요.\n그래서 에어컨 온도를 조금 높여도 시원하게 느낄 수 있습니다.","fieldTip":"에어컨 26℃ + 선풍기 약풍, 여름철 최고의 조합입니다.","sourceBasis":"한국에너지공단 냉방 절전 안내","reviewStatus":"검수대기"},{"id":"D22","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"에어컨 필터를 오래 청소하지 않으면 생기는 일은?","options":["공기가 맑아진다","에어컨이 더 시원해진다","전기요금이 줄어든다","바람이 잘 통하지 않아 냉방이 약해지고 전기를 더 쓴다"],"answerIndex":3,"explanation":"먼지가 낀 필터는 공기의 길을 막아요.\n그래서 냉방 효율이 떨어지고 전력을 더 쓰게 됩니다. 주기적으로 물로 씻어 말리세요.","fieldTip":"에어컨을 켜기 전에 필터부터 청소하세요. 5분이면 됩니다.","sourceBasis":"한국전기안전공사·한국에너지공단 에어컨 관리 안내","reviewStatus":"검수대기"},{"id":"D23","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"에어컨 실외기 주변에 상자나 물건을 쌓아 두면 어떤 문제가 생길까요?","options":["소리가 작아진다","열이 빠져나가지 못해 효율이 떨어지고 화재 위험이 커진다","전기요금이 절약된다","실외기가 더 시원해진다"],"answerIndex":1,"explanation":"실외기는 더운 열을 밖으로 내보내는 장치예요.\n주변이 막히면 열이 갇혀 과열되고 전기를 더 쓰며 화재로 이어질 수 있습니다.","fieldTip":"실외기 주변은 최소한 사람이 지나다닐 만큼 비워 두세요.","sourceBasis":"한국전기안전공사 초여름 전기안전(실외기 주변 장애물 금지)","reviewStatus":"검수대기"},{"id":"D24","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"한여름 직사광선에 계속 노출된 실외기는 어떻게 관리하는 게 좋을까요?","options":["물을 계속 뿌린다","차양이나 그늘로 햇빛을 가려 주되, 통풍은 막지 않는다","그대로 두어도 상관없다","비닐로 밀폐해 감싼다"],"answerIndex":1,"explanation":"실외기 표면 온도가 50~60℃까지 오르면 연결 전선이 손상될 수 있어요.\n해를 가려 주되 바람은 잘 통하게 해야 합니다.","fieldTip":"실외기에는 그늘 하나만 있어도 큰 도움이 됩니다.","sourceBasis":"한국전기안전공사 초여름 전기안전(실외기 직사광선·과열)","reviewStatus":"검수대기"},{"id":"D25","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"집중호우로 집이 침수될 것 같거나 이미 물이 들어왔을 때 가장 먼저 할 일은?","options":["안전한 위치에서 메인 차단기를 내려 전원을 차단한다","물속에 들어가 콘센트를 확인한다","전기를 켜 두고 대피한다","가전제품을 먼저 옮긴다"],"answerIndex":0,"explanation":"물이 전기를 타고 흐르면 감전 위험이 커요.\n한국전기안전공사는 침수 징후가 보이면 가장 먼저 메인 차단기를 내리라고 안내합니다.","fieldTip":"물이 보이면 전기부터 끊으세요. 그다음이 가재도구입니다.","sourceBasis":"한국전기안전공사 장마철 전기안전 5계명(침수 시 전원 차단)","reviewStatus":"검수대기"},{"id":"D26","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"물에 잠겼던 가전제품은 어떻게 해야 할까요?","options":["물에 한 번 더 헹궈 쓴다","전원을 켜서 말린다","사용하지 말고, 마른 천으로 닦아 말린 뒤 제조사 점검을 받은 후 사용한다","마른 수건으로 닦고 바로 꽂는다"],"answerIndex":2,"explanation":"침수된 제품은 안쪽까지 물기가 남아 누전·감전 위험이 있어요.\n한국전기안전공사는 제조사 서비스센터 점검 후 사용하라고 안내합니다.","fieldTip":"물에 잠긴 가전은 '아깝다'는 말이 가장 위험합니다.","sourceBasis":"한국전기안전공사 침수가전제품 안전 안내","reviewStatus":"검수대기"},{"id":"D27","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"비 오는 날 길에 고인 물에 맨홀 뚜껑이 보이지 않거나 가로등이 물에 잠겨 있을 때 어떻게 해야 할까요?","options":["가까이 가지 말고 돌아간다","가로등을 만져 확인한다","맨홀 위에 올라가 본다","물속을 걸어 지나간다"],"answerIndex":0,"explanation":"물에 잠긴 맨홀·가로등·전봇대는 감전 위험이 있어요.\n한국전기안전공사는 물이 고인 전기시설물 주변에 접근하지 말라고 당부합니다.","fieldTip":"물에 잠긴 전기시설은 보이지 않아 더 위험합니다. 우회하세요.","sourceBasis":"한국전기안전공사 장마철 전기안전 5계명","reviewStatus":"검수대기"},{"id":"D28","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"장마철이 시작되기 전에 집에서 해 두면 좋은 전기 점검은?","options":["누전차단기 시험 버튼을 눌러 정상 작동을 확인한다","전선을 모두 뽑아 버린다","콘센트 구멍에 물을 채운다","분전반 뚜껑을 열어 둔다"],"answerIndex":0,"explanation":"장마철에는 습기로 누전 위험이 커져요.\n누전차단기 시험 버튼을 미리 눌러 정상 동작하는지 확인해 두면 안심입니다.","fieldTip":"장마 오기 전에 두꺼비집 버튼 한 번 눌러 보세요.","sourceBasis":"한국전기안전공사 장마철 전기안전 5계명(누전차단기 점검)","reviewStatus":"검수대기"},{"id":"D29","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"천둥·번개가 칠 때 TV나 컴퓨터를 보호하려면 어떻게 하는 것이 좋을까요?","options":["전원 플러그를 빼 두는 것이 좋다","전원을 켜 둔 채 둔다","안테나선을 더 세게 꽂는다","TV 위에 물수건을 덮는다"],"answerIndex":0,"explanation":"낙뢰가 전선을 타고 들어오면 TV·컴퓨터가 망가질 수 있어요.\n번개가 칠 때는 플러그를 빼고, 전화·인터넷선도 잠시 피하는 게 안전합니다.","fieldTip":"번개가 칠 땐 플러그를 빼 두세요. 비용 0원, 보호는 확실합니다.","sourceBasis":"한국전기안전공사·기상청 낙뢰 안전 수칙","reviewStatus":"검수대기"},{"id":"D30","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"낙뢰가 예상되는 날 야외에서 피해야 할 행동은?","options":["낮은 건물 안으로 들어가기","전선에서 떨어진 곳에서 몸을 낮추기","자동차 안에 머물기","우산·낚싯대처럼 긴 물건을 높이 들고 공터에 서 있기"],"answerIndex":3,"explanation":"긴 물건은 번개의 길이 될 수 있어요.\n낙뢰 시에는 건물 안이나 자동차 안으로 피하고, 나무·전봇대 밑은 피해야 합니다.","fieldTip":"천둥소리가 들리면 야외 활동은 멈추고 건물 안으로 들어가세요.","sourceBasis":"기상청·행정안전부 낙뢰 행동요령","reviewStatus":"검수대기"},{"id":"D31","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"폭염특보가 내렸을 때 가장 좋은 수분 섭취 방법은?","options":["목이 마르지 않아도 물을 자주, 조금씩 나눠 마신다","한 번에 2L를 몰아 마신다","갈증이 날 때까지 참는다","커피만 마신다"],"answerIndex":0,"explanation":"어르신은 갈증을 덜 느끼기 쉬워요.\n목마르지 않아도 조금씩 자주 물을 마셔야 탈수와 온열질환을 막을 수 있습니다.","fieldTip":"어르신은 특히 목마름을 잘 못 느낍니다. 시간마다 한 모금씩 드세요.","sourceBasis":"질병관리청 폭염 건강수칙","reviewStatus":"검수대기"},{"id":"D32","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"폭염에 야외 활동을 해야 할 때 피하는 것이 좋은 시간대는?","options":["늦은 저녁 7~9시","해 뜨기 전 새벽","아침 6~9시","낮 12시~오후 5시경 가장 더운 시간"],"answerIndex":3,"explanation":"하루 중 12시~17시경이 가장 무더워요.\n가능하면 이 시간대를 피하고, 어쩔 수 없으면 햇볕을 가리고 자주 쉬어야 합니다.","fieldTip":"폭염일엔 일정을 아침이나 저녁으로 옮기는 게 최고의 대비입니다.","sourceBasis":"질병관리청 폭염 건강수칙(한낮 야외활동 자제)","reviewStatus":"검수대기"},{"id":"D33","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"더위로 어지럽고 메스꺼울 때 가장 먼저 할 일은?","options":["뜨거운 음료를 마신다","한파에 노출한다","계속 일해서 적응한다","시원한 그늘로 이동해 옷을 느슨하게 하고 수분을 보충한다"],"answerIndex":3,"explanation":"어지럼·두통·메스꺼움은 온열질환의 신호예요.\n시원한 곳에서 쉬며 물을 마시고, 의식이 나쁘면 즉시 119에 신고합니다.","fieldTip":"어지러우면 일단 그늘로. '조금만 더'가 위험합니다.","sourceBasis":"질병관리청 폭염 온열질환 대처 수칙","reviewStatus":"검수대기"},{"id":"D34","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"여름철 식중독을 예방하려면 음식을 어떻게 보관해야 할까요?","options":["뜨거운 음식은 빨리 식혀 냉장 보관하고, 조리한 음식은 오래 상온에 두지 않는다","상온에 하루 둬도 괜찮다","차가운 음식은 밖에 둘수록 좋다","냄새가 나면 다시 데워 먹으면 괜찮다"],"answerIndex":0,"explanation":"여름에는 세균이 빠르게 늘어요.\n음식을 실온에 오래 두지 말고, 남은 음식은 빨리 식혀 냉장 보관하며 충분히 데워 먹습니다.","fieldTip":"여름엔 '밥 두 시간'을 기억하세요. 오래 두면 버리세요.","sourceBasis":"식품의약품안전처 여름철 식중독 예방 수칙","reviewStatus":"검수대기"},{"id":"D35","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"태풍이 오기 전에 집 주변에서 점검해야 할 것은?","options":["창문·간판·실외기 등 바람에 날아가거나 떨어질 수 있는 물건","이불 색깔","냉장고 안 음식 순서","전기요금 고지서만"],"answerIndex":0,"explanation":"강풍에는 간판·화분·실외기 덮개가 날아가 사고를 내요.\n창문을 잘 잠그고, 바깥 물건은 묶거나 안으로 들여놓습니다.","fieldTip":"태풍 전에는 밖의 물건부터 정리하세요. 떨어지면 사람이 다칩니다.","sourceBasis":"행정안전부 태풍 대비 행동요령","reviewStatus":"검수대기"},{"id":"D36","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"태풍·집중호우로 떨어진 전선이나 기울어진 전봇대를 발견했을 때 해야 할 일은?","options":["전선을 직접 치운다","집으로 끌고 간다","가까이 가지 말고 한전(123)이나 119에 신고한다","그 위를 밟고 지나간다"],"answerIndex":2,"explanation":"태풍 뒤 전선은 땅에 닿아 있어도 전류가 흐를 수 있어요.\n접근하지 말고 사람들을 막은 뒤 신고하세요.","fieldTip":"태풍이 지나간 뒤가 더 위험합니다. 전선은 보기만 하세요.","sourceBasis":"한국전력 고객센터 123, 한국전기안전공사 태풍 안전 안내","reviewStatus":"검수대기"},{"id":"D37","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"장마가 끝난 뒤 집 안에 습기가 남지 않게 하려면?","options":["가습기를 종일 켠다","물을 한 바닥 뿌린다","창문을 모두 닫고 그대로 둔다","낮에 창문을 열어 환기하고, 습기 찬 곳은 제습기·선풍기로 말린다"],"answerIndex":3,"explanation":"습기가 오래 남으면 곰팡이와 누전 위험이 커져요.\n비가 그친 낮에 환기하고, 젖은 벽·가구는 말려 주세요.","fieldTip":"장마 후 환기 한 시간이 집 안 분위기를 바꿉니다.","sourceBasis":"기상청·지자체 장마 후 습기 관리 안내","reviewStatus":"검수대기"},{"id":"D38","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"여름철 갑작스러운 정전에 대비해 준비해 두면 좋은 것은?","options":["전기장판","손전등·보조배터리·생수 같은 비상용품","양초만 여러 개","전기히터"],"answerIndex":1,"explanation":"낙뢰·폭염으로 정전이 생길 수 있어요.\n손전등, 보조배터리, 생수를 손이 닿는 곳에 두면 안전하게 버틸 수 있습니다.","fieldTip":"정전 대비는 손전등과 보조배터리면 충분합니다.","sourceBasis":"한국전기안전공사 장마철 전기안전 5계명(비상용품 준비)","reviewStatus":"검수대기"},{"id":"D39","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"제습기를 사용할 때 화재를 막기 위해 지켜야 할 것은?","options":["물통이 넘치지 않게 비우고, 필터의 먼지를 청소하며, 통풍되는 곳에서 쓴다","물통을 비우지 않고 두 달 둔다","물통을 빼고 쓴다","밀폐된 옷장 안에 가둬 둔다"],"answerIndex":0,"explanation":"제습기는 물과 전기가 함께 있는 기구예요.\n물통 넘침과 먼지 쌓임은 누전·화재의 원인이 됩니다. 자동 꺼짐 기능이 있어도 물통은 자주 비우세요.","fieldTip":"제습기 물통은 매일 비우세요. 넘치면 전기기구에 물이 갑니다.","sourceBasis":"한국전기안전공사·소비자원 제습기 안전 사용 안내","reviewStatus":"검수대기"},{"id":"D40","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"봄철 건조한 날 산이나 들에서 지켜야 할 것은?","options":["담배를 피우고 꽁초를 버린다","담뱃불·소각·불씨를 남기지 않는다","불을 피워 밥을 지어 먹는다","마른 풀을 태워 정리한다"],"answerIndex":1,"explanation":"봄철은 바람이 건조해 작은 불씨에도 산불이 번져요.\n산림 인근에서 불을 피우거나 소각하는 것은 법으로 금지됩니다.","fieldTip":"봄 산에는 불씨를 하나도 남기지 마세요. 그게 산을 지킵니다.","sourceBasis":"산림청 산불 예방 수칙, 소방청","reviewStatus":"검수대기"},{"id":"D41","category":"계절별 안전","difficulty":"쉬움","type":"4지선다","question":"봄철 미세먼지가 심한 날 집 안 관리로 알맞은 것은?","options":["창문을 닫고 공기청정기 필터를 청소·점검하며, 외출 후에는 손과 얼굴을 씻는다","마스크 없이 오래 야외 활동한다","창문을 활짝 열고 환기한다","공기청정기 필터를 빼고 쓴다"],"answerIndex":0,"explanation":"미세먼지가 심한 날에는 창문을 닫아 두는 게 좋아요.\n공기청정기 필터가 먼지로 막혔으면 털어 주고, 야외 활동 뒤에는 씻어 주세요.","fieldTip":"미세먼지 나쁜 날엔 환기는 미루고, 필터를 먼저 보세요.","sourceBasis":"환경부 미세먼지 국민행동요령","reviewStatus":"검수대기"},{"id":"D42","category":"계절별 안전","difficulty":"보통","type":"4지선다","question":"설 명절처럼 오랜 시간 전기요리기구를 쓸 때 주의할 점은?","options":["기구 위에 천을 덮는다","임시 연장선 하나에 모두 꽂는다","전원을 켜 두고 외출한다","한 콘센트에 몰아 꽂지 말고, 기구마다 콘센트를 나눠 쓰며 자리를 비우지 않는다"],"answerIndex":3,"explanation":"명절에는 튀김·구이 기구를 동시에 켜기 쉬워요.\n한 콘센트에 몰아 꽂으면 과부하가 오니 나눠 꽂고, 켜 둔 채 자리를 비우지 않습니다.","fieldTip":"명절 주방은 콘센트부터 나눠 쓰세요. 불 나기 좋은 날입니다.","sourceBasis":"소방청 명절 화재 예방 수칙","reviewStatus":"검수대기"},{"id":"D43","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"전기장판은 접어서 보관하면 열선이 손상될 수 있어 말아서 보관하는 것이 좋다.","options":["O","X"],"answerIndex":0,"explanation":"접힌 부분의 열선은 구부러지며 상해요.\n그 상태로 다시 쓰면 과열·화재 위험이 커지므로 말아서 보관합니다.","fieldTip":"전기매트는 말아서 보관하세요. 접으면 열선이 상합니다.","sourceBasis":"국가기술표준원·한국소비자원 전기매트 안전수칙","reviewStatus":"검수대기"},{"id":"D44","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"전기장판을 라텍스 매트리스 위에 올려 사용하는 것은 안전하다.","options":["O","X"],"answerIndex":1,"explanation":"라텍스는 열 흡수율이 높고 열이 잘 빠져나가지 않아요.\n그래서 전기장판과 함께 쓰면 과열·화재 위험이 커집니다.","fieldTip":"라텍스 위 전기장판은 절대 안 됩니다.","sourceBasis":"소방청 겨울철 전기제품 안전 사용법","reviewStatus":"검수대기"},{"id":"D45","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"전기히터 위에 젖은 빨래를 올려 두고 말려도 괜찮다.","options":["O","X"],"answerIndex":1,"explanation":"빨래가 히터 열을 가두고 떨어지면 불이 붙어요.\n소방청은 전기히터 주변에 인화물질을 두지 말라고 안내합니다.","fieldTip":"히터에 빨래는 위험합니다. 전용 건조대를 쓰세요.","sourceBasis":"소방청 전기히터 안전 사용법","reviewStatus":"검수대기"},{"id":"D46","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"일산화탄소는 자극적인 냄새가 나서 누출을 바로 알아차릴 수 있다.","options":["O","X"],"answerIndex":1,"explanation":"일산화탄소(CO)는 무색·무취·무미예요.\n냄새로는 알 수 없어 일산화탄소 경보기를 설치하고 보일러 배기통을 점검해야 합니다.","fieldTip":"냄새가 없으니 경보기가 필요합니다.","sourceBasis":"소방청·한국가스안전공사 일산화탄소 안내","reviewStatus":"검수대기"},{"id":"D47","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"집이 침수될 것 같을 때는 안전한 곳에서 메인 차단기를 먼저 내린다.","options":["O","X"],"answerIndex":0,"explanation":"물에 전기가 닿으면 감전 위험이 커져요.\n한국전기안전공사는 침수 징후가 보이면 가장 먼저 전원을 차단하라고 안내합니다.","fieldTip":"물이 오면 전기부터 끊으세요.","sourceBasis":"한국전기안전공사 장마철 전기안전 5계명","reviewStatus":"검수대기"},{"id":"D48","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"폭염에는 목이 마르지 않아도 물을 조금씩 나눠 마시는 것이 좋다.","options":["O","X"],"answerIndex":0,"explanation":"어르신은 갈증을 늦게 느껴 탈수가 되기 쉬워요.\n목마르지 않아도 시간마다 조금씩 물을 마셔야 합니다.","fieldTip":"어르신은 목마름을 못 느낍니다. 시간마다 한 모금씩 드세요.","sourceBasis":"질병관리청 폭염 건강수칙","reviewStatus":"검수대기"},{"id":"D49","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"에어컨 실외기 주변에 상자나 물건을 쌓아 두어도 시원해지는 데 문제없다.","options":["O","X"],"answerIndex":1,"explanation":"실외기는 열을 밖으로 내보내는 장치예요.\n주변이 막히면 열이 갇혀 효율이 떨어지고 화재 위험이 커집니다.","fieldTip":"실외기 주변은 비워 두세요.","sourceBasis":"한국전기안전공사 초여름 전기안전","reviewStatus":"검수대기"},{"id":"D50","category":"계절별 안전","difficulty":"쉬움","type":"OX","question":"천둥·번개가 칠 때 TV나 컴퓨터의 전원 플러그를 빼 두는 것이 좋다.","options":["O","X"],"answerIndex":0,"explanation":"낙뢰 전류가 전선을 타고 들어와 전자제품을 망가뜨릴 수 있어요.\n플러그를 빼 두면 피해를 줄일 수 있습니다.","fieldTip":"번개 칠 땐 플러그를 빼 두세요.","sourceBasis":"한국전기안전공사·기상청 낙뢰 안전 수칙","reviewStatus":"검수대기"},{"id":"E01","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기요금에서 '1kWh(킬로와트시)'는 무엇을 뜻할까요?","options":["1,000W의 전기 기기를 1시간 사용한 전력량","1W 기기를 1분 사용한 양","1,000W 기기를 1년 사용한 양","전압이 1,000V인 상태"],"answerIndex":0,"explanation":"1kWh는 1,000W 기기를 1시간 쓴 양이에요.\n전기요금은 이 kWh 단위로 계산합니다.","fieldTip":"전기요금은 '몇 kWh'로 매겨집니다. 고지서의 사용량부터 보세요.","sourceBasis":"한국전력 전기요금 단위(WOOTZ: 전력량 kWh)","reviewStatus":"검수대기"},{"id":"E02","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"100W 전등을 하루 10시간씩 켜 두면 하루에 쓰는 전력량은 얼마일까요?","options":["1kWh","100kWh","10kWh","0.1kWh"],"answerIndex":0,"explanation":"100W × 10시간 = 1,000Wh = 1kWh예요.\n이렇게 기기별 사용량을 계산하면 어디서 전기가 새는지 알 수 있습니다.","fieldTip":"100W를 10시간 쓰면 1kWh. 이 공식 하나면 계산 끝입니다.","sourceBasis":"전력량 계산(Wh = W × h), 한국전력 전기요금 안내","reviewStatus":"검수대기"},{"id":"E03","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"주택용 전기요금의 '누진제'란 무엇일까요?","options":["전기요금을 매달 같게 내는 제도","사용량이 많아질수록 1kWh당 단가가 비싸지는 제도","많이 쓸수록 싸지는 제도","밤에만 전기를 쓰는 제도"],"answerIndex":1,"explanation":"주택용 전기요금은 구간별로 단가가 달라요.\n적게 쓰면 싼 단가, 많이 쓰면 비싼 단가가 적용됩니다.","fieldTip":"누진제는 '많이 쓰면 더 비싸진다'입니다. 절약이 곧 돈입니다.","sourceBasis":"한국전력 주택용 전기요금(3단계 누진제)","reviewStatus":"검수대기"},{"id":"E04","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"기타계절(1~6월, 9~12월) 주택용 전기요금 누진 구간으로 알맞은 것은?","options":["1단계 200kWh 이하, 2단계 201~400kWh, 3단계 400kWh 초과","구간 없이 단일 요금","1단계 300kWh 이하, 2단계 450kWh 이하, 3단계 450kWh 초과","1단계 100kWh 이하, 2단계 200kWh 이하, 3단계 300kWh 초과"],"answerIndex":0,"explanation":"기타계절에는 200kWh와 400kWh가 경계예요.\n이 숫자를 넘기면 단가와 기본요금이 올라갑니다.","fieldTip":"일반 달은 200·400, 여름철은 300·450. 숫자만 기억하세요.","sourceBasis":"한국전력 주택용 전기요금표(2025~2026년 적용)","reviewStatus":"검수대기"},{"id":"E05","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"주택용 전기요금 1단계(200kWh 이하)의 기본요금은 얼마일까요?","options":["910원","9,100원","30,000원","91원"],"answerIndex":0,"explanation":"1단계 기본요금은 910원이에요.\n2단계는 1,600원, 3단계는 7,300원으로 올라갑니다.","fieldTip":"기본요금은 910원부터 시작합니다. 3단계는 7,300원으로 껑충 뜁니다.","sourceBasis":"한국전력 주택용 전력 요금표(저압, 2025~2026년)","reviewStatus":"검수대기"},{"id":"E06","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"주택용 전기요금이 400kWh를 넘어 3단계가 되면 1kWh당 전력량요금은 대략 얼마일까요?","options":["약 215원","약 120원","약 30원","약 307원"],"answerIndex":3,"explanation":"1단계 약 120원, 2단계 약 214.6원, 3단계 약 307.3원이에요.\n3단계 단가는 1단계의 2.5배가 넘습니다.","fieldTip":"400kWh를 넘기면 단가가 120원에서 307원으로 뜁니다. 정말 비쌉니다.","sourceBasis":"한국전력 주택용 전력 요금표(저압, 2025~2026년)","reviewStatus":"검수대기"},{"id":"E07","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기요금이 400kWh를 넘기면 기본요금이 어떻게 바뀔까요?","options":["오히려 내려간다","1,600원에서 7,300원으로 오른다","그대로 910원이다","910원에서 1,600원으로 오른다"],"answerIndex":1,"explanation":"기본요금은 그달 사용량이 속한 구간 하나가 적용돼요.\n그래서 400kWh를 조금 넘기면 기본요금까지 껑충 뛰어 체감 인상이 큽니다.","fieldTip":"400kWh 근처라면 몇 kWh만 줄여도 요금이 확 내려갑니다.","sourceBasis":"한국전력 주택용 전력 요금표(기본요금 구간별)","reviewStatus":"검수대기"},{"id":"E08","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"7~8월 하계에 적용되는 주택용 전기요금 누진 구간은?","options":["1단계 200kWh 이하, 2단계 201~400kWh, 3단계 400kWh 초과","1단계 300kWh 이하, 2단계 301~450kWh, 3단계 450kWh 초과","1단계 100kWh 이하, 2단계 200kWh 초과","하계에는 누진제가 없다"],"answerIndex":1,"explanation":"한국전력은 냉방 부담을 덜기 위해 7~8월에는 구간을 300kWh·450kWh로 넓혀요.\n단가는 그대로이고 구간 경계만 완화됩니다.","fieldTip":"여름에 에어컨을 켜도 구간이 넓어요. 300·450을 기억하세요.","sourceBasis":"한국전력 주택용 전력 하계(7.1~8.31) 요금표","reviewStatus":"검수대기"},{"id":"E09","category":"절전·전기요금","difficulty":"어려움","type":"4지선다","question":"여름(7~8월)과 겨울(12~2월)에 월 1,000kWh를 넘겨 쓰면 적용되는 '슈퍼유저 요금'은?","options":["1,000kWh 넘는 부분에 1kWh당 약 7원이 적용된다","1,000kWh 전체에 0원이 적용된다","요금이 반으로 줄어든다","1,000kWh를 넘는 부분에 1kWh당 약 736원이 적용된다"],"answerIndex":3,"explanation":"슈퍼유저 요금은 1,000kWh를 초과한 부분에만 736.2원/kWh을 매겨요.\n전기를 아주 많이 쓰는 집에 부담을 더 주려는 제도입니다.","fieldTip":"1,000kWh가 넘으면 그 위로는 736원. 무섭지요? 미리 관리하세요.","sourceBasis":"한국전력 주택용 전력 슈퍼유저 요금(여름·겨울 1,000kWh 초과)","reviewStatus":"검수대기"},{"id":"E10","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전력량요금은 사용량 전체에 한 단가를 매기는 것이 아니라 어떻게 계산할까요?","options":["매달 무작위로 정한다","구간별로 나눠 각 구간의 단가를 따로 적용해 더한다","가장 적게 쓴 구간의 단가를 전체에 적용한다","가장 많이 쓴 구간의 단가를 전체에 적용한다"],"answerIndex":1,"explanation":"예를 들어 300kWh를 쓰면 앞의 200kWh는 1단계 단가,\n나머지 100kWh는 2단계 단가로 계산해 더합니다.","fieldTip":"300kWh라고 전부 2단계 단가가 아니에요. 구간을 쪼개서 계산합니다.","sourceBasis":"한국전력 전기요금 계산 안내(구간별 누적 계산)","reviewStatus":"검수대기"},{"id":"E11","category":"절전·전기요금","difficulty":"어려움","type":"4지선다","question":"전기요금 고지서에서 누진제 외에 함께 붙는 항목은?","options":["방송 수신료만","식대비·교통비","수도요금","기후환경요금·연료비조정요금·부가가치세·전력산업기반기금"],"answerIndex":3,"explanation":"전기요금은 기본요금 + 전력량요금 + 기후환경요금 ± 연료비조정요금에\n부가가치세(10%)와 전력산업기반기금(2.7%)이 더해져요.","fieldTip":"고지서가 복잡해 보여도 이 다섯 줄만 보면 됩니다.","sourceBasis":"한국전력 전기요금 고지서 항목(기후환경요금, 연료비조정요금, 부가세 10%, 기금 2.7%)","reviewStatus":"검수대기"},{"id":"E12","category":"절전·전기요금","difficulty":"어려움","type":"4지선다","question":"전기요금에 붙는 부가가치세와 전력산업기반기금 비율은?","options":["둘 다 없다","부가가치세 10%, 전력산업기반기금 2.7%","부가가치세 30%, 기금 10%","부가가치세 1%, 기금 0%"],"answerIndex":1,"explanation":"전기요금계에 부가가치세 10%와 전력산업기반기금 2.7%가 더해져요.\n기금은 2025년 7월부터 3.7%에서 2.7%로 낮아졌습니다.","fieldTip":"부가세 10%는 모든 물건처럼, 기금은 작게 붙습니다.","sourceBasis":"한국전력 전기요금 고지서 항목(2025.7.1 기금 2.7%)","reviewStatus":"검수대기"},{"id":"E13","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"TV 수신료는 어느 고지서에 함께 청구될까요?","options":["전기요금 고지서","우편으로 따로 안 온다","도시가스 고지서","수도요금 고지서"],"answerIndex":0,"explanation":"TV 수신료는 한국전력 전기요금 고지서에 함께 청구돼요.\n단, 관리비에 포함된 아파트는 다를 수 있으니 고지서를 확인하세요.","fieldTip":"고지서에 'TV 수신료'가 붙어 있으면 전기요금과 아예 분리해 보세요.","sourceBasis":"한국전력 전기요금 고지서(TV 수신료 합산 청구)","reviewStatus":"검수대기"},{"id":"E14","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기요금을 아끼는 가장 기본적인 습관은?","options":["모든 기기를 켜 둔다","멀티탭에 더 많이 꽂는다","전등을 더 밝은 것으로 바꾼다","안 쓰는 전등·전열기구의 전원을 끄고 플러그를 뽑는다"],"answerIndex":3,"explanation":"안 쓰는 기기의 전원을 끄고 플러그를 빼는 것만으로도\n대기전력과 불필요한 사용량을 줄일 수 있어요.","fieldTip":"안 쓰면 끄고, 뽑으세요. 가장 값싼 절전은 그거예요.","sourceBasis":"한국에너지공단 생활 속 에너지 절약 수칙","reviewStatus":"검수대기"},{"id":"E15","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"대기전력을 줄이는 가장 쉬운 방법은?","options":["멀티탭에 더 많이 꽂는다","충전기를 계속 꽂아 둔다","플러그를 뽑거나 스위치가 달린 멀티탭을 끈다","전원 버튼만 누르고 그대로 둔다"],"answerIndex":2,"explanation":"전원을 꺼도 플러그가 꽂혀 있으면 대기전력이 조금씩 나가요.\n스위치 멀티탭으로 한꺼번에 끊으면 편하게 줄일 수 있습니다.","fieldTip":"TV·컴퓨터·셋톱박스를 한 멀티탭에 모아 두고 스위치로 끄세요.","sourceBasis":"한국전기연구원 대기전력 실측, 한국에너지공단 절전 안내","reviewStatus":"검수대기"},{"id":"E16","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"가정에서 대기전력을 많이 쓰는 기기로 알맞은 것은?","options":["손전등·계산기·종이 시계","TV 셋톱박스·인터넷 공유기·전자렌지 시계","수동 믹서기","건전지로 움직이는 벽시계"],"answerIndex":1,"explanation":"셋톱박스는 전원을 꺼도 늘 켜져 있는 경우가 많아 대기전력이 커요.\n인터넷 공유기·전자렌지 표시창도 대기전력을 씁니다.","fieldTip":"셋톱박스가 TV보다 더 많이 먹는 경우도 있습니다. 스위치 멀티탭으로 끊으세요.","sourceBasis":"한국전기연구원 전국 대기전력 실측(셋톱박스가 큰 편)","reviewStatus":"검수대기"},{"id":"E17","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기밥솥의 '보온' 기능을 오래 켜 두면 어떻게 될까요?","options":["밥이 더 맛있어지고 요금도 0원이다","전기요금이 줄어든다","전원만 꺼 둔 상태보다 전기를 훨씬 많이 쓴다","전기를 거의 쓰지 않는다"],"answerIndex":2,"explanation":"보온 중에는 밥솥 안을 따뜻하게 유지하려고 계속 열을 내요.\n그래서 보온을 오래 할수록 전기요금이 금방 올라갑니다.","fieldTip":"보온은 2~3시간 안에 먹을 만큼만. 오래 두면 전기가 새어 나갑니다.","sourceBasis":"SBS 보도(2023) 전기밥솥 보온 시 소비전력 17W vs 전원 꺼짐 1.2W","reviewStatus":"검수대기"},{"id":"E18","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"스마트폰 충전기가 콘센트에 꽂힌 채인데 휴대폰을 안 꽂고 있으면 전기를 쓸까요?","options":["전기를 전혀 쓰지 않는다","조금씩 계속 쓴다","충전할 때만 꽂아도 차이가 없다","거꾸로 전기를 만들어 준다"],"answerIndex":1,"explanation":"충전기 어댑터도 꽂혀 있으면 대기전력을 조금씩 써요.\n멀티탭 스위치로 꺼 두거나, 안 쓸 때 뽑는 습관이 좋습니다.","fieldTip":"충전기는 쓰지 않을 때도 꽂아 두면 조금씩 새요.","sourceBasis":"한국에너지공단 대기전력 안내(충전기 대기전력)","reviewStatus":"검수대기"},{"id":"E19","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"냉장고 전기요금을 줄이는 방법으로 알맞은 것은?","options":["문을 자주 열어 온도를 확인한다","뜨거운 음식을 바로 넣는다","문을 자주 여닫지 않고, 뜨거운 음식은 식혀서 넣는다","가득 채우거나 비워 둔다"],"answerIndex":2,"explanation":"문을 열 때마다 찬 공기가 빠져나가 냉장고가 더 열심히 돌아요.\n뜨거운 음식을 바로 넣으면 내부 온도가 올라 전기를 더 씁니다.","fieldTip":"냉장고 문은 '한 번에 결론' 내고 닫으세요.","sourceBasis":"한국에너지공단 냉장고 절전 안내","reviewStatus":"검수대기"},{"id":"E20","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"냉장고 문이 잘 닫히지 않거나 고무 패킹이 헐거우면 어떻게 될까요?","options":["냉장고가 더 조용해진다","찬 공기가 새어 나가 전기를 더 쓰고 음식이 상하기 쉽다","전기요금이 줄어든다","아무 문제 없는 정상 상태다"],"answerIndex":1,"explanation":"패킹(고무 테두리)은 찬 공기를 막는 문풍지예요.\n헐거우면 찬 공기가 계속 빠져나가 냉장고가 밤낮 돌아갑니다.","fieldTip":"냉장고 문틈에 종이 한 장이 걸리면 패킹을 의심하세요.","sourceBasis":"한국에너지공단 냉장고 관리 안내","reviewStatus":"검수대기"},{"id":"E21","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"에어컨 설정 온도를 1℃ 올리면 전기요금은 어떻게 될까요?","options":["어느 정도 절약된다","아무 차이가 없다","전기요금이 두 배가 된다","오히려 전기를 더 쓴다"],"answerIndex":0,"explanation":"에어컨은 설정 온도를 1℃ 올리는 것만으로도 5~7% 정도의 전기를 아낄 수 있어요.\n냉방 부담이 줄어 요금에도 도움이 됩니다.","fieldTip":"26℃로 맞추는 그 한 도가 여름 요금을 좌우합니다.","sourceBasis":"한국에너지공단 여름철 절전 안내(적정온도 26℃, 1℃ 조정 효과)","reviewStatus":"검수대기"},{"id":"E22","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"여름철 에어컨 절전에 좋은 방법은?","options":["필터를 먼지째 둔다","창문을 모두 열고 튼다","에어컨 앞에 옷을 걸어 둔다","필터를 청소하고, 선풍기와 함께 쓰며, 문을 닫아 둔다"],"answerIndex":3,"explanation":"필터 먼지는 냉방 효율을 떨어뜨려요.\n선풍기와 함께 쓰고 문을 닫으면 같은 온도에서도 전기를 덜 씁니다.","fieldTip":"필터 청소 + 26℃ + 선풍기. 이 세 가지면 충분합니다.","sourceBasis":"한국에너지공단 냉방 절전 수칙","reviewStatus":"검수대기"},{"id":"E23","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"겨울철 실내 적정 온도는 몇 도 정도일까요?","options":["28~30℃","18~20℃","35℃","5℃"],"answerIndex":1,"explanation":"겨울철 적정 실내 온도는 18~20℃로 권해요.\n너무 높이 올리면 난방비가 크게 늘고, 건강에도 좋지 않습니다.","fieldTip":"겨울엔 20℃. 입을 옷으로 보충하면 난방비가 확 줄어요.","sourceBasis":"한국에너지공단 겨울철 에너지 절약(적정 실내온도 18~20℃)","reviewStatus":"검수대기"},{"id":"E24","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"LED 전등은 같은 밝기의 백열등과 비교해 어떤가요?","options":["밝기가 나오지 않는다","전력을 더 많이 쓰고 금방 꺼진다","전기요금이 더 오른다","전력을 훨씬 적게 쓰고 수명도 길다"],"answerIndex":3,"explanation":"LED는 같은 밝기에서 백열등보다 전력을 훨씬 적게 써요.\n수명도 길어 오래 쓰면 전기요금이 줄어듭니다.","fieldTip":"전등을 바꿀 때 LED로 바꾸는 게 가장 확실한 절전입니다.","sourceBasis":"한국에너지공단 LED 조명 절전 안내","reviewStatus":"검수대기"},{"id":"E25","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기포트에 물을 가득 채워 끓이는 것보다 필요한 만큼만 끓이는 게 좋은 이유는?","options":["물이 적을수록 끓이는 데 드는 전기가 적기 때문","물이 많을수록 빨리 끓기 때문","전기요금이 무료이기 때문","물이 적으면 전기가 더 세게 나오기 때문"],"answerIndex":0,"explanation":"전기포트는 물 1L를 끓이는 데도 상당한 전기가 들어요.\n마시는 만큼만, 컵에 맞춰 채우면 그만큼 절약됩니다.","fieldTip":"컵 두 잔이면 두 잔만큼만 끓이세요. 습관 하나로 요금이 줄어요.","sourceBasis":"한국에너지공단 생활 속 절전(전기포트 적정 사용)","reviewStatus":"검수대기"},{"id":"E26","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"빨래는 어떻게 해야 전기요금을 줄일 수 있을까요?","options":["모아서 빨고, 가능하면 자연건조를 한다","세탁기를 밤낮 켜 둔다","빨래 한 벌씩 매일 돌린다","건조기는 하루 종일 돌린다"],"answerIndex":0,"explanation":"세탁기와 건조기는 전기를 많이 쓰는 기구예요.\n빨래를 모아 돌리고 자연건조를 하면 건조기 사용을 크게 줄일 수 있습니다.","fieldTip":"건조기 한 번이 전기요금을 꽤 올립니다. 날 좋은 날은 밖에 널어요.","sourceBasis":"한국에너지공단 세탁·건조 절전 안내","reviewStatus":"검수대기"},{"id":"E27","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기요금을 줄이는 제도 중 사용량을 직전 2년 같은 달 평균보다 줄이면 참여할 수 있는 것은?","options":["수도요금 일괄 감면","가스요금 고정제","주택용 에너지캐시백","TV 수신료 면제"],"answerIndex":2,"explanation":"한국전력의 '주택용 에너지캐시백'은 전기를 덜 쓰면 그 절감분을 요금에서 돌려줘요.\n직전 2개년 같은 달 평균 사용량과 비교합니다.","fieldTip":"전기를 줄였는데 요금에서 돈이 돌아옵니다. 신청해 두세요.","sourceBasis":"한국전력 주택용 에너지캐시백 제도 안내","reviewStatus":"검수대기"},{"id":"E28","category":"절전·전기요금","difficulty":"어려움","type":"4지선다","question":"2026년 하반기(7~12월 검침분) 에너지캐시백 제도의 한시 확대 내용은?","options":["절감률 1% 이상부터 받을 수 있고, 1kWh당 최대 120원까지 지급한다","아무나 매달 10만 원을 지급한다","폐지돼서 받을 수 없다","절감률 50% 이상부터 받을 수 있고, 1kWh당 1원을 지급한다"],"answerIndex":0,"explanation":"2026년 하반기에는 기준이 3%에서 1% 이상으로 낮아지고,\n절감률 구간에 따라 1kWh당 30~120원을 돌려줍니다.","fieldTip":"1%만 줄여도 받을 수 있어요. 한전ON에서 신청해 보세요.","sourceBasis":"기후에너지환경부·한국전력 2026년 하반기 에너지캐시백 확대(연합뉴스 2026-06-11)","reviewStatus":"검수대기"},{"id":"E29","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"에너지캐시백은 어디에서 신청할 수 있을까요?","options":["우체국에서만","한전ON 앱이나 에너지마켓플레이스(en-ter.co.kr), 한전 고객센터","동네 은행 창구에서만","신청할 곳이 없다"],"answerIndex":1,"explanation":"에너지캐시백은 한전ON 앱이나 에너지마켓플레이스에서 신청해요.\n전기사용계약자 본인이 신청하면 됩니다.","fieldTip":"한전ON 앱에서 '에너지캐시백'을 찾아보세요.","sourceBasis":"한국전력 에너지마켓플레이스, 한전ON","reviewStatus":"검수대기"},{"id":"E30","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"에너지캐시백으로 받은 돈은 어떻게 들어오나요?","options":["현금으로 매일 입금된다","어디에도 반영되지 않는다","다음 달 전기요금 고지서에서 차감된다","상품권으로만 준다"],"answerIndex":2,"explanation":"캐시백은 다음 달 전기요금에서 자동으로 깎여요.\n고지서의 '캐시백' 항목을 확인하면 얼마를 돌려받았는지 알 수 있습니다.","fieldTip":"현금은 아니지만 요금에서 빠지니 똑같습니다.","sourceBasis":"한국전력 주택용 에너지캐시백 지급 방식","reviewStatus":"검수대기"},{"id":"E31","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기요금 고지서를 이메일로 받으면 받을 수 있는 할인은?","options":["매월 200원(인터넷 청구 할인)","1년에 1원","매월 20,000원","할인이 전혀 없다"],"answerIndex":0,"explanation":"한국전력은 고지서를 이메일로 받는 고객에게 매월 200원을 깎아 줘요.\n종이 고지서보다 간편하고 종이도 아낍니다.","fieldTip":"이메일 고지서로 바꾸면 한 달 200원, 1년 2,400원이에요.","sourceBasis":"한국전력 청구서 안내(인터넷할인 매월 200원)","reviewStatus":"검수대기"},{"id":"E32","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기요금을 은행 계좌 자동이체로 내면 할인은 얼마일까요?","options":["할인이 없다","매달 10,000원","낸 요금의 1%, 월 최대 1,000원","요금의 50%"],"answerIndex":2,"explanation":"계좌 자동납부를 신청하면 전월 납기 안에 낸 요금의 1%를\n월 1,000원 한도로 깎아 줘요. 단, 신용카드 자동이체는 제외입니다.","fieldTip":"계좌 자동이체로 바꾸면 한 달에 최대 1,000원씩 돌려받습니다.","sourceBasis":"한국전력 청구서 안내(자동납부할인 1%, 월 1,000원 한도, 신용카드 자동이체 제외)","reviewStatus":"검수대기"},{"id":"E33","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기요금 복지할인을 받을 수 있는 대상이 아닌 것은?","options":["가구원 5인 이상 대가족","기초생활수급자·차상위계층","장애의 정도가 심한 장애인","전기요금을 3개월 이상 연체한 모든 가구"],"answerIndex":3,"explanation":"복지할인은 장애인·국가유공자·기초생활수급자·차상위계층·다자녀·대가족·생명유지장치 사용 가구 등이 대상이에요.\n연체 여부와는 상관없습니다.","fieldTip":"어르신 집 중에 해당되는 분이 있으면 꼭 신청해 드리세요.","sourceBasis":"정부24·한국전력 전기요금 복지할인 안내(2026)","reviewStatus":"검수대기"},{"id":"E34","category":"절전·전기요금","difficulty":"어려움","type":"4지선다","question":"생계·의료급여 수급자나 장애의 정도가 심한 장애인의 전기요금 복지할인 한도는?","options":["한도가 없다","월 100,000원","월 16,000원(여름철에는 20,000원)","월 1,000원(여름철에도 같음)"],"answerIndex":2,"explanation":"이 대상의 복지할인 한도는 월 16,000원이고 여름철에는 20,000원으로 올라가요.\n신청해야 받을 수 있으니 읍·면·동 주민센터나 한전에 문의하세요.","fieldTip":"해당되시면 주민센터에 '전기요금 복지할인' 신청하세요.","sourceBasis":"정부24 전기요금 복지할인(한국전력, 2026.8 수정)","reviewStatus":"검수대기"},{"id":"E35","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기요금 복지할인은 어떻게 신청할까요?","options":["신청할 수 없다","전기요금을 낸 뒤에만 신청된다","한전ON·고객센터 123·주민센터·한전 사업소에서 신청한다","전기요금이 10만 원이 넘을 때만 신청된다"],"answerIndex":2,"explanation":"복지할인은 언제든 신청할 수 있어요.\n한전 고객센터(123), 한전ON, 주민센터 등에서 신청하며 대부분 서류 없이 처리됩니다.","fieldTip":"자격이 있어도 신청 안 해서 못 받는 집이 많습니다.","sourceBasis":"정부24·한국전력 전기요금 복지할인 신청 안내","reviewStatus":"검수대기"},{"id":"E36","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"한국전력 고객센터 전화번호는?","options":["112","129","123","119"],"answerIndex":2,"explanation":"한국전력 고객센터는 123이에요.\n전기요금·정전·복지할인 문의를 할 수 있습니다.","fieldTip":"123은 한전, 119는 불·구조·구급. 둘 다 외워 두세요.","sourceBasis":"한국전력 고객센터(국번없이 123)","reviewStatus":"검수대기"},{"id":"E37","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기 사용량과 요금을 스마트폰으로 확인하려면 무엇을 쓰면 좋을까요?","options":["소방서 앱","병원 앱","한전ON 앱","우체국 앱"],"answerIndex":2,"explanation":"한전ON 앱에서는 사용량, 요금, 납부 내역을 확인하고\n자동이체·전자고지·에너지캐시백도 신청할 수 있어요.","fieldTip":"한전ON만 깔아 두면 고지서를 들고 다닐 필요가 없습니다.","sourceBasis":"한국전력 한전ON 앱","reviewStatus":"검수대기"},{"id":"E38","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"여름철 전기요금이 갑자기 많이 나왔다면 가장 먼저 무엇을 확인해야 할까요?","options":["계량기를 흔들어 본다","고지서의 사용량과 지난해 같은 달 사용량을 비교하고, 에어컨 등 고소비 기기를 점검한다","전기요금을 내지 않는다","전선을 직접 뽑아 버린다"],"answerIndex":1,"explanation":"지난해 같은 달과 사용량을 비교해 보면 원인을 찾기 쉬워요.\n에어컨·제습기 사용이 늘었는지, 대기전력 기기가 있는지 확인합니다.","fieldTip":"고지서를 지난해와 비교해 보세요. 어디서 늘었는지 보입니다.","sourceBasis":"한국전력 전기요금 조회(한전ON 사용량 비교)","reviewStatus":"검수대기"},{"id":"E39","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기를 아끼는 것과 관련해 바른 설명은?","options":["여름에는 난방이 가장 큰 비중을 차지한다","전기는 계절과 상관없이 매달 똑같이 쓴다","여름에는 냉방, 겨울에는 난방에서 전기 사용이 크게 늘어난다","겨울에는 에어컨이 전기의 대부분을 쓴다"],"answerIndex":2,"explanation":"여름에는 에어컨·제습기, 겨울에는 전기히터·전기장판 등 난방 기구로 사용량이 늘어요.\n계절에 맞는 기기 관리가 전기요금을 좌우합니다.","fieldTip":"여름은 냉방, 겨울은 난방. 그 계절의 주범을 관리하세요.","sourceBasis":"한국전력·한국에너지공단 계절별 전력 사용 안내","reviewStatus":"검수대기"},{"id":"E40","category":"절전·전기요금","difficulty":"쉬움","type":"4지선다","question":"전기요금을 연체하면 어떻게 될까요?","options":["아무 일도 없다","요금이 할인된다","연체료가 붙고 장기 연체 시 전기가 끊길 수 있다","전기요금이 절반으로 준다"],"answerIndex":2,"explanation":"전기요금은 납기일이 지나면 연체료가 붙어요.\n오래 연체하면 전원 공급이 중단될 수 있으니 어려우면 한전(123)에 상담하세요.","fieldTip":"어렵더라도 한전에 먼저 말해 상담하세요. 연체료는 줄여 줍니다.","sourceBasis":"한국전력 전기요금 납부 안내","reviewStatus":"검수대기"},{"id":"E41","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"'전기요금이 많이 나오는 집'의 흔한 원인으로 알맞은 것은?","options":["오래된 냉장고·에어컨을 높은 설정으로 쓰고, 대기전력 기기를 꽂아 둔 경우","플러그를 잘 뽑는 집","전등을 자주 끄는 집","창문을 잘 닫는 집"],"answerIndex":0,"explanation":"오래된 가전은 효율이 떨어져 같은 사용에도 전기를 더 써요.\n여기에 대기전력과 높은 설정이 겹치면 요금이 크게 늘어납니다.","fieldTip":"30년 된 냉장고·에어컨이 도는 소리를 한 번 들어 보세요. 요금이 나옵니다.","sourceBasis":"한국에너지공단 에너지 효율등급, 한국전력 요금 안내","reviewStatus":"검수대기"},{"id":"E42","category":"절전·전기요금","difficulty":"보통","type":"4지선다","question":"전기 냉난방 기기를 '인버터' 방식으로 쓰면 일반 제품보다 좋은 점은?","options":["물만 공급하면 돈다","전혀 작동하지 않는다","실내 온도에 맞춰 출력을 조절해 전기를 덜 쓴다","무조건 전기를 두 배로 쓴다"],"answerIndex":2,"explanation":"인버터 방식은 켜고 끄기를 반복하지 않고 출력을 조절해요.\n그래서 같은 온도라도 전기를 덜 쓰고 요금을 아낄 수 있습니다.","fieldTip":"에어컨 살 때 '인버터' 글씨를 확인하세요. 요금 차이가 납니다.","sourceBasis":"한국에너지공단 인버터 가전 에너지 절약 안내","reviewStatus":"검수대기"},{"id":"E43","category":"절전·전기요금","difficulty":"쉬움","type":"OX","question":"1kWh는 1,000W의 전기 기기를 1시간 사용한 전력량이다.","options":["O","X"],"answerIndex":0,"explanation":"1,000W × 1시간 = 1,000Wh = 1kWh예요.\n전기요금은 이 kWh 단위로 계산됩니다.","fieldTip":"1kWh가 뭔지 알면 고지서가 쉬워집니다.","sourceBasis":"한국전력 전력량 단위(Wh, kWh)","reviewStatus":"검수대기"},{"id":"E44","category":"절전·전기요금","difficulty":"쉬움","type":"OX","question":"주택용 전기요금은 사용량이 많을수록 1kWh당 단가가 비싸지는 누진제가 적용된다.","options":["O","X"],"answerIndex":0,"explanation":"주택용 전기요금은 3단계 누진제로, 많이 쓸수록 단가가 올라가요.\n그래서 사용량이 적은 달에 조금만 줄여도 절감 효과가 큽니다.","fieldTip":"많이 쓰면 더 비싸집니다. 이게 누진제예요.","sourceBasis":"한국전력 주택용 전기요금(3단계 누진제)","reviewStatus":"검수대기"},{"id":"E45","category":"절전·전기요금","difficulty":"보통","type":"OX","question":"7~8월에는 누진 구간이 완화되어 1단계가 200kWh까지 줄어든다.","options":["O","X"],"answerIndex":1,"explanation":"하계(7.1~8.31)에는 1단계 300kWh, 2단계 450kWh까지로 구간이 넓어져요.\n단가는 그대로이고 경계만 완화됩니다.","fieldTip":"여름철에는 300kWh까지 1단계입니다.","sourceBasis":"한국전력 주택용 전력 하계 요금표","reviewStatus":"검수대기"},{"id":"E46","category":"절전·전기요금","difficulty":"쉬움","type":"OX","question":"전기밥솥의 보온 기능은 전원을 꺼 둔 상태와 전기 사용량이 거의 같다.","options":["O","X"],"answerIndex":1,"explanation":"보온 중에는 밥솥 안을 계속 따뜻하게 유지하려고 전기를 많이 써요.\n그래서 오래 보온할수록 요금이 올라갑니다.","fieldTip":"밥솥 보온은 오래 켜 두지 마세요. 그게 요금을 잡아먹습니다.","sourceBasis":"SBS 보도(2023) 전기밥솥 소비전력 측정","reviewStatus":"검수대기"},{"id":"E47","category":"절전·전기요금","difficulty":"보통","type":"OX","question":"누진제에서 300kWh를 쓰면 300kWh 전체에 2단계 단가가 적용된다.","options":["O","X"],"answerIndex":1,"explanation":"앞의 200kWh는 1단계 단가, 나머지 100kWh만 2단계 단가로 계산해요.\n그래서 구간을 쪼개서 더합니다.","fieldTip":"300kWh 전체가 아니라 200 + 100으로 나눠 계산합니다.","sourceBasis":"한국전력 전기요금 계산 안내(구간별 계산)","reviewStatus":"검수대기"},{"id":"E48","category":"절전·전기요금","difficulty":"보통","type":"OX","question":"전기요금 자동이체 1% 할인은 신용카드 자동이체로도 받을 수 있다.","options":["O","X"],"answerIndex":1,"explanation":"자동납부 1% 할인은 은행 계좌 자동이체에만 해당돼요.\n신용카드 자동이체는 제외됩니다.","fieldTip":"1% 할인은 계좌 자동이체만. 카드는 제외예요.","sourceBasis":"한국전력 청구서 안내(자동납부할인, 신용카드 자동이체 제외)","reviewStatus":"검수대기"},{"id":"E49","category":"절전·전기요금","difficulty":"쉬움","type":"OX","question":"주택용 에너지캐시백은 전기 사용량을 줄이면 다음 달 전기요금에서 차감해 준다.","options":["O","X"],"answerIndex":0,"explanation":"직전 2년 같은 달 평균보다 전기를 덜 쓰면 그 절감분을\n다음 달 전기요금에서 차감해 줍니다.","fieldTip":"절약한 전기가 요금으로 돌아옵니다. 한전ON에서 신청하세요.","sourceBasis":"한국전력 주택용 에너지캐시백","reviewStatus":"검수대기"},{"id":"E50","category":"절전·전기요금","difficulty":"쉬움","type":"OX","question":"전기요금 복지할인은 대상이어도 신청하지 않으면 받지 못할 수 있다.","options":["O","X"],"answerIndex":0,"explanation":"복지할인은 자동으로 붙지 않는 경우가 많아요.\n장애인·기초수급자·차상위계층 등 해당되면 한전(123)이나 주민센터에서 신청해야 합니다.","fieldTip":"해당되시면 꼭 신청하세요. 신청해야 받습니다.","sourceBasis":"정부24·한국전력 전기요금 복지할인 안내","reviewStatus":"검수대기"},{"id":"F01","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"불이 나거나 사람이 다쳤을 때 신고하는 번호는?","options":["129","123","112","119"],"answerIndex":3,"explanation":"119는 화재·구조·구급 신고 번호예요.\n112는 경찰, 123은 한국전력, 129는 보건복지 상담 전화입니다.","fieldTip":"119, 112, 123. 이 세 번호만 알아도 급할 때 큰 힘이 됩니다.","sourceBasis":"소방청 119 신고 안내","reviewStatus":"검수대기"},{"id":"F02","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"가슴압박(심폐소생술)을 할 때 성인의 압박 깊이와 속도로 알맞은 것은?","options":["깊이와 속도는 상관없다","깊이 약 5cm, 속도 분당 100~120회","깊이 1cm, 속도 분당 10회","깊이 20cm, 속도 분당 300회"],"answerIndex":1,"explanation":"질병관리청·대한심폐소생협회 기준은 성인 가슴압박 깊이 약 5cm,\n속도 분당 100~120회예요. 팔꿈치를 펴고 체중을 실어 누릅니다.","fieldTip":"세게, 빠르게, 규칙적으로. 분당 100~120회면 '노래 한 곡' 빠르기입니다.","sourceBasis":"질병관리청·대한심폐소생협회 2025 한국 심폐소생술 가이드라인","reviewStatus":"검수대기"},{"id":"F03","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"심폐소생술에서 가슴압박과 인공호흡의 비율은?","options":["가슴압박 10회 : 인공호흡 10회","가슴압박 5회 : 인공호흡 1회","가슴압박 30회 : 인공호흡 2회","가슴압박만 계속한다"],"answerIndex":2,"explanation":"119 구급대가 올 때까지 가슴압박 30회, 인공호흡 2회를 반복해요.\n인공호흡이 어렵거나 꺼려지면 가슴압박만이라도 계속합니다.","fieldTip":"30:2. 인공호흡이 어려우면 가슴압박만이라도 하세요.","sourceBasis":"2025 한국 심폐소생술 가이드라인(30:2)","reviewStatus":"검수대기"},{"id":"F04","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"자동심장충격기(AED)를 사용하는 방법으로 알맞은 것은?","options":["전원을 켜고, 음성 안내에 따라 가슴에 패드를 붙인 뒤 심장충격 버튼을 누른다","전원을 켜지 않는다","충격 버튼을 먼저 누른 뒤 패드를 찾는다","패드를 등에만 붙인다"],"answerIndex":0,"explanation":"AED는 전원을 켜면 음성으로 사용법을 차근차근 알려 줘요.\n패드를 붙이고 안내에 따라 버튼을 누르면 됩니다. 사용 중에는 사람이 떨어지게 합니다.","fieldTip":"AED는 소리만 들어도 쓸 수 있습니다. 무서워하지 마세요.","sourceBasis":"질병관리청 자동심장충격기(AED) 사용 안내","reviewStatus":"검수대기"},{"id":"F05","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"누군가 음식을 먹다가 목이 막혀 기침도 못 하고 손으로 목을 잡을 때 가장 먼저 할 일은?","options":["물을 억지로 마시게 한다","그냥 기다린다","119에 신고하고, 등을 두드리거나 복부 밀어내기(하임리히법)를 시행한다","손가락을 입에 넣어 찔러 본다"],"answerIndex":2,"explanation":"기도가 완전히 막히면 숨을 쉴 수 없어요.\n등 두드리기와 복부 밀어내기를 하고, 의식을 잃으면 즉시 CPR을 시작합니다.","fieldTip":"기침을 못 하면 응급입니다. 119부터 부르세요.","sourceBasis":"질병관리청 응급처치(기도폐쇄) 안내","reviewStatus":"검수대기"},{"id":"F06","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"화상을 입었을 때 가장 먼저 할 처치는?","options":["기름·치약을 바른다","흐르는 서늘한 물로 15~20분 정도 식힌다","얼음을 대고 문지른다","터진 물집을 짠다"],"answerIndex":1,"explanation":"화상 부위는 흐르는 찬물로 충분히 식혀 열이 더 깊이 가는 것을 막아요.\n얼음이나 기름·치약은 오히려 상처를 나쁘게 하니 쓰지 않습니다.","fieldTip":"화상엔 흐르는 물부터. 얼음과 치약은 안 됩니다.","sourceBasis":"질병관리청 응급처치(화상) 안내","reviewStatus":"검수대기"},{"id":"F07","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"전기 기구에 감전된 사람을 발견했을 때 가장 먼저 해야 할 일은?","options":["그대로 두고 지켜본다","물을 부어 깨운다","전원을 차단(차단기 내림·플러그 뽑기)한 뒤 119에 신고한다","맨손으로 환자를 바로 잡아당긴다"],"answerIndex":2,"explanation":"전기가 살아 있으면 구하는 사람도 함께 감전돼요.\n차단기를 내리거나 마른 절연물로 전원을 떼어 낸 뒤 119에 신고하고 CPR을 준비합니다.","fieldTip":"감전 사고는 '전원 차단'이 첫 번째입니다. 맨손으로 잡지 마세요.","sourceBasis":"한국전기안전공사 감전 사고 대처 요령, 질병관리청","reviewStatus":"검수대기"},{"id":"F08","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"전기 기구에 감전된 사람을 옮기려 할 때 쓸 수 있는 것은?","options":["젖은 수건","금속 손잡이","쇠막대기","마른 목재·고무장갑·플라스틱처럼 전기가 통하지 않는 물건"],"answerIndex":3,"explanation":"전원을 끊기 전에는 젖은 것·금속은 전기를 타고 옵니다.\n부득이하면 마른 절연물로 환자를 전선에서 떼어 내고 119에 신고합니다.","fieldTip":"차단기가 최우선, 안 되면 마른 절연물로요.","sourceBasis":"한국전기안전공사 감전 구조 안전 수칙","reviewStatus":"검수대기"},{"id":"F09","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"반응이 없고 호흡이 없는 사람을 봤을 때 순서로 알맞은 것은?","options":["물을 마시게 한다 → 눕힌다 → 지켜본다","안아서 흔든다 → 병원 간다","인공호흡만 한다 → 기다린다","119 신고 → 가슴압박 시작 → AED가 오면 사용"],"answerIndex":3,"explanation":"심장정지는 골든타임이 짧아요. 119에 신고하고 바로 가슴압박을 시작합니다.\nAED가 먼저 오면 즉시 사용합니다.","fieldTip":"반응 없고 숨 없으면 119 → 가슴압박. 망설이지 마세요.","sourceBasis":"2025 한국 심폐소생술 가이드라인(생존 사슬)","reviewStatus":"검수대기"},{"id":"F10","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"갑자기 한쪽 얼굴이 처지고 팔에 힘이 빠지며 말이 어눌해졌습니다. 무엇을 의심해야 할까요?","options":["하루만 자고 보면 된다","물을 마시면 낫는다","그냥 피곤해서","뇌졸중 의심, 즉시 119"],"answerIndex":3,"explanation":"얼굴 처짐, 팔 힘 빠짐, 말 어눌함은 뇌졸중의 대표 신호예요.\n한순간이라도 나타나면 즉시 119에 신고해 병원으로 가야 합니다.","fieldTip":"얼굴·팔·말 중 하나라도 이상하면 시간을 다투어 119입니다.","sourceBasis":"질병관리청 뇌졸중 조기 증상 안내","reviewStatus":"검수대기"},{"id":"F11","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"가슴 통증이 가슴 중앙에서 조이듯 몇 분 이상 지속됩니다. 어떻게 해야 할까요?","options":["내일 병원에 간다","운동을 더 해서 풀어 본다","안정을 취하며 즉시 119에 신고한다","참고 집안일을 계속한다"],"answerIndex":2,"explanation":"가슴이 조이거나 누르는 듯한 통증이 몇 분 이상 계속되면 심근경색을 의심해야 해요.\n119에 신고하고 편히 앉거나 눕혀 기다립니다.","fieldTip":"가슴 통증은 참지 마세요. 119가 가장 빠른 진료입니다.","sourceBasis":"질병관리청 심근경색 조기 증상 안내","reviewStatus":"검수대기"},{"id":"F12","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"정전된 뒤 냉장고 음식을 지키려면 어떻게 해야 할까요?","options":["뜨거운 물을 넣어 둔다","문을 계속 열어 온도를 확인한다","문을 자주 열지 말고 꼭 닫아 둔다","전원이 오기 전까지 문을 활짝 열어 둔다"],"answerIndex":2,"explanation":"정전 중 냉장고 문을 열면 찬 공기가 빠져나가 금방 온도가 올라요.\n문을 닫아 두면 냉기가 꽤 오래 유지됩니다.","fieldTip":"정전 때 냉장고 문은 꼭 닫아 두세요. 궁금해도 참으세요.","sourceBasis":"한국전력·식품의약품안전처 정전 시 식품 관리 안내","reviewStatus":"검수대기"},{"id":"F13","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"남은 음식을 먹기 전에 바르게 하는 방법은?","options":["냄새만 맡아 보고 먹는다","그대로 찬 음식으로 먹는다","충분히 뜨겁게 데워 먹는다","살짝 데워 겉만 따뜻하게 먹는다"],"answerIndex":2,"explanation":"남은 음식은 중심까지 충분히 데워야 세균을 줄일 수 있어요.\n냄새가 괜찮아도 세균은 있을 수 있으니 오래 둔 음식은 버리는 게 안전합니다.","fieldTip":"남은 음식은 '충분히' 데우세요. 살짝 데우면 소용없습니다.","sourceBasis":"식품의약품안전처 남은 음식 안전 관리 안내","reviewStatus":"검수대기"},{"id":"F14","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"달걀을 보관하는 바른 방법은?","options":["뜨거운 곳에 둔다","껍데기를 깨끗이 닦아 오래 보관한다","씻지 말고 냉장 보관하며, 뾰족한 끝을 아래로 향하게 둔다","물에 씻어 상온에 둔다"],"answerIndex":2,"explanation":"달걀 껍데기에는 보호막이 있어 씻으면 벗겨져 세균이 들어가기 쉬워요.\n냉장고에 뾰족한 끝을 아래로 두고 보관하면 좋습니다.","fieldTip":"달걀은 씻지 말고 냉장고에. 씻으면 오히려 상합니다.","sourceBasis":"식품의약품안전처 달걀 보관 안내","reviewStatus":"검수대기"},{"id":"F15","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"냉동했던 고기를 해동한 뒤 먹다 남아 다시 얼리면 어떻게 될까요?","options":["오래 얼릴수록 안전해진다","세균이 모두 사라진다","세균이 늘어나기 쉬워 다시 얼리지 않는 것이 좋다","맛이 더 좋아진다"],"answerIndex":2,"explanation":"해동하는 동안 세균이 늘어요. 다시 얼리면 그 세균이 살아 남습니다.\n먹을 만큼씩 나눠 얼리고, 해동한 고기는 그날 다 먹는 것이 안전합니다.","fieldTip":"고기는 먹을 만큼만 나눠서 얼리세요. 재냉동은 피하세요.","sourceBasis":"식품의약품안전처 식중독 예방(해동·재냉동 주의)","reviewStatus":"검수대기"},{"id":"F16","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"전자레인지에 돌려도 되는 그릇인지 어떻게 알 수 있을까요?","options":["가볍면 다 된다","색깔만 보고 정한다","금색 테두리가 있으면 좋다","그릇에 '전자레인지 사용 가능' 표시가 있는지 확인한다"],"answerIndex":3,"explanation":"전자레인지용 용기에는 표시가 있어요.\n금속·금색 테두리·일부 플라스틱은 불꽃이 튀거나 녹을 수 있으니 표시를 확인합니다.","fieldTip":"전자레인지 그릇은 표시부터 보세요. 금색 테두리는 안 됩니다.","sourceBasis":"식품의약품안전처 전자레인지 용기 사용 안내","reviewStatus":"검수대기"},{"id":"F17","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"음식 준비 전후 손을 씻을 때 가장 좋은 방법은?","options":["물로만 한 번 적신다","손수건으로 닦기만 한다","보습제만 바른다","비누로 30초 이상 꼼꼼히 씻는다"],"answerIndex":3,"explanation":"흐르는 물에 비누로 손바닥·손등·손가락 사이·손톱 밑을 30초 이상 씻어요.\n특히 조리 전, 화장실 다녀온 뒤, 기침한 뒤에는 꼭 씻습니다.","fieldTip":"손 씻기는 30초. 노래 '생일 축하'를 두 번 부르면 됩니다.","sourceBasis":"질병관리청·식약처 손 씻기 수칙","reviewStatus":"검수대기"},{"id":"F18","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"게나 조개를 날로 먹을 때 특히 조심해야 하는 사람은?","options":["운동을 자주 하는 사람","물을 많이 마시는 사람","어르신·임산부·어린이·면역이 약한 사람","잠을 잘 자는 사람"],"answerIndex":2,"explanation":"비브리오균 같은 세균에 감염되면 면역이 약한 분은 크게 앓을 수 있어요.\n어르신·임산부·어린이는 가열해서 먹는 것이 안전합니다.","fieldTip":"어르신은 생 해산물을 피하는 게 좋습니다.","sourceBasis":"식품의약품안전처 여름철 수산물 안전 안내","reviewStatus":"검수대기"},{"id":"F19","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"1세 미만 아기에게 꿀을 먹이면 안 되는 이유는?","options":["영아 보툴리누스증 위험이 있기 때문","물이 섞여 있기 때문","꿀이 너무 달기 때문","이빨이 빨리 나기 때문"],"answerIndex":0,"explanation":"꿀에는 영아에게 위험한 보툴리누스 균 포자가 들어 있을 수 있어요.\n1세가 지나기 전에는 꿀을 먹이지 않습니다.","fieldTip":"돌 전 아기에게는 꿀을 금지입니다.","sourceBasis":"식품의약품안전처 영아 꿀 섭취 주의 안내","reviewStatus":"검수대기"},{"id":"F20","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"전자레인지로 음식을 데울 때 중간에 한 번 멈춰 젓는 것이 좋은 이유는?","options":["전자레인지가 빨리 꺼지기 때문","냄새가 나지 않기 때문","음식이 고루 데워져 뜨거운 부분과 찬 부분이 생기지 않기 때문","전기요금이 할인되기 때문"],"answerIndex":2,"explanation":"전자레인지는 고루 익지 않아 겉만 뜨겁고 속은 찰 수 있어요.\n중간에 한 번 젓거나 뒤집으면 골고루 데워져 식중독 예방에 좋습니다.","fieldTip":"데우다 한 번 젓기. 그것만으로 고루 익습니다.","sourceBasis":"식품의약품안전처 전자레인지 안전 사용 안내","reviewStatus":"검수대기"},{"id":"F21","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"목이나 코피가 나는 등 응급 상황은 아니지만 갑작스럽게 아플 때 상담할 수 있는 번호는?","options":["112","129(보건복지 상담센터)","123","126"],"answerIndex":1,"explanation":"129는 보건복지 상담센터예요.\n119는 생명이 위급할 때, 123은 한국전력, 112는 경찰입니다.","fieldTip":"번호마다 맡은 일이 다릅니다. 129는 보건복지 상담입니다.","sourceBasis":"보건복지부 129 콜센터","reviewStatus":"검수대기"},{"id":"F22","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"모르는 번호로 '자녀가 휴대폰을 바꿨다'며 돈을 요구하는 전화가 왔습니다. 어떻게 해야 할까요?","options":["새 번호를 저장하고 계속 통화한다","전화를 끊고, 자녀가 원래 쓰던 번호로 직접 전화해 확인한다","문자로 계좌번호를 받아 송금한다","바로 돈을 보낸다"],"answerIndex":1,"explanation":"자녀를 사칭하는 보이스피싱이 많아요.\n원래 번호로 전화해 확인하는 것만으로 대부분 막을 수 있습니다.","fieldTip":"'엄마 나 폰 바꿨어'는 사기의 90%입니다. 원래 번호로 확인하세요.","sourceBasis":"경찰청·금융감독원 보이스피싱 예방 안내","reviewStatus":"검수대기"},{"id":"F23","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"검찰·경찰을 사칭하며 '안전 계좌로 돈을 보내라'고 합니다. 어떻게 해야 할까요?","options":["수사기관은 돈을 요구하지 않으므로 전화를 끊고 112에 신고한다","말을 잘 들어 보내 준다","계좌번호를 불러 준다","현금을 찾아 전달한다"],"answerIndex":0,"explanation":"검찰·경찰·금융감독원은 전화로 돈을 보내거나 현금을 받아 가라고 하지 않아요.\n모두 사기입니다. 전화를 끊고 112에 신고하세요.","fieldTip":"어디든 '안전 계좌'라는 말이 나오면 100% 사기입니다.","sourceBasis":"경찰청 보이스피싱 예방 수칙(수사기관 사칭)","reviewStatus":"검수대기"},{"id":"F24","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"택배 사칭 문자로 '주소 확인' 링크가 왔습니다. 바른 행동은?","options":["가족에게 링크를 전달한다","링크를 눌러 주소를 입력한다","링크에 계좌번호를 적는다","링크를 누르지 말고, 택배사 공식 앱이나 대표 번호로 확인한다"],"answerIndex":3,"explanation":"출처 불명 링크는 악성 앱을 설치하게 하거나 개인정보를 빼 가요.\n택배 조회는 택배사 공식 앱·홈페이지에서 직접 하는 게 안전합니다.","fieldTip":"문자로 온 링크는 누르지 마세요. 공식 앱에서 확인하세요.","sourceBasis":"경찰청·금융감독원 스미싱 예방 안내","reviewStatus":"검수대기"},{"id":"F25","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"ATM에서 모르는 사람이 '전화로 안내해 줄 테니 조작해 달라'고 합니다. 어떻게 해야 할까요?","options":["친절히 도와준다","비밀번호를 알려 준다","거절하고 112에 신고한다","대신 현금을 찾아 건넨다"],"answerIndex":2,"explanation":"ATM에서 통화하며 송금하게 하는 것은 대표적인 보이스피싱 수법이에요.\n아무리 급해 보여도 남의 거래를 대신 조작해 주지 마세요.","fieldTip":"ATM 옆에서 '전화 받으세요'라고 하면 일단 거절하세요.","sourceBasis":"경찰청 ATM 보이스피싱 예방 안내","reviewStatus":"검수대기"},{"id":"F26","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"현관문 비밀번호를 정할 때 피해야 할 것은?","options":["생년월일·전화번호 끝자리처럼 다른 사람이 쉽게 알 수 있는 숫자","정기적으로 바꾼 번호","가족만 아는 번호","기억하기 어려운 긴 숫자"],"answerIndex":0,"explanation":"생년월일·전화번호는 타인이 쉽게 알 수 있어요.\n비밀번호는 주기적으로 바꾸고, 다른 사람이 보는 앞에서 누르지 말아야 합니다.","fieldTip":"현관 비밀번호는 생일이 아닌 걸로 바꾸세요. 1년에 한 번이면 충분합니다.","sourceBasis":"경찰청 생활 속 범죄 예방(현관문 비밀번호 관리)","reviewStatus":"검수대기"},{"id":"F27","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"운전 중 휴대전화를 보면 위험한 이유는?","options":["전기요금이 오르기 때문","시야가 좋아지기 때문","시선을 빼앗겨 반응이 늦어지고 사고 위험이 커지기 때문","휴대전화가 고장 나기 때문"],"answerIndex":2,"explanation":"운전 중 휴대전화 사용은 사고 위험을 크게 높여요.\n급한 통화는 안전한 곳에 정차해서 하세요.","fieldTip":"운전 중 휴대전화는 잠깐도 위험합니다. 멈춰서 하세요.","sourceBasis":"경찰청 교통 안전 수칙","reviewStatus":"검수대기"},{"id":"F28","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"빗길 운전에서 가장 중요한 것은?","options":["앞차에 바짝 붙는다","평소보다 속도를 줄이고 앞차와 거리를 충분히 둔다","더 빠르게 달린다","브레이크를 세게 밟아 미끄러뜨린다"],"answerIndex":1,"explanation":"빗길은 타이어와 노면 사이에 물이 끼어 제동 거리가 길어져요.\n속도를 줄이고 안전거리를 평소보다 넓게 두어야 합니다.","fieldTip":"비 오면 속도부터 줄이세요. 급 브레이크는 금물입니다.","sourceBasis":"경찰청 빗길 안전운전 수칙","reviewStatus":"검수대기"},{"id":"F29","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"자동차 뒷좌석 승객도 안전벨트를 반드시 매야 할까요?","options":["고속도로에서만 매면 된다","아니요, 앞좌석만 매면 된다","네, 모든 좌석에서 반드시 매야 한다","뒷좌석은 매지 않아도 된다"],"answerIndex":2,"explanation":"뒷좌석 안전벨트는 사고 때 앞좌석 사람까지 지켜 줘요.\n짧은 거리라도 모든 좌석에서 안전벨트를 꼭 매야 합니다.","fieldTip":"뒷자리도 안전벨트. 뒤에서 튀어 나오면 앞사람까지 위험합니다.","sourceBasis":"경찰청·도로교통공단 안전벨트 착용 안내","reviewStatus":"검수대기"},{"id":"F30","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"전동킥보드를 탈 때 지켜야 할 것은?","options":["둘이 함께 탄다","안전모 없이 빠르게 탄다","차도 한가운데를 달린다","안전모를 쓰고, 2인은 타지 않으며 속도를 줄여 탄다"],"answerIndex":3,"explanation":"전동킥보드는 넘어지면 머리를 다치기 쉬워요.\n안전모를 쓰고, 한 명만 타며, 보행자 주변에서는 서행해야 합니다.","fieldTip":"킥보드도 안전모 필수. 두 명은 절대 안 됩니다.","sourceBasis":"경찰청 개인형 이동장치 안전 수칙","reviewStatus":"검수대기"},{"id":"F31","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"밤에 어두운 길을 걸을 때 차에 잘 보이려면 어떻게 해야 할까요?","options":["이어폰을 끼고 다닌다","검은 옷을 입는다","차도 중앙으로 걷는다","밝은 색 옷이나 반사 제품을 착용하고, 휴대전화 불빛을 활용한다"],"answerIndex":3,"explanation":"밝은 옷과 반사 소재는 운전자가 먼저 발견하는 데 도움이 돼요.\n이어폰은 주변 소리를 막으니 위험합니다.","fieldTip":"밤길엔 밝은 옷, 이어폰은 빼고요.","sourceBasis":"행정안전부·경찰청 보행 안전 수칙","reviewStatus":"검수대기"},{"id":"F32","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"욕실에서 미끄러져 넘어지는 사고를 줄이려면?","options":["욕실에서 뛰어다닌다","물기를 그대로 둔다","미끄럼 방지 매트를 깔고, 손잡이를 설치한다","욕실 바닥에 비누를 뿌려 둔다"],"answerIndex":2,"explanation":"욕실은 물과 비누 때문에 미끄러운 대표적인 곳이에요.\n미끄럼 방지 매트와 안전 손잡이는 어르신 낙상 예방에 큰 도움이 됩니다.","fieldTip":"욕실에는 매트 하나만 깔아도 넘어질 확률이 확 줄어요.","sourceBasis":"질병관리청 낙상 예방 수칙","reviewStatus":"검수대기"},{"id":"F33","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"집안에 곰팡이가 생기지 않게 하려면?","options":["창문을 늘 닫아 둔다","환기를 자주 하고, 습한 곳은 물기를 닦아 말린다","가습기를 하루 종일 켠다","물기를 그대로 둔다"],"answerIndex":1,"explanation":"곰팡이는 습기와 환기가 안 되는 곳을 좋아해요.\n욕실·주방 물기를 닦고, 낮에 자주 환기하면 곰팡이를 줄일 수 있습니다.","fieldTip":"욕실 물기는 매일 닦으세요. 곰팡이는 그 물기부터 시작합니다.","sourceBasis":"질병관리청 실내 곰팡이 예방 안내","reviewStatus":"검수대기"},{"id":"F34","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"음식을 먹고 배탈이 났을 때 병원에 가야 하는 위험 신호는?","options":["물을 마시고 싶을 때","배가 조금 불편할 때","식욕이 조금 있을 때","고열·심한 복통·혈변·탈수 증상이 있을 때"],"answerIndex":3,"explanation":"고열, 참기 어려운 복통, 피가 섞인 변, 입술이 바짝 마르는 탈수는 위험 신호예요.\n특히 어르신·어린이는 빨리 병원을 찾아야 합니다.","fieldTip":"열과 피, 심한 복통은 참지 말고 병원으로.","sourceBasis":"질병관리청·식약처 식중독 대처 안내","reviewStatus":"검수대기"},{"id":"F35","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"가정에서 상비약을 보관할 때 바른 방법은?","options":["욕실 습한 곳에 둔다","직사광선을 피해 서늘한 곳에 두고, 유통기한을 확인한다","유통기한은 보지 않는다","아이 손이 닿는 곳에 둔다"],"answerIndex":1,"explanation":"약은 습기와 햇빛에 약해져요. 욕실은 피하고 서늘한 곳에 보관하세요.\n유통기한이 지났거나 색·냄새가 변한 약은 버립니다.","fieldTip":"상비약은 습기 많은 욕실 대신 서늘한 곳에, 유통기한 확인하세요.","sourceBasis":"식품의약품안전처 가정 상비약 보관 안내","reviewStatus":"검수대기"},{"id":"F36","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"무더운 날 차 안에 어린이를 잠시라도 혼자 두면 안 되는 까닭은?","options":["주차요금이 오르기 때문","차 안 온도가 빠르게 올라가 온열질환으로 생명이 위험해질 수 있기 때문","에어컨이 고장 나기 때문","차가 더러워지기 때문"],"answerIndex":1,"explanation":"폭염에는 차 안 온도가 몇십 분 만에 50℃ 이상으로 오를 수 있어요.\n아이·어르신·반려동물은 절대 차 안에 혼자 두지 마세요.","fieldTip":"차 안은 순식간에 뜨거워집니다. '잠깐'도 안 됩니다.","sourceBasis":"질병관리청·소방청 차량 내 온열질환 예방 안내","reviewStatus":"검수대기"},{"id":"F37","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"공공장소에서 기침이나 재채기를 할 때 바른 예절은?","options":["휴지나 옷소매로 입과 코를 가리고, 사용한 휴지는 바로 버린다","손으로 가리고 그 손으로 문을 잡는다","아무 데나 대고 한다","마스크를 벗고 한다"],"answerIndex":0,"explanation":"기침·재채기할 때 휴지나 옷소매로 가리면 바이러스가 퍼지는 것을 줄여요.\n사용한 휴지는 바로 버리고 손을 씻습니다.","fieldTip":"기침은 옷소매로 가리기. 손으로 가린 뒤 문을 잡지 마세요.","sourceBasis":"질병관리청 기침 예절 안내","reviewStatus":"검수대기"},{"id":"F38","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"여러 사람이 쓰는 수건이나 컵을 그대로 쓰면 어떤 위험이 있을까요?","options":["물이 빨리 증발한다","향이 좋아진다","무게가 가벼워진다","세균이나 바이러스가 옮아 갈 수 있다"],"answerIndex":3,"explanation":"수건·컵은 개인별로 쓰는 게 원칙이에요.\n특히 수건은 매일 말리고, 젖은 채로 두면 세균이 빨리 늘어납니다.","fieldTip":"수건과 컵은 꼭 개인용으로 나누세요.","sourceBasis":"질병관리청 개인위생 수칙","reviewStatus":"검수대기"},{"id":"F39","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"집 안에서 넘어지기 쉬운 곳을 줄이려면?","options":["전선·문턱의 장애물을 정리하고, 어두운 곳은 조명을 밝힌다","바닥에 물건을 둔다","조명을 어둡게 한다","양말만 신고 미끄러운 바닥을 걷는다"],"answerIndex":0,"explanation":"어르신 낙상은 집 안에서 가장 많이 생겨요.\n전선을 벽가로 정리하고, 욕실·복도 조명을 밝히면 넘어질 위험이 줄어듭니다.","fieldTip":"집 안 전선과 물건부터 정리하세요. 낙상 예방의 첫걸음입니다.","sourceBasis":"질병관리청 낙상 예방(가정 내 환경 정리)","reviewStatus":"검수대기"},{"id":"F40","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"겨울에 실내외 온도 차가 클 때 혈압 등 건강에 조심해야 하는 사람은?","options":["고혈압·심장질환이 있는 어르신","물을 자주 마시는 사람","운동을 잘하는 사람","잠이 많은 사람"],"answerIndex":0,"explanation":"찬 공기로 혈관이 갑자기 수축하면 혈압이 오르고 심장에 무리가 갈 수 있어요.\n집을 나설 때 목도리·모자를 챙기고 천천히 움직이세요.","fieldTip":"어르신은 겨울 외출 때 목·머리부터 따뜻하게 감으세요.","sourceBasis":"질병관리청 한랭질환 예방 안내","reviewStatus":"검수대기"},{"id":"F41","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"119는 화재·구조·구급 신고 번호다.","options":["O","X"],"answerIndex":0,"explanation":"119는 불 뿐 아니라 구조와 응급환자 신고도 받아요.\n위급한 상황이면 망설이지 말고 119에 전화하세요.","fieldTip":"119는 불만 부르는 번호가 아닙니다. 다쳤을 때도 119예요.","sourceBasis":"소방청 119 신고 안내","reviewStatus":"검수대기"},{"id":"F42","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"심정지 환자에게는 119 구급대가 도착할 때까지 가슴압박을 계속한다.","options":["O","X"],"answerIndex":0,"explanation":"가슴압박을 멈추지 않고 계속하는 것이 생존율을 높여요.\n지치면 2분마다 다른 사람으로 교대하며 이어 갑니다.","fieldTip":"숨이 돌아오거나 구급대가 올 때까지 멈추지 마세요.","sourceBasis":"2025 한국 심폐소생술 가이드라인","reviewStatus":"검수대기"},{"id":"F43","category":"생활 상식","difficulty":"보통","type":"OX","question":"성인 가슴압박은 분당 20~30회 속도로 천천히 한다.","options":["O","X"],"answerIndex":1,"explanation":"성인 가슴압박은 분당 100~120회, 깊이 약 5cm로 해요.\n팔을 펴고 체중을 실어 규칙적으로 누릅니다.","fieldTip":"속도는 '노래 한 곡' 빠르기, 깊이는 5cm입니다.","sourceBasis":"2025 한국 심폐소생술 가이드라인","reviewStatus":"검수대기"},{"id":"F44","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"화상을 입으면 얼음을 바로 대는 것이 가장 좋다.","options":["O","X"],"answerIndex":1,"explanation":"얼음은 피부를 더 차갑게 해 상처를 나쁘게 해요.\n흐르는 서늘한 물로 15~20분 정도 식히는 것이 맞습니다.","fieldTip":"화상엔 흐르는 물이에요. 얼음은 금지입니다.","sourceBasis":"질병관리청 응급처치(화상) 안내","reviewStatus":"검수대기"},{"id":"F45","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"감전된 사람을 구조할 때는 먼저 전원을 차단해야 한다.","options":["O","X"],"answerIndex":0,"explanation":"전원이 살아 있으면 구하는 사람도 함께 감전돼요.\n차단기를 내리거나 플러그를 뽑은 뒤 119에 신고하고 구조합니다.","fieldTip":"감전 구조는 전원 차단부터. 맨손으로 잡지 마세요.","sourceBasis":"한국전기안전공사 감전 사고 대처 요령","reviewStatus":"검수대기"},{"id":"F46","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"보이스피싱이 의심되는 전화는 끊고, 기관 대표 번호로 다시 확인하는 것이 좋다.","options":["O","X"],"answerIndex":0,"explanation":"전화를 끊고 공식 대표 번호로 확인하면 대부분의 사기를 걸러낼 수 있어요.\n수사기관은 돈을 요구하지 않습니다.","fieldTip":"의심되면 끊고, 공식 번호로 다시 확인하세요.","sourceBasis":"경찰청 보이스피싱 예방 안내","reviewStatus":"검수대기"},{"id":"F47","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"정부 기관은 안전 계좌로 돈을 보내라고 요구하지 않는다.","options":["O","X"],"answerIndex":0,"explanation":"검찰·경찰·금융감독원 등 정부 기관은 계좌이체를 요구하지 않아요.\n'안전 계좌'라는 말이 나오면 사기입니다.","fieldTip":"'안전 계좌'는 없습니다. 그 말이 나오면 끊으세요.","sourceBasis":"경찰청 보이스피싱 예방 수칙","reviewStatus":"검수대기"},{"id":"F48","category":"생활 상식","difficulty":"쉬움","type":"OX","question":"갑자기 얼굴이 처지고 말이 어눌해지면 뇌졸중을 의심해 즉시 119에 신고해야 한다.","options":["O","X"],"answerIndex":0,"explanation":"얼굴 처짐, 팔 힘 빠짐, 말 어눌함은 뇌졸중의 대표 신호예요.\n시간이 생명을 좌우하니 즉시 119에 신고합니다.","fieldTip":"얼굴·팔·말 이상은 바로 119입니다.","sourceBasis":"질병관리청 뇌졸중 조기 증상 안내","reviewStatus":"검수대기"},{"id":"F49","category":"생활 상식","difficulty":"보통","type":"4지선다","question":"가습기를 쓸 때 세균이 퍼지지 않게 하려면?","options":["사용하지 않을 때도 물을 채워 둔다","물을 한 달에 한 번만 갈아 준다","물통은 매일 비우고, 깨끗이 씻어 말린 뒤 새 물을 채운다","물통을 씻지 않고 물만 계속 보충한다"],"answerIndex":2,"explanation":"물통에 고인 물은 세균이 번식하기 쉬워요.\n매일 물을 갈고, 물통과 필터를 씻어 말린 뒤 사용해야 합니다.","fieldTip":"가습기 물은 매일 갈아 주세요. 오래 둔 물은 뿌리지 마세요.","sourceBasis":"질병관리청 가습기 안전 사용 안내","reviewStatus":"검수대기"},{"id":"F50","category":"생활 상식","difficulty":"쉬움","type":"4지선다","question":"창문을 자주 여는 계절, 어린이 추락을 막으려면?","options":["창문 안전 잠금장치를 설치하고, 창가에 올라갈 수 있는 가구를 두지 않는다","아이만 집에 두고 외출한다","창문을 항상 활짝 열어 둔다","창가에 책상을 둔다"],"answerIndex":0,"explanation":"창문 옆 의자·책상은 아이가 올라가 굴러떨어지는 원인이 돼요.\n안전 잠금장치로 창문이 조금만 열리게 하고, 창가 가구는 치워야 합니다.","fieldTip":"고층 집 창문에는 잠금장치 하나만 달아도 큰 사고를 막습니다.","sourceBasis":"행정안전부·소방청 어린이 추락 예방 안내","reviewStatus":"검수대기"}]};
+  var QUESTIONS = DATA.questions;
+  var META = DATA.meta;
+  var CATS = META.categories;
+  var byId = {};
+  QUESTIONS.forEach(function(q){ byId[q.id] = q; });
+
+  var WD = ["일","월","화","수","목","금","토"];
+  var P_DAY = "mepa.day.";
+  var P_STAMP = "mepa.stamp.";
+  var P_FONT = "mepa.font";
+
+  /* ── 날짜(KST) ── */
+  function kst(){
+    var now = new Date();
+    var k = new Date(now.getTime() + 9 * 3600 * 1000);
+    var y = k.getUTCFullYear(), m = k.getUTCMonth() + 1, d = k.getUTCDate(), wd = k.getUTCDay();
+    var di = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    var key = y + "-" + pad2(m) + "-" + pad2(d);
+    return { y:y, m:m, d:d, wd:wd, di:di, key:key };
+  }
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function keyOfDayIndex(di){
+    var dt = new Date(di * 86400000);
+    return dt.getUTCFullYear() + "-" + pad2(dt.getUTCMonth() + 1) + "-" + pad2(dt.getUTCDate());
+  }
+  function dayIndexToParts(di){
+    var dt = new Date(di * 86400000);
+    return { y:dt.getUTCFullYear(), m:dt.getUTCMonth() + 1, d:dt.getUTCDate(), wd:dt.getUTCDay() };
+  }
+
+  /* ── 저장소 ── */
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function loadDay(key){
+    var raw = lsGet(P_DAY + key);
+    if(!raw) return null;
+    try{
+      var o = JSON.parse(raw);
+      if(o && Array.isArray(o.ids) && Array.isArray(o.answers)) return o;
+    }catch(e){}
+    return null;
+  }
+  function saveDay(key, st){ lsSet(P_DAY + key, JSON.stringify(st)); }
+  function hasStamp(key){ return lsGet(P_STAMP + key) === "1"; }
+  function setStamp(key){ if(!hasStamp(key)) lsSet(P_STAMP + key, "1"); }
+
+  /* ── 글씨 크기 ── */
+  function applyFont(){
+    var big = lsGet(P_FONT) === "big";
+    document.documentElement.classList.toggle("big", big);
+    var btn = document.getElementById("fontBtn");
+    var lbl = document.getElementById("fontBtnLabel");
+    btn.setAttribute("aria-pressed", big ? "true" : "false");
+    btn.setAttribute("aria-label", big ? "글씨 보통 크기로" : "글씨 크게 보기");
+    lbl.textContent = big ? "A" : "A+";
+  }
+
+  /* ── 고정 씨앗 섞기 ── */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function shuffleSeeded(arr, seed){
+    var a = arr.slice(), r = mulberry32(seed);
+    for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* ── 날짜별 3문제: 300문항을 100일 주기로 한 번씩, 하루에 서로 다른 분야 ── */
+  var DAILY_ORDER = (function(){
+    var perCat = {};
+    CATS.forEach(function(c, ci){
+      perCat[c] = shuffleSeeded(QUESTIONS.filter(function(q){ return q.category === c; }).map(function(q){ return q.id; }), 20261222 + ci * 97);
+    });
+    var order = [];
+    for(var i = 0; i < 50; i++){
+      for(var c = 0; c < CATS.length; c++){
+        order.push(perCat[CATS[c]][(i + c * 7) % 50]);
+      }
+    }
+    return order;
+  })();
+  function dailyIds(t){
+    var start = (t.di * 3) % 300;
+    return [DAILY_ORDER[start], DAILY_ORDER[(start + 1) % 300], DAILY_ORDER[(start + 2) % 300]];
+  }
+
+  /* ── 연속 출석 ── */
+  function streakCount(){
+    var t = kst(), di = t.di, s = 0;
+    if(!hasStamp(keyOfDayIndex(di))) di -= 1;
+    while(hasStamp(keyOfDayIndex(di)) && s < 999){ s++; di -= 1; }
+    return s;
+  }
+  function last7(){
+    var t = kst(), arr = [];
+    for(var i = 6; i >= 0; i--){
+      var di = t.di - i, p = dayIndexToParts(di);
+      arr.push({ key:keyOfDayIndex(di), wd:p.wd, d:p.d, today:(i === 0), stamped:hasStamp(keyOfDayIndex(di)) });
+    }
+    return arr;
+  }
+
+  /* ── 공통 조각 ── */
+  function esc(s){
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function numMark(i){ return ["①","②","③","④"][i] || String(i + 1); }
+  function optLabel(q, i){ return q.type === "OX" ? q.options[i] : numMark(i) + " " + q.options[i]; }
+
+  function renderDateLine(){
+    var t = kst();
+    document.getElementById("dateLine").textContent = t.y + "년 " + t.m + "월 " + t.d + "일 " + WD[t.wd] + "요일";
+    var s = streakCount();
+    document.getElementById("streakLine").textContent = s > 0 ? "연속 " + s + "일 출석" : "오늘 첫 도장을 찍어 보세요";
+  }
+
+  function stampRowHtml(){
+    var cells = last7().map(function(c){
+      return '<div class="stamp-cell' + (c.today ? " today" : "") + '">' +
+        '<span class="wd">' + WD[c.wd] + '</span>' +
+        '<span class="dt">' + c.d + '</span>' +
+        (c.stamped ? '<span class="mark on" aria-label="출석 도장">출석</span>' : '<span class="blank" aria-hidden="true"></span>') +
+        '</div>';
+    }).join("");
+    return '<div class="stamp-row" role="list" aria-label="최근 7일 출석 도장">' + cells + '</div>';
+  }
+
+  /* ── 화면 상태 ── */
+  var state = { view:"home", mode:"daily", dateKey:null, ids:[], answers:[], qi:0, cat:null };
+
+  function renderHome(){
+    var t = kst();
+    var st = loadDay(t.key);
+    var done = st && st.answers.length === 3;
+    var answered = st ? st.answers.length : 0;
+    var correct = 0;
+    if(st){ st.answers.forEach(function(a, i){ if(byId[st.ids[i]] && a === byId[st.ids[i]].answerIndex) correct++; }); }
+    var progress = done ? "3/3" : answered + "/3";
+    var btn, note;
+    if(done){
+      btn = '<button class="btn" type="button" data-act="view-result">오늘 결과 보기 (' + correct + '문제 정답)</button>';
+      note = "오늘 3문제를 모두 풀었어요. 내일 아침에 새 문제가 기다립니다.";
+    } else if(answered > 0){
+      btn = '<button class="btn" type="button" data-act="start-daily">이어서 풀기 (' + (3 - answered) + '문제 남음)</button>';
+      note = "오늘 푼 문제는 그대로 저장돼 있어요.";
+    } else {
+      btn = '<button class="btn" type="button" data-act="start-daily">오늘의 3문제 시작하기</button>';
+      note = "쉬운 3문제, 약 2분이면 끝나요. 선택하면 바로 정답과 해설이 나옵니다.";
+    }
+    var cats = CATS.map(function(c){
+      return '<button class="cat-btn" type="button" data-act="practice-cat" data-cat="' + esc(c) + '"><strong>' + esc(c) + '</strong><span>50문제 중 3문제</span></button>';
+    }).join("");
+    return '' +
+      '<div class="home-cols">' +
+        '<div>' +
+          '<section class="sheet" aria-labelledby="todayTitle">' +
+            '<div class="today-head">' +
+              '<div>' +
+                '<span class="kicker">아침 3문제</span>' +
+                '<h2 class="h2" id="todayTitle">오늘의 3문제</h2>' +
+              '</div>' +
+              '<div class="today-progress" aria-label="오늘 푼 문제 ' + progress + '">' + progress + '</div>' +
+            '</div>' +
+            '<p class="today-note">' + note + '</p>' +
+            '<div class="today-block">' + btn + '</div>' +
+            '<hr class="rule">' +
+            '<div class="stamp-block">' +
+              '<div class="stamp-title"><strong>출석 도장</strong><span class="small">' + (streakCount() > 0 ? "연속 " + streakCount() + "일째" : "아직 도장 없음") + '</span></div>' +
+              stampRowHtml() +
+              '<p class="small" style="margin-top:.45rem">하루 3문제를 다 풀면 오늘 칸에 도장이 찍혀요.</p>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+        '<div>' +
+          '<section class="sheet-soft practice-block" aria-labelledby="practiceTitle">' +
+            '<span class="kicker">연습 모드</span>' +
+            '<h2 class="h2" id="practiceTitle">분야를 골라 3문제</h2>' +
+            '<p class="small" style="margin-top:.3rem">하고 싶은 분야를 고르면 무작위 3문제가 나와요. 연습은 출석 도장과 따로 셉니다.</p>' +
+            '<div class="cat-grid">' + cats + '</div>' +
+          '</section>' +
+          '<section class="safety" aria-label="안전 안내">' +
+            '<strong>안전 약속</strong>' +
+            '<p>전기 설비 작업은 자격을 갖춘 사람만 하세요. 작업 전에는 반드시 차단기를 내려 정전·검전을 확인하고, 감전을 조심하세요.</p>' +
+          '</section>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function currentQ(){
+    return byId[state.ids[state.qi]];
+  }
+
+  function renderQuiz(){
+    var q = currentQ();
+    var chosen = state.answers[state.qi];
+    var answered = (typeof chosen === "number");
+    var isLast = state.qi === state.ids.length - 1;
+    var pct = Math.round(((answered ? state.qi + 1 : state.qi) / state.ids.length) * 100);
+    var optsHtml;
+    if(q.type === "OX"){
+      optsHtml = '<div class="opts ox">' + q.options.map(function(o, i){
+        var cls = "opt", lbl = "";
+        if(answered){
+          if(i === q.answerIndex){ cls += " correct"; lbl = "정답"; }
+          else if(i === chosen){ cls += " wrong"; lbl = "내 선택"; }
+          else { cls += " dim"; }
+        }
+        return '<button class="' + cls + '" type="button" data-act="choose" data-i="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span>' + esc(o) + '</span>' + (lbl ? '<span class="mark-lbl">' + lbl + '</span>' : '') + '</button>';
+      }).join("") + '</div>';
+    } else {
+      optsHtml = '<div class="opts">' + q.options.map(function(o, i){
+        var cls = "opt", lbl = "";
+        if(answered){
+          if(i === q.answerIndex){ cls += " correct"; lbl = "정답"; }
+          else if(i === chosen){ cls += " wrong"; lbl = "내 선택"; }
+          else { cls += " dim"; }
+        }
+        return '<button class="' + cls + '" type="button" data-act="choose" data-i="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="num" aria-hidden="true">' + (i + 1) + '</span>' +
+          '<span>' + esc(o) + '</span>' + (lbl ? '<span class="mark-lbl">' + lbl + '</span>' : '') + '</button>';
+      }).join("") + '</div>';
+    }
+    var fb = "";
+    if(answered){
+      var ok = chosen === q.answerIndex;
+      fb = '<section class="feedback" id="feedback" aria-label="정답과 해설">' +
+        '<div class="fb-head ' + (ok ? "ok" : "no") + '">' +
+          '<span class="fb-seal" aria-hidden="true">' + (ok ? "O" : "X") + '</span>' +
+          '<span>' + (ok ? "정답입니다!" : "아쉽습니다") + '</span>' +
+        '</div>' +
+        (!ok ? '<p class="fb-answer">정답은 ' + esc(optLabel(q, q.answerIndex)) + '</p>' : '') +
+        '<p class="fb-explain">' + esc(q.explanation) + '</p>' +
+        '<div class="tip"><b>현장 소장 한마디</b>' + esc(q.fieldTip) + '</div>' +
+        '<p class="q-safety">안전 약속 · 전기 작업은 자격을 갖춘 사람만, 작업 전 정전(차단기 내림)·검전 확인, 감전 주의.</p>' +
+      '</section>' +
+      '<div class="next-wrap"><button class="btn" type="button" data-act="next">' + (isLast ? "결과 보기 →" : "다음 문제 →") + '</button></div>';
+    }
+    var quitLabel = state.mode === "daily" ? "← 그만두기" : "← 그만하기";
+    return '' +
+      '<div class="quiz-top">' +
+        '<button class="quit-btn" type="button" data-act="quit">' + quitLabel + '</button>' +
+        '<span class="quiz-count">' + (state.qi + 1) + ' / ' + state.ids.length + '</span>' +
+      '</div>' +
+      '<div class="quiz-tags">' +
+        '<span class="tag">' + esc(q.category) + '</span>' +
+        '<span class="tag diff">' + esc(q.difficulty) + '</span>' +
+        (state.mode === "practice" ? '<span class="tag">연습 모드</span>' : '') +
+      '</div>' +
+      '<div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<section class="q-card" aria-labelledby="qText">' +
+        '<div class="q-no">문제 ' + (state.qi + 1) + '</div>' +
+        '<h2 class="q-text" id="qText">' + esc(q.question) + '</h2>' +
+        optsHtml +
+        fb +
+      '</section>';
+  }
+
+  function resultText(){
+    var t = kst();
+    var dt = state.mode === "daily" ? t : null;
+    var correct = 0;
+    state.answers.forEach(function(a, i){ if(a === byId[state.ids[i]].answerIndex) correct++; });
+    var lines = [];
+    var title = state.mode === "daily" ? "매일 전기·생활 안전 상식" : "매일 전기·생활 안전 상식 (연습 " + state.cat + ")";
+    lines.push((dt ? dt.y + "년 " + dt.m + "월 " + dt.d + "일 " + WD[dt.wd] + "요일 · " : "") + title);
+    lines.push((state.mode === "daily" ? "오늘의 3문제" : "연습 3문제") + ": 3문제 중 " + correct + "문제 정답!");
+    state.ids.forEach(function(id, i){
+      var q = byId[id];
+      var ok = state.answers[i] === q.answerIndex;
+      lines.push((i + 1) + ". " + (ok ? "O" : "X") + " " + q.question + " → 정답: " + optLabel(q, q.answerIndex));
+    });
+    if(state.mode === "daily"){
+      var s = streakCount();
+      if(s > 0) lines.push("연속 " + s + "일째 출석 중!");
+      lines.push("내일 아침에도 3문제로 우리 집 안전 상식을 쌓아 보세요.");
+    } else {
+      lines.push("연습 모드였어요. 오늘의 3문제에도 도전해 보세요.");
+    }
+    return lines.join("\n");
+  }
+
+  function renderResult(){
+    var correct = 0;
+    state.answers.forEach(function(a, i){ if(a === byId[state.ids[i]].answerIndex) correct++; });
+    var t = kst();
+    var comment = correct === 3 ? "완벽해요!\n오늘의 전기 안전 박사" : (correct === 2 ? "잘했어요!\n한 문제만 더 맞히면 완벽" : (correct === 1 ? "아쉽지만\n하나를 배웠어요" : "괜찮아요.\n해설을 읽고 내일 또 도전"));
+    var isDaily = state.mode === "daily";
+    var items = state.ids.map(function(id, i){
+      var q = byId[id];
+      var ok = state.answers[i] === q.answerIndex;
+      var mine = state.answers[i];
+      return '<div class="review-item">' +
+        '<div class="review-top"><span class="review-mark ' + (ok ? "ok" : "no") + '" aria-hidden="true">' + (ok ? "O" : "X") + '</span>' +
+        '<p class="review-q">' + (i + 1) + '. ' + esc(q.question) + '</p></div>' +
+        '<p class="review-a">' + (ok ? '<b>정답: ' + esc(optLabel(q, q.answerIndex)) + '</b>' : '내 답: <span class="miss">' + esc(optLabel(q, mine)) + '</span> · <b>정답: ' + esc(optLabel(q, q.answerIndex)) + '</b>') + '</p>' +
+        '</div>';
+    }).join("");
+    var shareName = "오늘의_전기상식_" + (isDaily ? t.key : "연습_" + t.key) + ".txt";
+    var s = streakCount();
+    return '' +
+      '<div class="result-head">' +
+        '<span class="kicker">' + (isDaily ? "오늘의 결과" : "연습 결과") + '</span>' +
+        '<h2 class="h2">' + (isDaily ? "오늘의 3문제를 마쳤어요" : (state.cat + " 연습을 마쳤어요")) + '</h2>' +
+      '</div>' +
+      '<section class="score-card" aria-label="점수 카드">' +
+        '<span class="score-stamp">' + (isDaily ? "오늘의 기록" : "연습") + '</span>' +
+        '<span class="kicker">' + t.m + '월 ' + t.d + '일 ' + WD[t.wd] + '요일</span>' +
+        '<div class="score-row">' +
+          '<div class="score-num">' + correct + '<small>/ 3</small></div>' +
+          '<p class="score-comment">' + comment.replace(/\n/g, "<br>") + '</p>' +
+        '</div>' +
+        (isDaily ?
+          '<hr class="rule">' +
+          '<div class="stamp-title"><strong>' + (s > 0 ? "연속 " + s + "일째 출석!" : "출석 도장") + '</strong><span class="small">하루 3문제 = 도장 하나</span></div>' +
+          stampRowHtml() : '') +
+      '</section>' +
+      '<section class="sheet-soft" aria-label="문항별 결과">' +
+        '<strong style="font-size:1rem">문항별 정답 확인</strong>' +
+        '<div class="review-list">' + items + '</div>' +
+      '</section>' +
+      '<div class="result-actions">' +
+        '<button class="btn" type="button" data-act="copy">결과 글 보기·복사</button>' +
+        '<a class="share-anchor" id="shareLink" download="' + esc(shareName) + '" href="#" role="button">공유하기 (파일로 저장·전달)</a>' +
+        (isDaily ?
+          '<button class="btn ghost" type="button" data-act="go-practice">연습 모드에서 더 풀기</button>' :
+          '<button class="btn ghost" type="button" data-act="again-practice" data-cat="' + esc(state.cat) + '">같은 분야 3문제 더 풀기</button>') +
+        '<button class="btn soft" type="button" data-act="home">' + (isDaily ? "처음으로" : "다른 분야 고르기") + '</button>' +
+      '</div>';
+  }
+
+  function render(){
+    renderDateLine();
+    var main = document.getElementById("main");
+    if(state.view === "quiz") main.innerHTML = renderQuiz();
+    else if(state.view === "result") main.innerHTML = renderResult();
+    else main.innerHTML = renderHome();
+    if(state.view === "result"){
+      var a = document.getElementById("shareLink");
+      if(a){
+        try{
+          var blob = new Blob([resultText()], { type:"text/plain;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          if(a._oldUrl) URL.revokeObjectURL(a._oldUrl);
+          a.href = url; a._oldUrl = url;
+        }catch(e){}
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ── 행동 ── */
+  function openDaily(){
+    var t = kst();
+    var st = loadDay(t.key);
+    if(st && st.answers.length === 3){
+      state = { view:"result", mode:"daily", dateKey:t.key, ids:st.ids, answers:st.answers, qi:2, cat:null };
+      render(); return;
+    }
+    if(!st){
+      st = { ids:dailyIds(t), answers:[] };
+      saveDay(t.key, st);
+    }
+    state = { view:"quiz", mode:"daily", dateKey:t.key, ids:st.ids, answers:st.answers, qi:st.answers.length, cat:null };
+    render();
+  }
+
+  function openTodayResult(){
+    var t = kst();
+    var st = loadDay(t.key);
+    if(st && st.answers.length === 3){
+      state = { view:"result", mode:"daily", dateKey:t.key, ids:st.ids, answers:st.answers, qi:2, cat:null };
+      render();
+    } else openDaily();
+  }
+
+  function startPractice(cat){
+    var pool = QUESTIONS.filter(function(q){ return q.category === cat; }).map(function(q){ return q.id; });
+    var ids = shuffle(pool).slice(0, 3);
+    state = { view:"quiz", mode:"practice", dateKey:null, ids:ids, answers:[], qi:0, cat:cat };
+    render();
+  }
+
+  function choose(i){
+    if(state.view !== "quiz") return;
+    if(typeof state.answers[state.qi] === "number") return;
+    state.answers[state.qi] = i;
+    if(state.mode === "daily" && state.dateKey){
+      saveDay(state.dateKey, { ids:state.ids, answers:state.answers });
+      if(state.answers.length === 3) setStamp(state.dateKey);
+    }
+    render();
+    var fb = document.getElementById("feedback");
+    if(fb && fb.scrollIntoView){ try{ fb.scrollIntoView({ behavior:"smooth", block:"nearest" }); }catch(e){ fb.scrollIntoView(false); } }
+  }
+
+  function next(){
+    if(state.view !== "quiz") return;
+    if(typeof state.answers[state.qi] !== "number") return;
+    if(state.qi < state.ids.length - 1){
+      state.qi += 1; render(); return;
+    }
+    if(state.mode === "daily" && state.dateKey){
+      saveDay(state.dateKey, { ids:state.ids, answers:state.answers });
+      if(state.answers.length === 3) setStamp(state.dateKey);
+    }
+    state.view = "result"; render();
+  }
+
+  function quit(){
+    if(state.mode === "daily" && state.dateKey){
+      saveDay(state.dateKey, { ids:state.ids, answers:state.answers });
+    }
+    state.view = "home"; render();
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+
+  function showCopySheet(text, copied){
+    var ov = document.createElement("div");
+    ov.className = "copy-overlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="copy-sheet"><h2>' + (copied ? "결과 글을 복사했어요" : "결과 글을 복사해 주세요") + '</h2>' +
+      '<p>' + (copied ? "아래 글을 길게 눌러 직접 복사할 수도 있어요." : "아래 글을 길게 눌러 전체 선택한 뒤 복사하세요.") + '</p>' +
+      '<textarea readonly aria-label="복사할 결과 글"></textarea>' +
+      '<button class="btn ghost" type="button" data-select-copy>전체 선택</button>' +
+      '<button class="btn" type="button" data-close-copy>닫기</button></div>';
+    document.body.appendChild(ov);
+    var ta = ov.querySelector("textarea");
+    ta.value = text;
+    function selectAll(){ ta.focus(); ta.select(); try{ ta.setSelectionRange(0, text.length); }catch(e){} }
+    selectAll();
+    ov.addEventListener("click", function(e){
+      if(e.target === ov || e.target.hasAttribute("data-close-copy")) ov.remove();
+      else if(e.target.hasAttribute("data-select-copy")) selectAll();
+    });
+  }
+
+  function copyResult(){
+    /* 이 화면에서는 클립보드 자동 복사가 막혀 있어(안드로이드 없음·아이폰 거부),
+       결과 글을 선택할 수 있는 칸에 그대로 보여 주고 길게 눌러 복사하게 한다. */
+    var text = resultText();
+    var ok = false;
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+      ta.remove();
+    }catch(e){ ok = false; }
+    if(ok) toast("결과를 복사했어요");
+    showCopySheet(text, ok);
+  }
+
+  document.addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("[data-act]") : null;
+    if(!el) return;
+    var act = el.getAttribute("data-act");
+    if(act === "start-daily") openDaily();
+    else if(act === "view-result") openTodayResult();
+    else if(act === "practice-cat") startPractice(el.getAttribute("data-cat"));
+    else if(act === "choose") choose(parseInt(el.getAttribute("data-i"), 10));
+    else if(act === "next") next();
+    else if(act === "quit") quit();
+    else if(act === "copy") copyResult();
+    else if(act === "again-practice") startPractice(el.getAttribute("data-cat"));
+    else if(act === "go-practice"){ state.view = "home"; render(); var pr = document.getElementById("practiceTitle"); if(pr && pr.scrollIntoView){ try{ pr.scrollIntoView({behavior:"smooth", block:"start"}); }catch(err){} } }
+    else if(act === "home"){ state.view = "home"; render(); }
+  });
+
+  document.getElementById("fontBtn").addEventListener("click", function(){
+    var big = !document.documentElement.classList.contains("big");
+    document.documentElement.classList.toggle("big", big);
+    lsSet(P_FONT, big ? "big" : "normal");
+    applyFont();
+  });
+
+  /* ── 시작 ── */
+  applyFont();
+  render();
+})();
+</script>
 </body>
 </html>
